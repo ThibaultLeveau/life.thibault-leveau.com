@@ -81,6 +81,12 @@ for (const locale of ["fr", "en"])
         await expect(details).toContainText(locale === "fr" ? "1,25" : "1.25");
         await expect(details).toContainText(locale === "fr" ? "0,01" : "0.01");
         await expect(details).not.toContainText("annual rate bps");
+        const expand = page.locator(".assistant-card-expand");
+        await expect(expand).toBeVisible();
+        await expand.click();
+        await expect(page.locator(".assistant-snippet-body")).toHaveClass(
+          /is-expanded/,
+        );
         expect(
           await details.evaluate((el) => el.scrollWidth <= el.clientWidth),
         ).toBe(true);

@@ -39,6 +39,7 @@ export async function captureWealth({ api, page, capture, t, today }) {
   try {
     await capture('wealth-assistant', `/ai?conversation=${conversation.id}`, async () => {
       await page.locator('.assistant-snippet-details > summary').click();
+      await page.locator('.assistant-card-expand').waitFor({ state: 'visible' });
     });
   } finally { await page.unroute(route); }
 }
