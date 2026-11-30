@@ -1101,9 +1101,16 @@
   max-height: 22rem;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
   min-width: 0;
   padding: 2px;
 }
 .ui-scope .assistant-snippet-body.is-expanded { max-height: none; overflow: visible; }
 .ui-scope .assistant-card-expand { min-height: 44px; align-self: flex-start; }
+
+/* Read results need one heading and a list, without repeated phase/footer chrome. */
+.ui-scope .assistant-snippet.is-read-only { padding: 6px 10px; margin-block: 10px; }
+.ui-scope .assistant-snippet.is-read-only > header { justify-content: flex-start; flex-wrap: nowrap; gap: 4px; margin: 0; }
+.ui-scope .assistant-snippet.is-read-only > header h3 { margin: 0; }
+.ui-scope .assistant-snippet.is-read-only > header > a { flex: 0 0 44px; }
+.ui-scope .assistant-snippet.is-read-only > footer { margin-top: 4px; padding-top: 0; }
+.ui-scope .assistant-snippet-content { display: flow-root; }

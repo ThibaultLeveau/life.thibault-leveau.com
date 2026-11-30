@@ -2,7 +2,7 @@
 
 LifeOS réunit un **Dashboard** sur `/`, une rangée défilante d’applications activées et une carte pour démarrer une conversation. **Life AI** est une application autonome sur `/ai` : chat, historique, mémoire, sources et dictée. Le message saisi sur le Dashboard rejoint Life AI et est envoyé une fois lorsque le fournisseur est configuré ; sinon il reste en brouillon. [Guide Life AI](docs/assistant.md) · [API](docs/assistant-api.md) · [ADR 011](docs/decisions/011-dashboard-life-ai.md).
 
-Dans Life AI, les cartes Tâches permettent de résoudre, modifier, déplacer, dupliquer et archiver/restaurer les tâches, ainsi que de gérer espaces et sections. Les listes sont paginées, leur état est actualisé et chaque carte peut être agrandie. [Guide interactif FR/EN](docs/assistant.md#gerer-taches-dans-life-ai).
+Dans Life AI, les cartes Tâches permettent de résoudre, modifier, déplacer, dupliquer et archiver/restaurer les tâches, ainsi que de gérer espaces et sections. Les petites listes restent compactes, sans pagination inutile ; l’agrandissement apparaît seulement lorsque le contenu dépasse la hauteur maximale. Leur état est actualisé. [Guide interactif FR/EN](docs/assistant.md#gerer-taches-dans-life-ai).
 
 Activez les applications qui vous sont utiles dans la bibliothèque, avec une connexion et un thème communs. La désactivation conserve les données et se révoque à tout moment. [Guide de la bibliothèque](docs/applications.md).
 

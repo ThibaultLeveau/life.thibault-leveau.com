@@ -170,6 +170,8 @@ Migration and atomic credential rotation run on real PostgreSQL. Container accep
 
 `LIFE_DOCS_ONLY=assistant-tasks make docs-screenshots` regenerates only the six affected captures. Tasks data comes from the real API on a disposable database. `capture-assistant-tasks.mjs` presents a synthetic conversation receipt without a model request; captures prove rendering, not provider response quality. Supply a local `LD_LIBRARY_PATH` only when Chromium libraries are not installed on the host.
 
+Card regressions also check zero/one task at 320 px without count or expansion, a useful search followed by an empty check, overflow measurement after loading/resizing, returning from a short final page and distinct consultation filters.
+
 ### Wealth provider audit
 
 `test_wealth_integrations.py` verifies first confirmations, concurrent idempotency, empty reports, immutable corrections, confirmation timezones, balance samples, owner isolation, disabled sources, Tracking snapshots, usage days and explicit history import. Life AI tests verify preview rollback and confirmation without duplicate XP. Browser suites cover the shared badge, quest wall, source picker, settings and Wealth cards in FR/EN, all themes and 320/1440 px.

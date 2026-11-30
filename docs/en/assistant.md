@@ -39,15 +39,15 @@ Use text to control workspaces, subspaces, sections and tasks. **Delete** means 
 
 Life AI can also manage descriptions, colours, hierarchy, order, statuses, labels, dates/recurrences, view preferences, duplication and history through existing capabilities. It looks up references; ambiguous targets need clarification. Text-requested batches and archives remain proposals requiring confirmation.
 
-The latest consultation appears directly beneath the answer. In a task card, the circle completes or reopens a task. **Undo completion** compensates the last completion; for recurrence, the card shows the next due date. If the task no longer matches today's filter, it leaves the list, but undo remains available after your click. A later change may prevent undo; the server then reports a conflict.
+The latest consultation containing results appears directly beneath the answer. A later empty check does not hide it; if all searches are empty, the latest remains visible. In a task card, the circle completes or reopens a task. **Undo completion** compensates the last completion; for recurrence, the card shows the next due date. If the task no longer matches today's filter, it leaves the list, but undo remains available after your click. A later change may prevent undo; the server then reports a conflict.
 
-Click the title to edit the title, description, priority, section, status, labels and schedule with recurrence. The **Actions** menu also supports moving, duplicating, selecting and archiving/restoring. Bulk actions list affected names before confirmation. **Add task** opens the same form; workspace cards offer subspace/section creation, editing and access to tasks. Archive subspaces before their parent; restore the parent before its contents.
+Click the title to edit the title, description, priority, section, status, labels and schedule with recurrence. The **Actions** menu also supports moving, duplicating, selecting and archiving/restoring. Bulk actions list affected names before confirmation. The **+ Add task** button opens the same form; workspace cards offer subspace/section creation, editing and access to tasks. Archive subspaces before their parent; restore the parent before its contents.
 
 ![Task card with completion and actions.](../assets/screenshots/en/life-ai-tasks.png)
 ![Compact card at 320 px.](../assets/screenshots/en/life-ai-tasks-mobile.png)
 ![Workspace and section management inside the conversation.](../assets/screenshots/en/life-ai-spaces.png)
 
-Lists show **20 tasks per page**, with previous/next and a result count. Each card starts with a content area capped at **22 rem**: scroll it or choose **Expand card**, then **Collapse card**. Previews remain inspectable and their confirmation stays outside the scrolling area.
+Read cards show a heading and a compact list; their icon opens the app. Empty and short lists reserve no height and show no unnecessary count, previous/next or expand button. Content is capped at **22 rem**. **Expand card** appears only when content actually overflows, including after loading or resizing; **Collapse card** restores the cap. Long lists scroll; beyond **20 tasks**, previous/next and a count let you change pages. These controls remain available to return from a short final page. Preview confirmation stays outside the scrolling area.
 
 Tasks cards show the **current state**, fetched when opened, after changes and through **Refresh data**. The original chat receipt remains unchanged in the API. An old card without filters only refreshes its referenced tasks; a new search can show other results. Historical searches retain their original dates. Task actions are blocked while reading or after a failed read. A stale version or lost connection never automatically retries a write; check the refreshed state before retrying. Disabling the application or expiring the session removes interactions.
 
@@ -55,7 +55,7 @@ Buttons call the Tasks API directly, without another model request or an artific
 
 ## Consultations and card details
 
-The latest read is visible; earlier reads are grouped under **Consultations**, collapsed beneath the answer by default. Expand it to inspect the consulted objects. Every proposal awaiting confirmation remains visible, even when there are more than three; saved changes remain distinct from reads. Receipts keep their order and confirming a proposal replaces its preview without duplicating the action. A visible card stays on screen after confirmation and retains focus.
+The latest non-empty read is visible (or the latest if all are empty); other reads, including empty checks, are grouped under **Consultations**, collapsed beneath the answer by default. Expand it to inspect the consulted objects. Every proposal awaiting confirmation remains visible, even when there are more than three; saved changes remain distinct from reads. Receipts keep their order and confirming a proposal replaces its preview without duplicating the action. A visible card stays on screen after confirmation and retains focus.
 
 Non-interactive receipt cards offer **View all details**: complete instructions, ingredients, exercises and set values, key results, tracking fields or preferences. The summary stays short; **Read full text** also expands long text directly in the card, inside the card’s bounded content area. Both controls can be collapsed again. Lists are no longer silently cut to three, five or eight items. Technical references remain available through the API.
 

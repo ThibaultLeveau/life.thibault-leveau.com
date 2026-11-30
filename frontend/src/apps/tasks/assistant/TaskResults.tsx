@@ -155,24 +155,29 @@ export function TaskResults({
           </button>
         )}
         <span className="muted small-text">
-          {tr("assistant_live_tasks")}
-          {query?.today ? ` · ${date(query.today)}` : ""}
+          {query?.due === "today" || query?.due === "overdue"
+            ? `${tr(query.due)}${query.today ? ` · ${date(query.today)}` : ""}`
+            : query?.due_start && query.due_end
+              ? `${date(query.due_start)} – ${date(query.due_end)}`
+              : tr("assistant_live_tasks")}
         </span>
         <button
           className="icon-button"
           disabled={action.busy || resource.loading}
           aria-label={tr("assistant_refresh")}
+          title={tr("assistant_refresh")}
           onClick={refresh}
         >
           <Icon name="restore" />
         </button>
         <button
-          className="text-button"
+          className="icon-button"
+          aria-label={tr("assistant_add_task")}
+          title={tr("assistant_add_task")}
           disabled={locked}
           onClick={() => setEditor({})}
         >
           <Icon name="plus" size={16} />
-          {tr("assistant_add_task")}
         </button>
       </div>
       {resource.loading && (
@@ -298,7 +303,6 @@ export function TaskResults({
                   task.workspace_name,
                   task.section_name,
                   date(task.due_date),
-                  task.status_name,
                   task.priority < 4 ? `P${task.priority}` : "",
                   task.recurrence ? tr("assistant_recurring") : "",
                   task.archived_at ? tr("archive") : "",
@@ -391,29 +395,31 @@ export function TaskResults({
           </li>
         ))}
       </ul>
-      <div className="tasks-assistant-pagination">
-        <span>
-          {tr("assistant_results_range", {
-            start: rows.length ? offset + 1 : 0,
-            end: rows.length ? offset + rows.length : 0,
-            total,
-          })}
-        </span>
-        <button
-          className="text-button"
-          disabled={locked || offset === 0}
-          onClick={() => setOffset(Math.max(0, offset - 20))}
-        >
-          {tr("assistant_previous")}
-        </button>
-        <button
-          className="text-button"
-          disabled={locked || offset + rows.length >= total}
-          onClick={() => setOffset(offset + 20)}
-        >
-          {tr("assistant_next")}
-        </button>
-      </div>
+      {(total > 20 || offset > 0) && (
+        <div className="tasks-assistant-pagination">
+          <span>
+            {tr("assistant_results_range", {
+              start: rows.length ? offset + 1 : 0,
+              end: rows.length ? offset + rows.length : 0,
+              total,
+            })}
+          </span>
+          <button
+            className="text-button"
+            disabled={locked || offset === 0}
+            onClick={() => setOffset(Math.max(0, offset - 20))}
+          >
+            {tr("assistant_previous")}
+          </button>
+          <button
+            className="text-button"
+            disabled={locked || offset + rows.length >= total}
+            onClick={() => setOffset(offset + 20)}
+          >
+            {tr("assistant_next")}
+          </button>
+        </div>
+      )}
       {editor && (
         <TaskForm
           task={editor.task}
