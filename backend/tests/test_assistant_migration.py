@@ -118,10 +118,11 @@ def test_assistant_migration_preserves_business_data_and_allows_empty_round_trip
     assert client.put("/api/v1/preferences", json={"locale": "en", "theme": "dark"}).is_success
     # Activation migration 0020 adds its own preferences; their preservation is
     # covered by test_life_ai_migration_preserves_data_and_explicit_activation.
+    # Wealth tables were introduced by 0021; their round trip has its own test.
     business_tables = [
         table
         for table in Base.metadata.sorted_tables
-        if not table.name.startswith("assistant_")
+        if not table.name.startswith(("assistant_", "wealth_"))
         and table.name not in {"recipes_web_import_receipts", "application_preferences"}
     ]
     before = snapshot(engine, business_tables)

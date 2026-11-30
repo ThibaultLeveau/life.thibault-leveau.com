@@ -80,3 +80,7 @@ Preferences are grouped in [General settings](settings.md). An application’s S
 ## Start with Life AI
 
 Life AI is available at `/ai`, disabled by default for new accounts. Migration preserves access for existing accounts. Enable it in the library. On Dashboard, type a message and choose **Let’s talk** or Enter (Shift+Enter adds a line). Life AI receives the draft and sends it once to the configured provider. Without configuration, it remains editable in chat. Suggested ideas only fill the field. Back/reload never resend it; drafts remain only in memory during the visit. Deactivating Life AI preserves conversations, memory, sources and settings.
+
+## Wealth
+
+Enable [Wealth](wealth.md) to configure accounts and debts, record balances together and track changes. Types are customizable; monthly debts have reusable schedules and editable estimates. Disabling preserves all history.

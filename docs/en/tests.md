@@ -159,3 +159,7 @@ Migration and atomic credential rotation run on real PostgreSQL. Container accep
 ## Dashboard and Life AI
 
 `test_life_ai.py` covers shared configuration without Life AI, ownership/CSRF, table/preference preservation, migrated activation and new-account defaults. Architecture and HTTP tests inspect effective nested-router operations. Chat/import/dictation scenarios disable Life AI during an external call and check that no further private response or mutation bypasses the guard. `dashboard.spec.ts` covers FR/EN, three themes, desktop/320 px, keyboard, single submission, legacy links, no private URL/storage text, missing configuration, edited drafts, browser back and private-data unmounting. Chat and shared-navigation suites continue on `/ai`.
+
+## Wealth scenarios
+
+`backend/tests/test_wealth.py` covers cents, month-end schedules, interest, corrections, atomicity, idempotency, ownership, activation, constraints and downgrade. `frontend/tests/wealth.spec.ts` covers bulk entry, inline types, estimates/corrections, removal/restoration, drafts/errors/conflicts and FR/EN/themes at 320 px. Shared suites check navigation and documentation; container tests compare all four restored tables and check triggers. Wealth screenshots use only the documentation generator’s fictional accounts.

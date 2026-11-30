@@ -103,7 +103,7 @@ Déclarer le fournisseur dans le manifeste ; le registre demeure l’unique asse
 
 ## Faire évoluer les documentations
 
-Conserver les huit guides indépendants déclarés dans `mkdocs.yml` : Technique, Général, Life AI, Tâches, Sport, Suivi, Objectifs OKR et Cook & Shop. Ajouter chaque page au bon guide et fournir son homologue dans `docs/en/`, au même chemin relatif. Le hook `scripts/documentation.py` conserve les URL publiques et isole navigation/recherche ; les liens explicites entre guides restent possibles. Actualiser les captures fictives FR/EN avec `make docs-screenshots`, leurs légendes, les contrats et les parcours navigateur. La compilation demeure MkDocs dans l’image existante ; aucun service ni stockage supplémentaire.
+Conserver les neuf guides indépendants déclarés dans `mkdocs.yml` : Technique, Général, Life AI, Tâches, Sport, Suivi, Objectifs OKR, Cook & Shop et Patrimoine. Ajouter chaque page au bon guide et fournir son homologue dans `docs/en/`, au même chemin relatif. Le hook `scripts/documentation.py` conserve les URL publiques et isole navigation/recherche ; les liens explicites entre guides restent possibles. Actualiser les captures fictives FR/EN avec `make docs-screenshots`, leurs légendes, les contrats et les parcours navigateur. La compilation demeure MkDocs dans l’image existante ; aucun service ni stockage supplémentaire.
 
 ## Panneau de réglages
 
@@ -122,3 +122,7 @@ Import web Recettes livré selon l’[ADR 010](decisions/010-import-web-recettes
 ## Préserver le Dashboard et Life AI
 
 Suivre l’[ADR 011](decisions/011-dashboard-life-ai.md) : le Dashboard assemble les cartes à partir du catalogue API ; une nouvelle application apparaît sans second catalogue. Reprendre `ApplicationPageProps` pour une Page. Tout démarrage transmis est transitoire, consommable une seule fois, protégé par les gardes de brouillon et l’idempotence serveur. L’application Life AI suit exactement le cycle d’activation commun. Réutiliser les fournisseurs et `structured.py` dans le socle pour une génération propre à un autre métier, sans importer Life AI. Ajouter les tests de routes imbriquées, de migration et de navigation concernés et documenter le comportement FR/EN avec captures.
+
+## Patrimoine disponible
+
+**Patrimoine** (`wealth`, `/wealth`) suit le contrat standard ; aucun changement d’architecture. Les sept capacités API/assistant utilisent les services du module et confirment les écritures. Aucun score n’est attribué aux montants. Le neuvième guide utilisateur FR/EN est déclaré dans `mkdocs.yml`. [Guide](wealth.md).

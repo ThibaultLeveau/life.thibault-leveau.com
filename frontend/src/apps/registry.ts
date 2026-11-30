@@ -9,4 +9,6 @@ import { application as okr } from "./okr/manifest";
 
 import { application as recipes } from "./recipes/manifest";
 
-export const applications = [tasks, sport, tracking, okr, recipes, life_ai];
+import { application as wealth } from "./wealth/manifest";
+
+export const applications = [tasks, sport, tracking, okr, recipes, life_ai, wealth];

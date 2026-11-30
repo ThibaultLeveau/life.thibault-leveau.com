@@ -1,4 +1,5 @@
 const paths = {
+  wallet: "M3 6h17v15H3zM3 6V3h14v3M15 11h7v6h-7zM18 14h.01",
   paperclip:
     "m8 12 7-7a4 4 0 0 1 6 6L10 22a6 6 0 0 1-8-8L13 3M6 16l10-10a2 2 0 0 1 3 3L9 19a3 3 0 0 1-4-4",
   microphone:

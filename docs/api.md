@@ -468,3 +468,7 @@ curl -b cookies.txt -H "X-CSRF-Token: $CSRF" -H 'Content-Type: application/json'
 ```
 
 Une transaction couvre tâches, étiquettes, événements et progression : toute erreur annule tout le lot. Erreurs : 401 sans session, 403 sans CSRF/origine valide ou application désactivée, 404 référence inaccessible ou hors espace/propriétaire, 409 destination archivée, 422 lot/champ/calendrier invalide. Même cycle de vie que `POST /tasks` : versions initiales, événements `created` et éventuellement `completed`, récurrences et historique indépendants. Pas de déduplication par titre ni d’idempotence automatique de cette route : répéter une requête réussie crée de nouvelles tâches. L’assistant utilise ses propres reçus et confirmations idempotentes.
+
+## API Patrimoine
+
+Les comptes, dettes, types, relevés atomiques, projections et corrections sont accessibles sous `/api/v1/wealth`. Voir les [contrats et exemples](wealth-api.md).

@@ -1,0 +1,830 @@
+.wealth-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--ui-paper);
+}
+.wealth-main {
+  flex: 1;
+  min-width: 0;
+}
+.wealth-content {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px clamp(16px, 3vw, 48px) 72px;
+  font-size: 16px;
+}
+.wealth-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.wealth-page-heading h1 {
+  margin: 4px 0 8px;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -0.045em;
+  font-weight: 650;
+}
+.wealth-page-heading p {
+  margin: 0;
+}
+.wealth-page-heading .eyebrow,
+.wealth-hero .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+.wealth-content h2 {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.wealth-content h3 {
+  font-size: 16px;
+}
+.wealth-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 20px;
+  padding: 30px;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--ui-today) 9%, var(--ui-paper)),
+    var(--ui-paper) 80%
+  );
+}
+.wealth-hero-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-start;
+}
+.wealth-hero h2 {
+  font-size: clamp(30px, 4.2vw, 58px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  margin: 12px 0 8px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.wealth-hero p {
+  color: var(--ui-muted);
+  margin: 0;
+  font-size: 14px;
+}
+.wealth-confirmed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 8px 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 24px;
+  color: var(--ui-today);
+  background: var(--ui-paper);
+}
+.wealth-hero-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 28px;
+}
+.wealth-change {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+}
+.wealth-change strong {
+  font-weight: 600;
+}
+.wealth-change span {
+  color: var(--ui-muted);
+}
+.wealth-hero label,
+.wealth-content label,
+.wealth-dialog-body label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.wealth-hero select {
+  min-width: 175px;
+}
+.wealth-content :is(input, select, textarea),
+.wealth-settings :is(input, select),
+.wealth-dialog-body :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-paper);
+  color: var(--ui-text);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px;
+}
+.wealth-content textarea {
+  resize: vertical;
+}
+.wealth-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 24px 0 30px;
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  background: var(--ui-paper);
+}
+.wealth-metrics > div {
+  padding: 20px 24px;
+  min-width: 0;
+}
+.wealth-metrics > div + div {
+  border-left: 1px solid var(--ui-border);
+}
+.wealth-metrics dt {
+  color: var(--ui-muted);
+  font-size: 14px;
+}
+.wealth-metrics dd {
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.wealth-metrics small {
+  display: block;
+  color: var(--ui-muted);
+  font-size: 12px;
+  margin-top: 7px;
+}
+.wealth-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.wealth-charts > div {
+  min-width: 0;
+}
+.wealth-charts > div > .wealth-panel {
+  height: 100%;
+}
+.wealth-panel {
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  padding: 24px;
+  min-width: 0;
+  background: var(--ui-paper);
+}
+.wealth-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.wealth-panel-heading p {
+  font-size: 14px;
+  color: var(--ui-muted);
+  margin: 6px 0 0;
+}
+.wealth-panel-heading select {
+  font-size: 14px;
+  max-width: 150px;
+}
+.wealth-line-chart {
+  width: 100%;
+  height: auto;
+  min-height: 150px;
+  overflow: visible;
+  margin: 16px 0 10px;
+}
+.wealth-line-chart text {
+  fill: var(--ui-muted);
+  font: 12px var(--font-sans);
+}
+.wealth-chart-legend {
+  display: flex;
+  gap: 18px;
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+.wealth-chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.wealth-chart-legend i,
+.wealth-allocation-list i {
+  display: block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.wealth-donut {
+  position: relative;
+  width: 190px;
+  max-width: 100%;
+  margin: 0 auto 12px;
+}
+.wealth-donut svg {
+  display: block;
+  width: 100%;
+}
+.wealth-donut > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 6px;
+}
+.wealth-donut span {
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+.wealth-donut strong {
+  font-size: 25px;
+  letter-spacing: -0.05em;
+}
+.wealth-allocation-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+}
+.wealth-allocation-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.wealth-allocation-list li > span {
+  flex: 1;
+  min-width: 0;
+}
+.wealth-allocation-list small {
+  margin-left: 8px;
+  color: var(--ui-muted);
+}
+.wealth-allocation-list strong {
+  font-weight: 500;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.wealth-caption {
+  font-size: 13px;
+  color: var(--ui-muted);
+  line-height: 1.6;
+  margin: 16px 0 24px;
+}
+.wealth-data-table summary,
+.wealth-archives summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--ui-muted);
+}
+.wealth-table-scroll {
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+}
+.wealth-table-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+}
+.wealth-table-scroll th {
+  color: var(--ui-muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+.wealth-table-scroll :is(th, td) {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--ui-border);
+  white-space: nowrap;
+}
+.wealth-table-scroll small {
+  display: block;
+  color: var(--ui-muted);
+}
+.wealth-accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.wealth-balance-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  border-bottom: 1px solid var(--ui-border);
+  padding: 10px 0;
+  font-size: 14px;
+}
+.wealth-balance-row:last-child {
+  border-bottom: 0;
+}
+.wealth-balance-row > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wealth-balance-row strong {
+  font-weight: 550;
+}
+.wealth-balance-row small {
+  display: block;
+  color: var(--ui-muted);
+  margin-top: 3px;
+}
+.wealth-balance-row > strong {
+  white-space: nowrap;
+}
+.wealth-empty {
+  padding: clamp(30px, 6vw, 80px) 24px;
+  text-align: center;
+  border: 1px dashed var(--ui-border);
+  border-radius: 20px;
+  background: linear-gradient(160deg, var(--ui-sidebar), var(--ui-paper));
+}
+.wealth-empty-icon {
+  display: inline-flex;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--ui-paper);
+  color: var(--ui-today);
+  margin-bottom: 24px;
+}
+.wealth-empty h2 {
+  font-size: 28px;
+}
+.wealth-empty p:not(.eyebrow) {
+  max-width: 480px;
+  margin: 16px auto 28px;
+  color: var(--ui-muted);
+  line-height: 1.7;
+}
+.wealth-empty .primary-button {
+  margin: auto;
+}
+.wealth-empty-chart {
+  color: var(--ui-muted);
+  padding: 50px 0;
+  text-align: center;
+}
+.wealth-entry-date {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.wealth-entry-date label {
+  max-width: 230px;
+}
+.wealth-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--ui-sidebar);
+  font-size: 14px;
+  color: var(--ui-muted);
+  line-height: 1.6;
+}
+.wealth-info svg {
+  flex: none;
+  margin-top: 2px;
+}
+.wealth-editor fieldset,
+.wealth-types fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.wealth-entry-group {
+  margin: 28px 0;
+}
+.wealth-entry-group > header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.wealth-entry-group > header > span {
+  background: var(--ui-hover);
+  border-radius: 20px;
+  padding: 3px 9px;
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+.wealth-entry-row {
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 12px;
+  background: var(--ui-paper);
+}
+.wealth-entry-fields {
+  display: grid;
+  grid-template-columns:
+    minmax(100px, 1.3fr) minmax(90px, 1fr) minmax(100px, 1fr)
+    44px;
+  gap: 14px;
+  align-items: end;
+}
+.wealth-entry-fields > .icon-button {
+  margin-bottom: 0;
+}
+.wealth-amount-field input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.wealth-last-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ui-muted);
+  margin: 10px 0 0;
+}
+.wealth-estimate {
+  font-size: 12px;
+  padding: 3px 7px;
+  background: var(--ui-accent-bg);
+  color: var(--ui-accent);
+  border-radius: 6px;
+}
+.wealth-last-value .text-button {
+  font-size: 12px;
+  min-height: 44px;
+}
+.wealth-schedule-fields {
+  margin-top: 10px;
+  border-top: 1px solid var(--ui-border);
+}
+.wealth-schedule-fields summary {
+  padding: 12px 0;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.wealth-schedule-fields summary svg {
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.wealth-schedule-fields > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.wealth-schedule-fields > p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.wealth-add-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed var(--ui-border);
+  color: var(--ui-accent);
+  background: var(--ui-paper);
+  width: 100%;
+  min-height: 48px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.wealth-add-row:hover {
+  background: var(--ui-sidebar);
+}
+.wealth-removed {
+  background: var(--ui-sidebar);
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 14px;
+}
+.wealth-removed p {
+  color: var(--ui-muted);
+}
+.wealth-removed > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.wealth-editor-footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: 24px;
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 18px;
+  background: var(--ui-paper);
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--ui-text) 4%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.wealth-editor-footer > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+.wealth-editor-footer span {
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+.wealth-editor-footer strong {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.wealth-form-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.wealth-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ui-today);
+  font-size: 14px;
+}
+.wealth-types {
+  font-size: 14px;
+}
+.wealth-types > p {
+  line-height: 1.6;
+}
+.wealth-types section {
+  margin-bottom: 24px;
+}
+.wealth-type-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+.wealth-type-row label {
+  display: grid;
+  gap: 5px;
+}
+.wealth-dialog-body {
+  padding: 0 24px 24px;
+  font-size: 16px;
+  max-width: 100%;
+  min-width: 0;
+}
+.wealth-history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  padding: 18px 4px;
+  min-height: 72px;
+  border: 0;
+  border-bottom: 1px solid var(--ui-border);
+  text-align: left;
+  color: var(--ui-text);
+  background: none;
+  cursor: pointer;
+}
+.wealth-history-row:hover {
+  background: var(--ui-sidebar);
+}
+.wealth-history-row > span {
+  min-width: 0;
+}
+.wealth-history-row > span:last-child {
+  text-align: right;
+  flex: none;
+}
+.wealth-history-row strong {
+  font-size: 16px;
+  font-weight: 550;
+}
+.wealth-history-row small {
+  display: block;
+  color: var(--ui-muted);
+  font-size: 13px;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.wealth-report-net {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wealth-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1150px) {
+  .wealth-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wealth-allocation {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 12px 24px;
+    align-items: center;
+  }
+  .wealth-allocation > .wealth-panel-heading {
+    grid-column: 1/-1;
+  }
+  .wealth-hero-heading {
+    flex-wrap: wrap;
+  }
+  .wealth-entry-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  }
+  .wealth-entry-fields > label:first-child {
+    grid-column: 1/-1;
+  }
+  .wealth-entry-fields > .icon-button {
+    grid-column: 3;
+  }
+  .wealth-hero h2 {
+    font-size: 42px;
+  }
+}
+@media (max-width: 800px) {
+  .wealth-content {
+    padding: 24px 16px 56px;
+  }
+  .wealth-page-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .wealth-page-heading > .primary-button {
+    min-height: 44px;
+  }
+  .wealth-hero {
+    padding: 22px;
+  }
+  .wealth-accounts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wealth-metrics > div {
+    padding: 18px 12px;
+  }
+  .wealth-metrics dd {
+    font-size: 22px;
+  }
+  .wealth-panel {
+    padding: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .wealth-content {
+    padding: 20px 12px 40px;
+  }
+  .wealth-hero {
+    padding: 20px 16px;
+  }
+  .wealth-hero h2 {
+    font-size: 34px;
+  }
+  .wealth-hero-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .wealth-confirmed {
+    font-size: 12px;
+  }
+  .wealth-metrics {
+    grid-template-columns: 1fr;
+    margin: 16px 0;
+  }
+  .wealth-metrics > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 5px 12px;
+  }
+  .wealth-metrics > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--ui-border);
+  }
+  .wealth-metrics dd {
+    margin: 0;
+    font-size: 23px;
+  }
+  .wealth-metrics small {
+    width: 100%;
+    margin: 0;
+  }
+  .wealth-panel-heading {
+    flex-wrap: wrap;
+  }
+  .wealth-allocation {
+    display: block;
+  }
+  .wealth-allocation-list {
+    margin-top: 20px;
+  }
+  .wealth-entry-date {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .wealth-entry-date label {
+    max-width: none;
+  }
+  .wealth-entry-row {
+    padding: 12px;
+  }
+  .wealth-entry-fields {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 12px 8px;
+  }
+  .wealth-entry-fields > label:first-child {
+    grid-column: 1;
+  }
+  .wealth-entry-fields > label:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .wealth-entry-fields > label:nth-child(3) {
+    grid-column: 1/-1;
+    grid-row: 3;
+  }
+  .wealth-entry-fields > .icon-button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .wealth-schedule-fields > div {
+    grid-template-columns: 1fr;
+  }
+  .wealth-editor-footer {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+  .wealth-form-actions {
+    flex-wrap: wrap;
+  }
+  .wealth-form-actions > button {
+    flex: 1;
+  }
+  .wealth-type-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  .wealth-type-row > label:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .wealth-type-row > button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .wealth-dialog-body {
+    padding: 0 12px 20px;
+  }
+  .wealth-history-row {
+    gap: 8px;
+  }
+  .wealth-history-row strong {
+    font-size: 14px;
+  }
+  .wealth-report-net {
+    flex-wrap: wrap;
+  }
+  .wealth-balance-row {
+    gap: 8px;
+  }
+  .wealth-balance-row > strong {
+    font-size: 13px;
+  }
+}
+
+.wealth-page-heading h1:focus {
+  outline: none;
+}

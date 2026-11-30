@@ -46,6 +46,12 @@ get('/sport')
 get('/tracking')
 get('/okr')
 get('/recipes')
+get('/wealth')
+get('/settings?application=wealth')
+get('/api/v1/wealth/state', 401)
+for language in ('', 'en/'):
+    get(f'/documentation/{language}wealth/')
+    get(f'/documentation/{language}wealth-api/')
 get('/api/v1/recipes/ingredients', 401)
 get('/api/v1/recipes/recipes', 401)
 get('/api/v1/recipes/lists', 401)
@@ -94,6 +100,8 @@ get('/api/v1/agenda/tasks', 401)
 get('/api/docs')
 body, _ = get('/api/openapi.json')
 schema_paths = json.loads(body)['paths']
+for path in ('state', 'types', 'projection', 'reports', 'reports/{id}', 'items/{id}/schedule', 'revisions'):
+    assert f'/api/v1/wealth/{path}' in schema_paths
 for path in ('/api/v1/recipes/ingredients', '/api/v1/recipes/recipes', '/api/v1/recipes/lists/{id}/import', '/api/v1/okr/objectives', '/api/v1/okr/achievements', '/api/v1/okr/settings', '/api/v1/health', '/api/v1/agenda/view', '/api/v1/agenda/tasks', '/api/v1/applications', '/api/v1/applications/{application_id}', '/api/v1/sport/statistics', '/api/v1/sport/sessions', '/api/v1/tracking/calendar', '/api/v1/tracking/trackers', '/api/v1/integrations/evaluate', '/api/v1/progression', '/api/v1/progression/settings', '/api/v1/progression/{application_id}/history', '/api/v1/progression/{application_id}/quests'):
     assert path in schema_paths, f'Schéma OpenAPI incomplet : {path}'
 for path, methods in {

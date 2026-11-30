@@ -469,3 +469,7 @@ curl -b cookies.txt -H "X-CSRF-Token: $CSRF" -H 'Content-Type: application/json'
 ```
 
 One transaction covers tasks, labels, events and progression: any error rolls back the whole batch. Errors: 401 without a session, 403 for invalid CSRF/origin or disabled application, 404 for inaccessible or cross-workspace/owner references, 409 for an archived destination, and 422 for invalid batch/fields/schedule. Lifecycle matches `POST /tasks`: initial versions, `created` and optional `completed` events, independent recurrence and history. There is no title deduplication or automatic route idempotency: repeating a successful request creates new tasks. The assistant uses its own receipts and idempotent confirmations.
+
+## Wealth API
+
+Accounts, debts, types, atomic reports, projections and corrections are available under `/api/v1/wealth`. See [contracts and examples](wealth-api.md).

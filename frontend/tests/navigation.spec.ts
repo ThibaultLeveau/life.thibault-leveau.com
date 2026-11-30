@@ -2,6 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 
 const applications = [
   {
+    path: "/wealth",
+    name: "Patrimoine",
+    document: "wealth",
+    current: "Vue d’ensemble",
+  },
+  {
     path: "/recipes",
     name: "Recettes & Liste de courses",
     document: "recipes",
@@ -38,7 +44,15 @@ test.beforeEach(async ({ page }) => {
   });
   expect(login.ok()).toBeTruthy();
   headers = { "X-CSRF-Token": (await login.json()).csrf_token };
-  for (const id of ["tasks", "sport", "tracking", "okr", "recipes", "life_ai"])
+  for (const id of [
+    "tasks",
+    "sport",
+    "tracking",
+    "okr",
+    "recipes",
+    "life_ai",
+    "wealth",
+  ])
     expect(
       (
         await page.request.put(`/api/v1/applications/${id}`, {
@@ -114,7 +128,7 @@ async function navigationStyles(page: Page) {
 
 async function singleLineTopbar(page: Page) {
   const topbar = page.locator(".application-topbar");
-  if (new URL(page.url()).pathname === "/ai") {
+  if (["/ai", "/wealth"].includes(new URL(page.url()).pathname)) {
     await expect(page.locator(".progression-badge")).toHaveCount(0);
     expect((await topbar.boundingBox())!.height).toBeLessThanOrEqual(66);
     return;
@@ -371,7 +385,9 @@ test("topbar compacte : niveau 100, série longue et titres FR/EN accessibles", 
     });
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
-      for (const app of applications.filter((item) => item.path !== "/ai")) {
+      for (const app of applications.filter(
+        (item) => !["/ai", "/wealth"].includes(item.path),
+      )) {
         await page.goto(app.path);
         await expect(page.locator(".progression-level-number")).toHaveText(
           "100",

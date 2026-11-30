@@ -4,7 +4,7 @@
 
 L’[ADR 011](decisions/011-dashboard-life-ai.md), approuvé dans l’issue #104, sépare le Dashboard `/` et l’application activable Life AI `/ai`. `apps/life_ai` possède conversations, historique, mémoire, sources, dictée, orchestration et reçus. `platform/assistant` conserve les contrats de capacités/snippets, capacités LifeOS, fournisseurs, chiffrement, configuration commune et génération structurée utilisée par Recettes. PostgreSQL et les tables historiques restent inchangés ; aucun service, framework ou stockage supplémentaire.
 
-Le coordinateur appelle seulement les spécialistes utiles : cinq spécialistes métier et un spécialiste `lifeos` pour le socle. Les manifestes exposent 119 capacités métier ; `platform/assistant/common.py` fournit 11 capacités de bibliothèque/activation, préférences, progression et intégrations. Chaque application exposant des capacités possède `assistant.py` et fournit `ActionProvider` via son manifeste ; les capacités réutilisent schémas, propriétaires, versions, événements et progression du métier. Le socle découvre les contrats injectés sans importer les applications. Les snippets utilisent des renderers React métier chargés par le registre frontend, avec données structurées versionnées et aucun code généré exécuté.
+Le coordinateur appelle seulement les spécialistes utiles : six spécialistes métier et un spécialiste `lifeos` pour le socle. Les manifestes exposent 126 capacités métier ; `platform/assistant/common.py` fournit 11 capacités de bibliothèque/activation, préférences, progression et intégrations. Chaque application exposant des capacités possède `assistant.py` et fournit `ActionProvider` via son manifeste ; les capacités réutilisent schémas, propriétaires, versions, événements et progression du métier. Le socle découvre les contrats injectés sans importer les applications. Les snippets utilisent des renderers React métier chargés par le registre frontend, avec données structurées versionnées et aucun code généré exécuté.
 
 La requête de message libère son verrou propriétaire avant l’appel fournisseur. Chaque action ouvre une transaction courte, revalide session/activation/version et enregistre mutation et reçu ensemble. Les aperçus simulent l’action dans un savepoint annulé ; la confirmation exécute la proposition validée, sous contrôle de version. Les historiques de conversation, résumés et souvenirs sont distincts. Voir [API Assistant](assistant-api.md), [données](donnees.md#assistant-ia) et [configuration](configuration.md).
 
@@ -57,7 +57,7 @@ React ne conserve pas de base métier parallèle dans localStorage. Les champs e
 
 ## HTTP et compilation
 
-`/` (accueil), `/applications` (bibliothèque), `/settings` (réglages) et les chemins des manifestes (`/tasks`, `/sport`, `/tracking`, `/okr`, `/recipes` et `/ai`) sont les seules routes HTML React. Les assets sont sous `/assets/`, l'API sous `/api/v1`, Swagger sous `/api/docs` et MkDocs sous `/documentation/`. Tout chemin inconnu reste 404. Le frontend utilise des URL API relatives, sans service réseau distinct pour le rendu.
+`/` (accueil), `/applications` (bibliothèque), `/settings` (réglages) et les chemins des manifestes (`/tasks`, `/sport`, `/tracking`, `/okr`, `/recipes`, `/wealth` et `/ai`) sont les seules routes HTML React. Les assets sont sous `/assets/`, l'API sous `/api/v1`, Swagger sous `/api/docs` et MkDocs sous `/documentation/`. Tout chemin inconnu reste 404. Le frontend utilise des URL API relatives, sans service réseau distinct pour le rendu.
 
 ![Construction multi-étapes : frontend et documentation compilés rejoignent le runtime Python.](assets/diagrams/build.svg)
 
@@ -117,7 +117,7 @@ Les lignes de courses et modèles acceptent aussi des articles libres depuis `00
 
 ## Documentations séparées
 
-Les huit guides FR/EN partagent la compilation MkDocs et le service statique existants. `mkdocs.yml` associe les pages à leur guide ; le hook `scripts/documentation.py` fournit un menu, des liens précédent/suivant et un index de recherche propres au guide et à sa langue. Le lien de traduction cible la même page ; l’annuaire est accessible explicitement. Les sources et URL existantes restent stables, les traductions techniques suivent `docs/en/`. Aucun changement de service, de stockage ou de frontière métier.
+Les neuf guides FR/EN partagent la compilation MkDocs et le service statique existants. `mkdocs.yml` associe les pages à leur guide ; le hook `scripts/documentation.py` fournit un menu, des liens précédent/suivant et un index de recherche propres au guide et à sa langue. Le lien de traduction cible la même page ; l’annuaire est accessible explicitement. Les sources et URL existantes restent stables, les traductions techniques suivent `docs/en/`. Aucun changement de service, de stockage ou de frontière métier.
 
 ## Réglages généraux
 
@@ -134,3 +134,7 @@ L’[ADR 010](decisions/010-import-web-recettes.md) ajoute le navigateur et le p
 ## Dashboard et activation Life AI
 
 Le shell fournit `ApplicationPageProps` : modules du registre, démarrage optionnel (`id`, `applicationId`, `text`) et callback de consommation. `platform/navigation.ts` centralise les changements d’URL dans le même document et les gardes de retour ; `history.state` ne contient qu’une position. Une session/langue remplacée démonte aussi l’intention. Les anciens liens `/?conversation=…` sont redirigés. Les routes de Life AI, y compris les sous-routeurs sources/dictée, passent par le contrôle central et revalident les traitements longs. La migration `0020_life_ai` active les comptes présents et respecte toute préférence explicite ; nouveaux comptes désactivés par défaut. Les contrats optionnels de progression/capacités restent absents pour les contrôles de conversation, sans badge ou quêtes artificiels.
+
+## Patrimoine
+
+`apps/wealth` ajoute les comptes, dettes, types et relevés selon les ADR 003/004/007/008. Quatre tables privées et la migration additive `0021_wealth` utilisent PostgreSQL existant. Les échéanciers sont des calculs à la demande, sans ordonnanceur ; les relevés confirmés sont immuables. Sept capacités assistant partagent les contrats API et services, avec confirmation des écritures. Aucun fournisseur de progression ou métriques : les montants ne sont pas des activités notées. [Guide](wealth.md) et [API](wealth-api.md).

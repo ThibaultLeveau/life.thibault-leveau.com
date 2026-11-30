@@ -11,6 +11,7 @@ const appNames = {
   okr: "Objectifs OKR",
   recipes: "Recettes & Liste de courses",
   life_ai: "Life AI",
+  wealth: "Patrimoine",
 };
 const sectionNav = (page: Page) =>
   page.getByRole("navigation", { name: "Sections des réglages" });
@@ -89,7 +90,9 @@ test("menu du nom : clavier, clic extérieur, erreurs et lien Réglages", async 
   await expect(
     page.getByRole("heading", { name: "Général", exact: true }),
   ).toBeVisible();
-  await expect(sectionNav(page).getByRole("link")).toHaveCount(7);
+  await expect(sectionNav(page).getByRole("link")).toHaveCount(
+    Object.keys(appNames).length + 1,
+  );
 });
 
 test("chaque application ouvre sa section et les anciennes URL restent utilisables", async ({
@@ -100,7 +103,10 @@ test("chaque application ouvre sa section et les anciennes URL restent utilisabl
     const sidebar = page.locator(".application-sidebar");
     const link = sidebar.getByRole(
       ["tasks", "recipes", "life_ai"].includes(id) ? "link" : "button",
-      { name: "Réglages", exact: true },
+      {
+        name: id === "wealth" ? "Types de comptes et dettes" : "Réglages",
+        exact: true,
+      },
     );
     await link.click();
     await expect(page).toHaveURL(new RegExp(`/settings\\?application=${id}$`));
@@ -327,7 +333,14 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
             exact: true,
           }),
         ).toBeVisible();
-        for (const id of ["sport", "tasks", "tracking", "okr", "recipes"]) {
+        for (const id of [
+          "sport",
+          "tasks",
+          "tracking",
+          "okr",
+          "recipes",
+          "wealth",
+        ]) {
           await page
             .locator(
               `.settings-navigation a[href="/settings?application=${id}"]`,
@@ -337,7 +350,11 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
             page.locator(`.settings-navigation a[aria-current="page"]`),
           ).toHaveAttribute("href", `/settings?application=${id}`);
           await expect(
-            page.locator(".progression-settings input[type=checkbox]").first(),
+            id === "wealth"
+              ? page.locator(".wealth-types")
+              : page
+                  .locator(".progression-settings input[type=checkbox]")
+                  .first(),
           ).toBeVisible();
           expect(
             await page.evaluate(

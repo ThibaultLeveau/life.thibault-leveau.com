@@ -1,4 +1,5 @@
 // Real screenshots of synthetic accounts. Run via scripts/capture-documentation.sh.
+import { captureWealth } from './capture-wealth.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,7 @@ try {
       else await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       if (prepare) await prepare();
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `${root}/${locale}/${name}.png`, animations: 'disabled', fullPage: name.endsWith('settings') || name.startsWith('okr-tree') });
+      await page.screenshot({ path: `${root}/${locale}/${name}.png`, animations: 'disabled', fullPage: name.endsWith('settings') || name.startsWith('okr-tree') || name === 'wealth-overview' });
       console.log(`${locale}/${name}.png`);
     };
     await capture('general-login', '/tasks');
@@ -116,6 +117,7 @@ try {
       data = { space, tasks, tracker, program, goal, recipe, list, template };
       await writeFile(statePath, JSON.stringify(data));
     }
+    await captureWealth({api, page, capture, t, today});
     await capture('general-library', '/applications');
     await capture('general-home', '/');
     await capture('life-ai', '/ai');

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const guides = [
+  { id: "wealth", path: "wealth", pages: ["wealth"], query: ["relevé", "report"] },
   { id: "general", path: "applications", pages: ["applications", "settings", "progression"], query: ["applications", "applications"] },
   { id: "life_ai", path: "assistant", pages: ["assistant"], query: ["mémoire", "memory"] },
   { id: "tasks", path: "taches", pages: ["taches"], query: ["récurrence", "recurrence"] },
@@ -72,7 +73,7 @@ for (const [index, locale] of ["fr", "en"].entries()) {
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto(prefix);
     const links = page.locator(".guide-cards a, .md-content a.md-button");
-    await expect(links).toHaveCount(8);
+    await expect(links).toHaveCount(9);
     for (const link of await links.all()) await expect(link).toHaveAttribute("href", /\S+/);
     await page.goto(`${prefix}technique/`);
     await expect(page.locator(".guide-toolbar")).toBeVisible();
