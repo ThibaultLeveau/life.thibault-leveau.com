@@ -354,3 +354,9 @@ After review, CI and merge, deploy validated main with `scripts/deploy.sh`, its 
 ## Deploying the Tasks / Life AI integration
 
 After review, checks, CI and merge, publish the latest validated `main` with `scripts/deploy.sh` and its normal backup. No new secret, service, dependency or migration. Verify all three image SHAs, schema revision, probes, `/ai`, `/tasks`, OpenAPI and FR/EN guides over HTTPS. On a synthetic account: workspace/section context, period and pagination, completion/recurrence/undo, editing, archiving/restoration, conflicts, activation, bounded/expandable cards and mobile/keyboard. Record backup, commit and results in issue #112. A simulated provider does not prove a real provider request.
+
+## Wealth integrations
+
+Deploy validated main using `scripts/deploy.sh` with the usual backup; revision remains `0021_wealth`. Verify the running SHA, health probes, HTTPS Wealth/settings/FR-EN guides, eight metrics, 60 quests and the shared badge on a synthetic account. Test API and Life AI confirmation without duplicate XP, saved Tracking snapshots, usage days and disable/re-enable preservation. No new service, dependency or secret.
+
+Historical XP are optional and require the existing `life backfill-progression <username> --dry-run`, followed by the explicit command without `--dry-run` for that named account. The command processes all providers not already imported; review its preview. Reads never import points. Reports remain available to metrics without XP import.

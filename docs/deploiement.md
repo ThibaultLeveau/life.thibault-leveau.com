@@ -358,3 +358,9 @@ Après revue, CI et fusion, publier le main validé via `scripts/deploy.sh` avec
 ## Livraison de l’intégration Tâches / Life AI
 
 Après revue, contrôles, CI et fusion, publier le dernier `main` validé avec `scripts/deploy.sh` et sa sauvegarde habituelle. Aucun nouveau secret, service, dépendance ou migration. Vérifier les SHA des trois images, la révision, les sondes, `/ai`, `/tasks`, OpenAPI et guides FR/EN en HTTPS. Sur compte synthétique : contexte espaces/sections, période avec pagination, résolution/récurrence/annulation, édition, archivage/restauration, conflits, activation, cartes bornées/extensibles et mobile/clavier. Consigner sauvegarde, commit et résultats dans l’issue #112. Une simulation de fournisseur ne prouve pas un appel à un fournisseur réel.
+
+## Intégrations Patrimoine
+
+Publier le main validé via `scripts/deploy.sh` avec sauvegarde habituelle ; la révision reste `0021_wealth`. Vérifier SHA exécuté, sondes, HTTPS Patrimoine/réglages/guides FR-EN, huit métriques, 60 quêtes et badge commun sur un compte synthétique. Tester confirmations API et Life AI sans double XP, instantanés Suivi, jours d’utilisation et conservation après désactivation/réactivation. Aucun service, dépendance ou secret nouveau.
+
+Les XP historiques sont optionnels et passent par `life backfill-progression <username> --dry-run`, puis la commande explicite sans `--dry-run` pour ce compte nommé. Cette commande traite tous les fournisseurs non encore repris ; lire son aperçu. Les lectures n’importent jamais de points. Les relevés restent utilisables comme métriques sans reprise XP.

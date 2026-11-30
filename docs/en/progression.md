@@ -2,7 +2,7 @@
 
 [Guide français](../progression.md)
 
-Tasks, Sport, Tracking, OKR Goals and Recipes each have their own XP, level, title and streak. Open the badge at the top right to see your progress and the three unfinished quests closest to completion. Enter opens the panel; Escape closes it and returns focus.
+Tasks, Sport, Tracking, OKR Goals, Recipes and Wealth each have their own XP, level, title and streak. Open the badge at the top right to see your progress and the three unfinished quests closest to completion. Enter opens the panel; Escape closes it and returns focus.
 
 In **Tracking → Achievements**, choose an enabled application to explore its **60 quests**, filter completed or unfinished quests, search objectives and browse the points journal. The title journey shows all ten milestones. Disabling an application preserves its progress; Tasks and Sport still work when Tracking is disabled.
 
@@ -52,6 +52,10 @@ OKR adds 60 quests across completed objectives, key results reached, personal go
 
 ## Recipes quests
 
-Recipes adds 60 quests across saved recipes, completed lists, distinct list/recipe imports, non-empty templates, active days and streaks. First confirmations earn 25, 50, 5 and 15 base XP respectively. This application also rewards building your recipe book and reusable templates. Stable identifiers prevent repeated rewards for edits, rechecking, reopening or re-enabling. [Details](recipes.md#tracking-and-rewards). There are now 300 quests across five applications.
+Recipes adds 60 quests across saved recipes, completed lists, distinct list/recipe imports, non-empty templates, active days and streaks. First confirmations earn 25, 50, 5 and 15 base XP respectively. This application also rewards building your recipe book and reusable templates. Stable identifiers prevent repeated rewards for edits, rechecking, reopening or re-enabling. [Details](recipes.md#tracking-and-rewards). Recipes provides 60 quests.
 
 Preferences are grouped in [General settings](settings.md). An application’s Settings control opens its section; the progression timezone and vacations are under General, and usage days are in each application section.
+
+## Wealth quests
+
+Wealth adds 60 quests and ten titles, bringing the total to **360 quests across six applications**. A report date whose first revision is non-empty earns 25 XP. Families cover reports, reports with accounts, reports with debts, covered months, actual active days and streaks. Corrections, initially empty reports, projections and type changes award nothing. Balances never affect XP. The stable key is `report:YYYY-MM-DD` per owner. History import reuses immutable first revisions. [Rules and settings](wealth.md#tracking-quests-and-settings).

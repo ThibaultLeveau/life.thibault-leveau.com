@@ -169,3 +169,9 @@ Migration and atomic credential rotation run on real PostgreSQL. Container accep
 `test_assistant_task_views.py` checks paginated metadata, owners, activation, period filters and effective archives. `assistant-tasks.spec.ts` covers FR/EN cards, light/dark/system themes and 320/1440 px, completion without duplicate writes, recurrence/undo, conflicts, drafts, editing, archiving/restoration, structure, pagination and errors. Browser fixtures substitute network responses; HTTP tests use real PostgreSQL.
 
 `LIFE_DOCS_ONLY=assistant-tasks make docs-screenshots` regenerates only the six affected captures. Tasks data comes from the real API on a disposable database. `capture-assistant-tasks.mjs` presents a synthetic conversation receipt without a model request; captures prove rendering, not provider response quality. Supply a local `LD_LIBRARY_PATH` only when Chromium libraries are not installed on the host.
+
+### Wealth provider audit
+
+`test_wealth_integrations.py` verifies first confirmations, concurrent idempotency, empty reports, immutable corrections, confirmation timezones, balance samples, owner isolation, disabled sources, Tracking snapshots, usage days and explicit history import. Life AI tests verify preview rollback and confirmation without duplicate XP. Browser suites cover the shared badge, quest wall, source picker, settings and Wealth cards in FR/EN, all themes and 320/1440 px.
+
+`LIFE_DOCS_ONLY=wealth make docs-screenshots` regenerates only Wealth captures. The Life AI capture uses real Wealth API data and a simulated conversation receipt, without a paid provider call. These captures prove rendering, not model response quality. The container restoration suite compares Wealth and progression tables plus Tracking snapshots.

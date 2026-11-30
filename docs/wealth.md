@@ -47,8 +47,28 @@ Les nouvelles dates suivent l’ordre chronologique, du dernier relevé jusqu’
 
 Les montants sont enregistrés exactement en centimes dans PostgreSQL. Les brouillons restent uniquement en mémoire et sont perdus après fermeture confirmée ou rechargement. Les sorties, changements de langue et déconnexions protègent les modifications non enregistrées. Un conflit de version conserve le brouillon ; **Recharger les données** repart de la version serveur après confirmation.
 
-Une désactivation conserve types, comptes, dettes, relevés et corrections. Les données appartiennent au compte connecté, avec contrôle de session et CSRF. L’API fournit toutes les opérations de l’interface ; Life AI peut consulter et proposer les mêmes opérations, avec aperçu et confirmation pour les écritures. Le patrimoine n’attribue pas de points en fonction de l’argent détenu et n’expose pas de métrique à Suivi.
+Une désactivation conserve types, comptes, dettes, relevés et corrections. Les données appartiennent au compte connecté, avec contrôle de session et CSRF. L’API fournit toutes les opérations de l’interface ; Life AI peut consulter et proposer les mêmes opérations, avec aperçu et confirmation pour les écritures. Les intégrations Suivi et progression décrites ci-dessous utilisent les contrats communs. Aucun point ne dépend de l’argent détenu.
 
 Limites : 100 types actifs, 200 lignes par relevé, 1 000 comptes/dettes conservés, 5 000 versions de relevés, 600 échéances affichées par dette. Montants par ligne de −100 milliards à +100 milliards d’euros ; taux de 0 à 50 %. Pas de devises multiples, import, synchronisation bancaire, cotations, fiscalité, calcul de performance ou suppression définitive des historiques.
 
 [API Patrimoine](wealth-api.md) · [Sauvegardes](sauvegardes.md#patrimoine)
+
+## Life AI
+
+Life AI peut consulter l’état, les projections, un échéancier, un relevé et ses corrections, puis proposer des types ou un relevé complet. Par exemple : « Montre mon dernier relevé Patrimoine » ou « Prépare un relevé avec mon livret à 1 250 € ». Les deux écritures exigent un aperçu puis votre confirmation ; les montants ne doivent pas être inventés. **Voir tous les détails** déplie toutes les données de la carte, avec euros, taux et dates lisibles. L’aperçu ne distribue aucun point ; la confirmation suit les mêmes règles que l’interface. L’activation de Patrimoine est requise.
+
+## Suivi, quêtes et réglages
+
+Dans Suivi, choisissez **Patrimoine** comme source. Quatre compteurs mesurent les relevés confirmés, ceux contenant un compte, ceux contenant une dette et les jours de suivi. Quatre autres métriques exposent actifs, dettes, patrimoine net et épargne financière en euros : dernière valeur, moyenne, minimum, maximum ou variation. Elles utilisent la dernière correction de chaque date, sans projection ni report d’un solde hors période. Une absence de mesure reste absente ; la variation exige deux dates et ne mesure pas un rendement. Voir le [catalogue et les règles de période](integrations.md#patrimoine).
+
+Une première version non vide pour une date de relevé rapporte **25 XP**, quel que soit le solde, y compris zéro ou négatif. Les corrections, réintégrations sur la même date, relevés initialement vides, changements de types et projections n’ajoutent pas de récompense. Une correction d’un relevé initialement vide reste une correction sans XP. Les jours actifs suivent l’instant réel de confirmation, même pour un relevé rétrospectif.
+
+Les **60 quêtes** couvrent six familles : dates de relevés, relevés avec comptes, relevés avec dettes (même soldées), mois distincts couverts par les dates des relevés, jours actifs et séries. Le badge commun affiche niveau, titre, série et trois quêtes proches ; **Suivi → Réussites → Patrimoine** donne accès au mur et au journal. Le badge fonctionne aussi lorsque Suivi est désactivé. Les données, gains et jours d’utilisation sont préservés après désactivation/réactivation.
+
+**Réglages → Patrimoine** rassemble les types et les jours d’utilisation ; le fuseau de progression et les vacances se trouvent dans Général. Chaque formulaire s’enregistre séparément. Les séries suivent les jours choisis ; les quêtes de mois permettent aussi de suivre une pratique mensuelle. Les relevés antérieurs à l’ajout de la progression sont disponibles comme métriques ; leurs XP nécessitent une [reprise explicite](deploiement.md#integrations-patrimoine), jamais une simple consultation.
+
+![Réglages Patrimoine : types et calendrier de progression.](assets/screenshots/fr/wealth-settings.png)
+
+![Les 60 quêtes Patrimoine dans Suivi.](assets/screenshots/fr/wealth-quests.png)
+
+![Carte Life AI Patrimoine avec les détails d’un relevé fictif (reçu de conversation simulé, données API réelles).](assets/screenshots/fr/wealth-assistant.png)

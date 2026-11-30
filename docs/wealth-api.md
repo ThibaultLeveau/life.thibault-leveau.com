@@ -70,3 +70,13 @@ print(response.json()["net_cents"])
 Les totaux `assets_cents`, `debts_cents`, `net_cents`, `savings_cents` suivent les définitions du guide. Les snapshots conservent type, catégorie, nom et échéancier, indépendamment des modifications suivantes. Les défauts traduits gardent leur clé ; les noms personnels restent exacts. `GET /state` retourne tous les résumés, bornés à 5 000 versions au total ; l’interface affiche progressivement la liste. Pas de purge ni de suppression définitive par API.
 
 [Modèle de données](donnees.md#patrimoine) · [Sauvegarde/restauration](sauvegardes.md#patrimoine). Les sept capacités Life AI réutilisent ces schémas/services ; `save_types` et `save_report` exigent aperçu et confirmation, avec précondition de version.
+
+## Intégrations communes
+
+`GET /api/v1/integrations` découvre les huit métriques Patrimoine. `POST /api/v1/integrations/evaluate` accepte `application_id: "wealth"`, métrique, agrégation et dates inclusives ; voir le [catalogue](integrations.md#patrimoine). Les compteurs utilisent les instants réels de confirmation dans le fuseau demandé ; les soldes utilisent les dates des relevés (calendrier Europe/Paris). Les corrections remplacent les échantillons de soldes sans ajouter d’activité. Une période sans solde retourne `missing`, sans activité elle retourne zéro.
+
+`GET /api/v1/progression/wealth`, `/wealth/quests` et `/wealth/history` sous `/progression` donnent résumé, quêtes et journal. `GET/PUT /api/v1/progression/settings` gère fuseau, vacances et `usage_days.wealth` (version exigée). Les lectures n’attribuent aucun XP. Patrimoine désactivé retourne 409 pour l’évaluation de métriques et 403 pour ses lectures de progression ; réglages et instantanés Suivi sont conservés. Chaque écriture de relevé, y compris la confirmation Life AI, enregistre son activité éligible dans la même transaction. Aucune migration SQL supplémentaire.
+
+```json
+{"application_id":"wealth","metric_id":"net","aggregation":"latest","filters":{},"since":"2026-11-01","until":"2026-11-30","timezone":"Europe/Paris"}
+```

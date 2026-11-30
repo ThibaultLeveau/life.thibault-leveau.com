@@ -262,3 +262,7 @@ Les neuf tables `assistant_*` gardent leurs noms, clés, contraintes, dates et d
 ## État actuel dans les cartes Tâches
 
 Les filtres `TaskPage.query` et le contexte de présentation (`workspace_name`, `section_name`, `status_name`, `parent_archived`) sont calculés à la lecture. Ils ne deviennent pas de nouvelles colonnes ou préférences. Le JSON d’un reçu IA peut conserver cet instantané ; les cartes interactives relisent les données actuelles sans modifier le reçu. Les clics ajoutent les événements et gains métier ordinaires ; résolution, récurrence, réouverture, archivage et restauration gardent leurs invariants. Les brouillons, sélections, pagination et agrandissement sont transitoires en mémoire React, jamais dans le stockage navigateur.
+
+## Intégrations Patrimoine
+
+Aucune table ni migration supplémentaire : les premières versions de relevés fournissent les faits d’activité, les dernières fournissent les soldes. `progression_activity`, `progression_rewards` et `progression_imports` conservent faits Patrimoine, gains et état de reprise explicite selon les contraintes existantes de propriétaire et d’immutabilité. Les jours restent dans les préférences de progression ; les instantanés Suivi gardent leur provenance. Aucun montant financier ni nom de compte personnel n’est copié dans les faits de progression.

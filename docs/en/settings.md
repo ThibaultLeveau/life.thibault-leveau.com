@@ -28,6 +28,7 @@ General includes the **AI provider** card shared with Recipes: OpenAI/Anthropic/
 | Tracking | Timezone for occurrences and the calendar. |
 | OKR Goals | Timezone for horizons and periods. |
 | Recipes and shopping | Usage calendar; portions, ingredients, recipes and lists are configured on their own items. |
+| Wealth | Account/debt types and usage days. |
 
 Every application has **usage days**, with at least one selected day and shortcuts for every day or weekdays. Save each form separately. Switching sections with unsaved changes asks for confirmation. Internal navigation, language changes and sign-out wait for pending saves. Closing or reloading the browser with unsaved work triggers its own warning.
 
@@ -50,3 +51,7 @@ Writes require the existing session, allowed origin and CSRF token. Business set
 *Sport settings: rest between sets and usage days.*
 
 Life AI has no dedicated calendar or quests. Its disabled settings section shows only its state and library link; no conversation, memory or dictation data is loaded.
+
+## Wealth
+
+**Wealth** provides account/debt type editing and the shared usage-day calendar. Types use `GET /api/v1/wealth/state` and `PUT /api/v1/wealth/types` with `expected_version`. A conflict preserves the draft. Usage days use the versioned progression API; the timezone and vacations remain under General. Each form saves separately. [Wealth guide](wealth.md#tracking-quests-and-settings).

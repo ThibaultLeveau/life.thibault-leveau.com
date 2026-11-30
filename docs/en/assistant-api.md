@@ -146,3 +146,7 @@ Every `delegate_<application>` call creates a fresh specialist, including repeat
 `tasks.get_context` maps to `GET /tasks/context`. `tasks.list_tasks` also exposes `ids`, `include_archived`, `due_start`, `due_end` and `include_overdue`; its output retains `query` for refresh and pagination. `list_agenda` reproduces saved Upcoming preferences; an independent period request uses `list_tasks`. See [contracts and examples](api.md#tasks-structure-and-searches-for-life-ai).
 
 Snippets remain version 1; the domain renderer fetches objects through the Tasks API. Human clicks call those routes with session/CSRF and versions, without a model request or a new AI operation. The Tasks service records business events and progression; the original conversation receipt remains unchanged. Old cards without `query` refresh only their references. Previews have no business actions: they still use `POST /operations/{id}/confirm`. Click-based archives and batches have their own confirmation dialog.
+
+## Wealth capabilities
+
+The `wealth` provider exposes `get_state`, `save_types`, `project_debts`, `get_schedule`, `save_report`, `get_report` and `get_revisions`. Each maps to its [Wealth API contract](wealth-api.md). Both writes always require confirmation. Preview rolls back report and progression together; confirmed actions and retries award eligible activity at most once. The shared LifeOS tools also expose Wealth metrics, quests and progression settings.

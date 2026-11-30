@@ -191,3 +191,9 @@ Les migrations et la rotation atomique des credentials sont vérifiées sur Post
 `test_assistant_task_views.py` vérifie les métadonnées paginées, propriétaires, activation, périodes/filtres et archives effectives. `assistant-tasks.spec.ts` couvre les cartes en FR/EN, thèmes clair/sombre/système et 320/1440 px, résolution sans double écriture, récurrence/annulation, conflits, brouillons, édition, archivage/restauration, structure, pagination et erreurs. Les fixtures remplacent le réseau, les tests HTTP utilisent PostgreSQL réel.
 
 `LD_LIBRARY_PATH=… LIFE_DOCS_ONLY=assistant-tasks make docs-screenshots` régénère uniquement les six captures concernées ; omettre `LD_LIBRARY_PATH` si les bibliothèques Chromium sont installées sur l’hôte. Les données Tâches viennent de l’API réelle sur base jetable. `capture-assistant-tasks.mjs` présente un reçu de conversation synthétique sans appel LLM ; ces captures prouvent le rendu, pas la qualité d’une réponse fournisseur.
+
+### Audit des fournisseurs Patrimoine
+
+`test_wealth_integrations.py` vérifie premières confirmations, idempotence concurrente, relevés vides, corrections immuables, fuseaux de confirmation, soldes, isolation, source désactivée, instantanés Suivi, jours d’utilisation et reprise explicite. Les tests Life AI vérifient l’annulation des aperçus et la confirmation sans double XP. Les parcours navigateur couvrent badge, mur de quêtes, choix de source, réglages et cartes Patrimoine en FR/EN, tous thèmes et 320/1440 px.
+
+`LIFE_DOCS_ONLY=wealth make docs-screenshots` régénère seulement les captures Patrimoine. La capture Life AI utilise les données réelles de l’API Patrimoine et un reçu de conversation simulé, sans appel fournisseur payant. Ces captures prouvent le rendu, pas la qualité de réponse du modèle. La recette conteneur compare les tables Patrimoine/progression et les instantanés Suivi restaurés.

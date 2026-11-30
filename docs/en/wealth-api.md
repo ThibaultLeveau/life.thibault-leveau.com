@@ -70,3 +70,13 @@ print(response.json()["net_cents"])
 Totals `assets_cents`, `debts_cents`, `net_cents`, `savings_cents` follow the guide. Snapshots preserve type, category, name and schedule independently of later edits. Translated defaults retain their keys; personal names remain unchanged. `GET /state` returns all summaries within the 5,000 total revision limit; the UI progressively displays the list. There is no permanent deletion or purge API.
 
 [Data model](donnees.md#wealth) · [Backup/restore](sauvegardes.md#wealth). The seven Life AI capabilities reuse these models/services; `save_types` and `save_report` require preview and confirmation with version preconditions.
+
+## Shared integrations
+
+`GET /api/v1/integrations` discovers the eight Wealth metrics. `POST /api/v1/integrations/evaluate` accepts `application_id: "wealth"`, a metric, aggregation and inclusive dates. See the [catalogue](integrations.md#wealth). Activity counters use actual confirmation timestamps in the query timezone; balances use report dates (Europe/Paris calendar). Corrections replace balance samples but never add activity. Empty balance windows return `missing`; empty counters return zero.
+
+`GET /api/v1/progression/wealth`, `/wealth/quests` and `/wealth/history` under `/progression` expose summary, quests and journal. `GET/PUT /api/v1/progression/settings` manages timezone, vacations and `usage_days.wealth` (version required). Reads never award XP. Disabled Wealth returns 409 for metric evaluations and 403 for progression reads; settings and saved Tracking snapshots are preserved. Every report write, including Life AI confirmation, records its eligible activity in the same transaction. No schema migration is required.
+
+```json
+{"application_id":"wealth","metric_id":"net","aggregation":"latest","filters":{},"since":"2026-11-01","until":"2026-11-30","timezone":"Europe/Paris"}
+```

@@ -248,3 +248,7 @@ La migration additive `0021_wealth` ajoute quatre tables et le trigger d’immut
 ## Cartes Tâches dans Life AI
 
 Aucune migration ni nouveau stockage. Le dump existant conserve tâches, événements, conversations et reçus. Les métadonnées et filtres supplémentaires sont des champs de réponse et, éventuellement, du JSON de reçu ; une ancienne image peut ignorer ces champs. Après restauration, les cartes relisent les versions et activations restaurées. Les brouillons, sélections et expansions ne sont pas restaurés. Ne rejouer aucune écriture depuis un reçu.
+
+## Intégrations Patrimoine
+
+La révision reste `0021_wealth`. Le dump existant inclut relevés Patrimoine, lignes/préférences/état de reprise de progression et instantanés Suivi. Restaurer et comparer cet ensemble ; répéter la reprise explicite seulement sur un compte isolé nommé pour vérifier la déduplication. Une ancienne image sans ces fournisseurs conserve les lignes mais n’enregistre pas les nouveaux gains Patrimoine et n’évalue pas ses métriques ; republier l’image courante avant de reprendre ces parcours.

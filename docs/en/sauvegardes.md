@@ -241,3 +241,7 @@ Additive migration `0021_wealth` creates four tables and the immutable-report tr
 ## Tasks cards in Life AI
 
 No migration or new storage. Existing dumps retain tasks, events, conversations and receipts. Additional metadata and filters are response fields and possibly receipt JSON; older images can ignore them. After restoration, cards fetch restored versions and activation states. Drafts, selections and expansion are not restored. Never replay writes from a receipt.
+
+## Wealth integrations
+
+Revision remains `0021_wealth`. The existing dump includes Wealth reports, its progression rows/preferences/import status and Tracking snapshots. Restore and compare these together; repeat the explicit progression import only on an isolated named account to verify deduplication. An older image without these providers preserves stored rows but does not record new Wealth rewards or evaluate metrics; deploy the current image again before resuming these workflows.

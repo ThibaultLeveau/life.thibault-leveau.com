@@ -22,5 +22,21 @@
   "type_property": "Real estate",
   "type_other": "Other asset",
   "type_one_off": "One-off",
-  "type_monthly": "Monthly"
+  "type_monthly": "Monthly",
+  "metric_reports": "Confirmed reports",
+  "metric_reports_description": "Non-empty first revisions per report date, at their actual confirmation time.",
+  "metric_account_reports": "Reports with accounts",
+  "metric_account_reports_description": "First confirmations containing an account, regardless of its balance.",
+  "metric_debt_reports": "Reports with debts",
+  "metric_debt_reports_description": "First confirmations containing a debt, including a repaid debt.",
+  "metric_review_days": "Wealth review days",
+  "metric_review_days_description": "Distinct days of non-empty first confirmations in the selected timezone.",
+  "metric_assets": "Confirmed assets",
+  "metric_assets_description": "Positive assets in euros on the report date; latest correction per date.",
+  "metric_debts": "Confirmed debts",
+  "metric_debts_description": "Debts and overdrafts in euros on the report date; latest correction per date.",
+  "metric_net": "Confirmed net wealth",
+  "metric_net_description": "Assets minus debts in euros, latest correction per date; changes are not investment returns.",
+  "metric_savings": "Confirmed financial savings",
+  "metric_savings_description": "Signed savings and investment balances in euros; latest correction per date."
 }

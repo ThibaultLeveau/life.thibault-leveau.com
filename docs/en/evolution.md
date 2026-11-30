@@ -126,3 +126,5 @@ Follow [ADR 011](decisions/011-dashboard-life-ai.md): Dashboard builds cards fro
 ## Wealth available
 
 **Wealth** (`wealth`, `/wealth`) follows the standard application contract without an architectural change. Seven API/assistant capabilities reuse domain services and require confirmation for writes. Balances do not earn points. The ninth FR/EN user guide is registered in `mkdocs.yml`. [Guide](wealth.md).
+
+Wealth also provides eight metrics under ADR 005 and 60 quests under ADR 006, with the shared badge and calendar. Reward confirmations, never amounts; distinguish report dates from actual activity timestamps. No further architectural change.
