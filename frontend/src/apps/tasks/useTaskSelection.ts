@@ -110,6 +110,16 @@ export function useTaskSelection(
       suppressClick.current = 0;
       if (!event.isPrimary || event.button !== 0) return;
       const target = event.target as HTMLElement;
+      const bounds = root!.getBoundingClientRect();
+      // Include the blank margins beside a centered view, but not other UI
+      // or the background above/below this selection surface.
+      if (
+        !root!.contains(target) &&
+        (!target.contains(root) ||
+          event.clientY < bounds.top ||
+          event.clientY > bounds.bottom)
+      )
+        return;
       if (
         target.closest(
           "button:not(.task-title), input, select, textarea, a, [role=dialog], [data-selection-toolbar]",
@@ -183,7 +193,7 @@ export function useTaskSelection(
     const touchmove = (event: TouchEvent) => {
       if (gesture?.touch && gesture.active) event.preventDefault();
     };
-    root.addEventListener("pointerdown", down);
+    scroller.addEventListener("pointerdown", down);
     root.addEventListener("lostpointercapture", blur);
     root.addEventListener("touchmove", touchmove, { passive: false });
     window.addEventListener("pointermove", move, { passive: false });
@@ -194,7 +204,7 @@ export function useTaskSelection(
     window.addEventListener("scroll", scroll, true);
     return () => {
       stop();
-      root.removeEventListener("pointerdown", down);
+      scroller.removeEventListener("pointerdown", down);
       root.removeEventListener("lostpointercapture", blur);
       root.removeEventListener("touchmove", touchmove);
       window.removeEventListener("pointermove", move);
