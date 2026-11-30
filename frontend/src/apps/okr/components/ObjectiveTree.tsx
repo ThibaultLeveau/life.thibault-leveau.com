@@ -142,9 +142,22 @@ export function ObjectiveTree({
   onCreate: () => void;
 }) {
   const scrollHint = useId();
+  const viewport = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [collapsed, setCollapsed] = useState(new Set<string>());
   const tree = objectiveTree(objectives, domain, query);
+  const firstRoot = tree.roots[0];
+  useEffect(() => {
+    const scroll = viewport.current;
+    const map = scroll?.querySelector<HTMLElement>(".okr-tree-map");
+    const node = scroll?.querySelector<HTMLElement>(".okr-tree-node");
+    // A standalone annual/quarterly root must be visible without a blind swipe.
+    if (scroll && map && node)
+      scroll.scrollLeft =
+        node.getBoundingClientRect().left -
+        map.getBoundingClientRect().left -
+        parseFloat(getComputedStyle(map).paddingLeft);
+  }, [firstRoot?.id, firstRoot?.horizon]);
   const hasObjectives = objectives.some((o) => !o.archived_at);
   const filtered = query.trim().length > 0 || domain !== "all";
   const hasCollapsed = [...tree.children.keys()].some((id) =>
@@ -230,6 +243,7 @@ export function ObjectiveTree({
                 {tr("tree_scroll_hint")}
               </p>
               <div
+                ref={viewport}
                 className="okr-tree-scroll"
                 role="region"
                 aria-label={tr("tree_canvas")}

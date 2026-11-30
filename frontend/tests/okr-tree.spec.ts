@@ -250,6 +250,13 @@ test("tree: accent-insensitive search preserves ancestors, filters and no-result
   await expect(
     card(page, archivedParent.title).locator(".okr-title-button"),
   ).toHaveAccessibleDescription(/Parent archivé/);
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.getByRole("searchbox").fill(standalone.title);
+  await expect(card(page, standalone.title)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  expect(
+    await page.locator(".okr-tree-scroll").evaluate((el) => el.scrollLeft),
+  ).toBeGreaterThan(300);
 });
 test("tree: edit stays in tree, draft protection, browser navigation and request recovery", async ({
   page,

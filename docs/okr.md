@@ -39,7 +39,7 @@ Sur mobile, les compteurs et les filtres prennent moins de place. Les colonnes r
 
 Ouvrez **Arbre des objectifs** dans le menu, ou directement `/okr?tab=tree`. Les quatre horizons se lisent de la vision à long terme vers les actions trimestrielles. Chaque branche représente le rattachement **Au service de quel objectif ?**, modifiable dans l’éditeur. Il s’agit d’une contribution au parent : aucun blocage de démarrage ni calcul automatique de progression entre objectifs n’est ajouté.
 
-Sur ordinateur comme sur mobile à **320 px**, l’arbre conserve quatre colonnes reliées dans une zone à défilement horizontal. Les rectangles compacts (188 × 58 px) affichent uniquement le titre, limité à deux lignes ; ouvrez-le pour lire le texte complet, le statut, la progression et les dates. La progression ne cumule pas celle des enfants. Faites glisser la carte horizontalement, ou placez-y le focus et utilisez les flèches du clavier. La page ne déborde pas horizontalement.
+Sur ordinateur comme sur mobile à **320 px**, l’arbre conserve quatre colonnes reliées dans une zone à défilement horizontal. Les rectangles compacts (188 × 58 px) affichent uniquement le titre, limité à deux lignes ; ouvrez-le pour lire le texte complet, le statut, la progression et les dates. La progression ne cumule pas celle des enfants. Faites glisser la carte horizontalement, ou placez-y le focus et utilisez les flèches du clavier. La page ne déborde pas horizontalement. Si le premier objectif est autonome à un horizon plus proche, la carte se positionne sur lui dès l’ouverture ou le filtrage.
 
 ![Arbre des objectifs : les actions trimestrielles sont reliées à leur vision à long terme.](assets/screenshots/fr/okr-tree.png){ loading=lazy }
 

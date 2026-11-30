@@ -35,7 +35,7 @@ On mobile, counters and filters take less space. Columns stay side by side: swip
 
 Open **Objective tree** in the menu, or go directly to `/okr?tab=tree`. The four horizons run from the long-term vision to quarterly actions. Each branch represents the **Which objective does this support?** link, editable in the objective editor. It expresses a contribution to the parent; it does not block an objective from starting or automatically roll up progress.
 
-On desktop and mobile down to **320 px**, the tree keeps four connected columns inside a horizontally scrollable area. Compact rectangles (188 × 58 px) show only the title, limited to two lines. Open a title to read its complete text, status, progress and dates. Progress does not aggregate child objectives. Swipe the map horizontally, or focus it and use the arrow keys. The page does not overflow horizontally.
+On desktop and mobile down to **320 px**, the tree keeps four connected columns inside a horizontally scrollable area. Compact rectangles (188 × 58 px) show only the title, limited to two lines. Open a title to read its complete text, status, progress and dates. Progress does not aggregate child objectives. Swipe the map horizontally, or focus it and use the arrow keys. The page does not overflow horizontally. If the first objective is a standalone goal at a nearer horizon, the map reveals it when opened or filtered.
 
 ![Objective tree: quarterly actions connect to their long-term vision.](../assets/screenshots/en/okr-tree.png){ loading=lazy }
 
