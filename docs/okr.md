@@ -23,23 +23,35 @@ L’objectif trimestriel représente une avancée **réalisable en un mois maxim
 
 *Horizons : relier son cap à long terme aux objectifs plus proches.*
 
+## Un accueil compact, en liste ou en kanban
+
+**Votre cap** s’ouvre en **Liste** : chaque ligne présente le titre, le domaine, le statut et la progression lorsqu’elle est mesurée. Touchez une ligne pour ouvrir les détails et retrouver toutes les actions. Les longs titres sont limités à deux lignes dans la liste ; leur texte complet reste dans les détails.
+
+Choisissez **Kanban** pour répartir le même horizon entre **À préparer**, **En cours** et **Terminé**. Les filtres d’horizon et de domaine sont conservés lorsque vous changez de vue. Les déplacements, le réordonnancement et la clôture utilisent les mêmes commandes et règles que **Ce trimestre**, pour chacun des quatre horizons.
+
+Sur mobile, les compteurs et les filtres prennent moins de place. Les colonnes restent côte à côte : faites glisser le tableau horizontalement pour atteindre les suivantes. Au clavier, placez le focus sur le tableau puis utilisez les flèches ; la tabulation vers les cartes révèle aussi la colonne concernée. Seul le tableau défile, pas la page. Liste/Kanban est un choix temporaire : un rechargement retrouve la liste, sans modifier vos données.
+
+![Liste compacte de l’accueil OKR sur mobile.](assets/screenshots/fr/okr-list-mobile.png){ loading=lazy }
+
+![Kanban de l’accueil : les colonnes se parcourent horizontalement sur mobile.](assets/screenshots/fr/okr-kanban-mobile.png){ loading=lazy }
+
 ## Voir les liens dans l’arbre des objectifs
 
 Ouvrez **Arbre des objectifs** dans le menu, ou directement `/okr?tab=tree`. Les quatre horizons se lisent de la vision à long terme vers les actions trimestrielles. Chaque branche représente le rattachement **Au service de quel objectif ?**, modifiable dans l’éditeur. Il s’agit d’une contribution au parent : aucun blocage de démarrage ni calcul automatique de progression entre objectifs n’est ajouté.
 
-Sur grand écran, les cartes s’alignent dans quatre colonnes reliées. Quand la largeur disponible diminue, elles s’empilent en branches à faible indentation, lisibles dès **320 px**, sans zoom ni déplacement horizontal. Le titre complet, le statut, la progression propre à l’objectif et l’échéance éventuelle restent lisibles. La progression ne cumule pas celle des enfants.
+Sur ordinateur comme sur mobile à **320 px**, l’arbre conserve quatre colonnes reliées dans une zone à défilement horizontal. Les rectangles compacts (188 × 58 px) affichent uniquement le titre, limité à deux lignes ; ouvrez-le pour lire le texte complet, le statut, la progression et les dates. La progression ne cumule pas celle des enfants. Faites glisser la carte horizontalement, ou placez-y le focus et utilisez les flèches du clavier. La page ne déborde pas horizontalement.
 
 ![Arbre des objectifs : les actions trimestrielles sont reliées à leur vision à long terme.](assets/screenshots/fr/okr-tree.png){ loading=lazy }
 
 - Ouvrez le titre d’une carte pour consulter ses détails, mettre à jour ses résultats ou modifier son rattachement. Après enregistrement depuis l’arbre, vous revenez à cette vue.
-- Repliez une branche avec **objectifs liés**, ou utilisez **Tout replier / Tout déplier**. Les boutons fonctionnent au clavier et au toucher ; le nombre indique les enfants directs de la sélection.
+- Repliez une branche avec son **chevron**, ou utilisez **Tout replier / Tout déplier**. Les boutons fonctionnent au clavier et au toucher ; leur nom accessible indique la branche concernée.
 - Recherchez dans les titres, sans distinction de casse ou d’accent, et filtrez par domaine. Les parents restent affichés pour situer les résultats. Une recherche déplie les branches correspondantes ; **Effacer les filtres** retrouve la vue complète.
-- Un objectif sans parent apparaît comme une racine à son horizon. Un parent archivé reste visible avec une mention explicite si un descendant actif en dépend. Les archives sans descendant actif restent dans **Archives**.
+- Un objectif sans parent apparaît comme une racine à son horizon. Un parent archivé reste visible avec une bordure en pointillés si un descendant actif en dépend ; son état est annoncé aux lecteurs d’écran et indiqué dans les détails. Les archives sans descendant actif restent dans **Archives**.
 - Chaque liste de racines ou d’enfants affiche d’abord 20 cartes ; **Afficher la suite** donne accès aux suivantes. La recherche porte sur tous les objectifs actifs chargés, y compris ceux encore repliés ou au-delà de ces 20 cartes.
 
 Le compteur exclut les archives et les parents affichés seulement pour le contexte de recherche ; replier une branche ne le modifie pas. Recherche, filtre et dépliage restent temporaires. Les liens, données et contrôles de propriétaire utilisent la même [API OKR](okr-api.md#reconstituer-larbre-des-objectifs) que les autres vues, sans nouveau stockage ni migration.
 
-![Sur mobile à 320 px, les mêmes liens deviennent des branches verticales lisibles et repliables.](assets/screenshots/fr/okr-tree-mobile.png){ loading=lazy }
+![Sur mobile à 320 px, les petits blocs restent reliés horizontalement ; faites glisser la carte pour voir la suite.](assets/screenshots/fr/okr-tree-mobile.png){ loading=lazy }
 
 ## Mesurer avec les résultats clés
 
@@ -57,7 +69,7 @@ Ouvrez une carte, choisissez **Mettre à jour**, saisissez la valeur et, si util
 
 **Ce trimestre** affiche les objectifs trimestriels : **À préparer**, **En cours**, **Terminé**. Filtrez par domaine et trimestre. Les objectifs encore ouverts des trimestres précédents sont reportés avec leur trimestre d’origine ; les objectifs futurs attendent le trimestre choisi. Les cartes terminées apparaissent dans leur trimestre réel de réalisation.
 
-Déplacez la poignée d’une carte vers une colonne ou avant une autre carte. Les commandes de statut et les flèches monter/descendre offrent le même fonctionnement au clavier et sur mobile. L’ordre est enregistré par horizon et statut, commun aux domaines et trimestres ; les filtres ne créent pas un ordre indépendant. Sur un écran étroit, les colonnes s’empilent pour rester lisibles.
+Déplacez la poignée d’une carte vers une colonne ou avant une autre carte. Les commandes de statut et les flèches monter/descendre offrent le même fonctionnement au clavier et sur mobile. L’ordre est enregistré par horizon et statut, commun aux domaines et trimestres ; les filtres ne créent pas un ordre indépendant. Sur un écran étroit, les colonnes restent côte à côte et le tableau défile horizontalement au toucher ou au clavier.
 
 **Terminer l’objectif** exige que chaque résultat clé soit atteint. La clôture de tout horizon, personnel ou professionnel, rejoint le trimestre en cours calculé par le serveur dans le fuseau des réglages OKR. La date prévue ne décide pas du trimestre de réalisation.
 

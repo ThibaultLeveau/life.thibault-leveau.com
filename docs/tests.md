@@ -137,6 +137,8 @@ La progression est couverte par `test_progression.py` (barèmes, niveaux, 180 qu
 
 `okr.spec.ts` vérifie API/interface, parcours guidé, kanban, rétrospective, Suivi, brouillons, erreurs, petit écran et clavier. Les parcours de navigation communs incluent OKR. Le test conteneur restaure les trois tables et compare leurs valeurs intégralement, puis vérifie l’immuabilité du journal restauré. La recette de publication emploie un compte isolé sans modifier les données personnelles.
 
+`okr-tree.spec.ts` couvre les parentés, archives de contexte, recherche, branches paginées, brouillons et retour de focus. Il vérifie aussi les blocs de 188 × 58 px, le défilement horizontal local au clavier et par geste tactile, la liste compacte et le kanban d’accueil, les filtres conservés, les déplacements via API et les formats 320 px/bureau en FR/EN et clair/sombre/système. `LIFE_DOCS_ONLY=okr make docs-screenshots` régénère uniquement les captures OKR sur des comptes jetables.
+
 ## Recettes et courses
 
 `test_recipes.py` couvre le catalogue FR/EN, ingrédients privés, décimaux/portions, cumul par unité, achats partiels, modèles, copie, archives, conflits, métriques/XP, contraintes SQL et garde de migration. `recipes.spec.ts` exerce les parcours interface/API, les erreurs réseau, les brouillons et le mode magasin sur ordinateur/mobile. Les parcours `navigation.spec.ts` incluent la parité du cadre partagé FR/EN et thèmes. Le test conteneur compare les six tables après restauration et vérifie le journal immuable ; le smoke test couvre routes HTML, API privée, documentation et OpenAPI.

@@ -19,23 +19,35 @@ A quarterly goal must be achievable **within one month**, not three months. A pl
 
 *Horizons: connect a long-term direction to nearer goals.*
 
+## A compact home with list and kanban views
+
+**Your direction** opens in **List** view. Each row shows the title, area, status and progress when measured. Open a row for the full details and actions. Long titles use at most two lines in the list; the complete text remains available in the details.
+
+Choose **Kanban** to group the same horizon into **To prepare**, **In progress** and **Done**. Horizon and area filters stay selected when switching views. Moving, reordering and completing goals use the same controls and rules as **This quarter**, across all four horizons.
+
+On mobile, counters and filters take less space. Columns stay side by side: swipe horizontally through the board to reach the next ones. With a keyboard, focus the board and use the arrow keys; tabbing to a card also reveals its column. Only the board scrolls, not the page. The layout choice is temporary: reloading returns to the list without changing your data.
+
+![Compact OKR home list on mobile.](../assets/screenshots/en/okr-list-mobile.png){ loading=lazy }
+
+![Home kanban: scroll horizontally through the columns on mobile.](../assets/screenshots/en/okr-kanban-mobile.png){ loading=lazy }
+
 ## See connections in the objective tree
 
 Open **Objective tree** in the menu, or go directly to `/okr?tab=tree`. The four horizons run from the long-term vision to quarterly actions. Each branch represents the **Which objective does this support?** link, editable in the objective editor. It expresses a contribution to the parent; it does not block an objective from starting or automatically roll up progress.
 
-On wide screens, connected cards line up across four columns. When less width is available, they become stacked branches with shallow indentation, readable at **320 px** without zooming or horizontal panning. Full titles, status, each objective’s own progress and optional due date stay readable. Progress does not aggregate child objectives.
+On desktop and mobile down to **320 px**, the tree keeps four connected columns inside a horizontally scrollable area. Compact rectangles (188 × 58 px) show only the title, limited to two lines. Open a title to read its complete text, status, progress and dates. Progress does not aggregate child objectives. Swipe the map horizontally, or focus it and use the arrow keys. The page does not overflow horizontally.
 
 ![Objective tree: quarterly actions connect to their long-term vision.](../assets/screenshots/en/okr-tree.png){ loading=lazy }
 
 - Open a card’s title to view details, update results or edit its parent link. Saving from the tree returns you to this view.
-- Collapse a branch with **linked objectives**, or use **Collapse all / Expand all**. Buttons work with the keyboard and touch; counts indicate direct children in the current selection.
+- Collapse a branch with its **chevron**, or use **Collapse all / Expand all**. Buttons work with the keyboard and touch; their accessible names identify the branch.
 - Search titles without case or accent sensitivity, and filter by area. Parents stay visible to put results in context. Searching expands matching branches; **Clear filters** restores the complete view.
-- An objective without a parent appears as a root at its own horizon. An archived parent stays visible with an explicit label when it has an active descendant. Archives without active descendants remain in **Archives**.
+- An objective without a parent appears as a root at its own horizon. An archived parent stays visible with a dashed border when it has an active descendant; its state is announced to screen readers and shown in the details. Archives without active descendants remain in **Archives**.
 - Each list of roots or children initially displays 20 cards; **Show more** reveals the next ones. Search covers all loaded active objectives, including collapsed objectives and those beyond the first 20 cards.
 
 The count excludes archives and parents shown only as search context; collapsing a branch does not change it. Search, area filters and expanded branches are temporary. Links, data and owner checks use the same [OKR API](okr-api.md#reconstruct-the-objective-tree) as the other views, without new storage or a migration.
 
-![On a 320 px mobile screen, the same connections become readable, collapsible vertical branches.](../assets/screenshots/en/okr-tree-mobile.png){ loading=lazy }
+![On a 320 px mobile screen, small blocks remain connected horizontally; swipe the map to see the next horizons.](../assets/screenshots/en/okr-tree-mobile.png){ loading=lazy }
 
 ## Key results and check-ins
 
@@ -53,7 +65,7 @@ Open a card and choose **Check in** to record a value and an optional learning n
 
 **This quarter** shows quarterly goals in **To prepare**, **In progress** and **Done**. Filter by area and quarter. Open goals from earlier quarters carry forward with their original quarter. Completed cards appear in their actual completion quarter.
 
-Drag a card's handle to a column or before another card. Status selectors and up/down buttons provide equivalent keyboard and mobile controls. Order persists per horizon and status across areas and quarters. Columns stack on narrow screens.
+Drag a card's handle to a column or before another card. Status selectors and up/down buttons provide equivalent keyboard and mobile controls. Order persists per horizon and status across areas and quarters. Columns remain side by side on narrow screens; scroll the board horizontally with touch or the keyboard.
 
 **Complete objective** requires every key result to have reached its target. Completing a goal at any horizon records it in the current quarter, calculated on the server in the OKR timezone. Planned dates do not determine the accomplishment quarter.
 

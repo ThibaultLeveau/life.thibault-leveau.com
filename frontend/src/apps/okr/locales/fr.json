@@ -183,5 +183,10 @@
   "tree_more_other": "Afficher la suite ({{count}} restants)",
   "tree_no_match": "Essayez un autre titre ou effacez les filtres pour retrouver vos objectifs.",
   "tree_empty_title": "Donnez une première branche à votre avenir",
-  "tree_empty_body": "Créez un objectif, puis reliez-lui des étapes plus proches avec le champ « Au service de quel objectif ? ». Votre arbre prendra forme ici."
+  "tree_empty_body": "Créez un objectif, puis reliez-lui des étapes plus proches avec le champ « Au service de quel objectif ? ». Votre arbre prendra forme ici.",
+  "view": "Vue des objectifs",
+  "list_view": "Liste",
+  "kanban_view": "Kanban",
+  "tree_canvas": "Carte des objectifs",
+  "tree_scroll_hint": "Faites défiler horizontalement pour parcourir les horizons. Ouvrez un titre pour voir les détails."
 }
