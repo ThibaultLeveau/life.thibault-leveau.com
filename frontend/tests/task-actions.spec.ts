@@ -244,6 +244,79 @@ test("rectangle et actions groupées : dates, déplacement, suppression et dés�
   expect((await taskFromAPI(page, tasks[2])).archived_at).toBeNull();
 });
 
+for (const [width, locale] of [[1440, "fr"], [1024, "en"]] as const) {
+  test(`À venir : rectangle depuis les marges entre plusieurs dates (${width}px, ${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const { tasks, space, mutate } = await seed(page);
+    const preferences = await (await page.request.get("/api/v1/preferences")).json();
+    const agenda = await (await page.request.get("/api/v1/agenda/view")).json();
+    const tomorrow = new Date(`${localDate()}T12:00:00`);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const date = tomorrow.toISOString().slice(0, 10);
+    const selected = locale === "fr" ? "3 sélectionnées" : "3 selected";
+    const reschedule = locale === "fr" ? "Replanifier" : "Reschedule";
+    try {
+      tasks[1] = await mutate<Task>(`/tasks/${tasks[1].id}`, {
+        expected_version: tasks[1].version, due_date: date,
+      }, "PATCH");
+      await mutate("/agenda/view", {
+        period: "custom", custom_days: 2, include_overdue: false,
+        show_completed: false, workspace_id: space.id,
+      }, "PUT");
+      await mutate("/preferences", {
+        locale, theme: locale === "fr" ? "light" : "dark",
+      }, "PUT");
+      await page.goto("/tasks?view=agenda");
+      await expect(row(page, tasks[1])).toBeVisible();
+      const heading = (await page.locator(".agenda-view h1").boundingBox())!;
+      const firstRow = (await row(page, tasks[0]).boundingBox())!;
+      await page.mouse.move(heading.x, heading.y);
+      await page.mouse.down();
+      await page.mouse.move(firstRow.x + 100, firstRow.y + 30, { steps: 12 });
+      await expect(page.locator(".task-selection-box")).toHaveCount(0);
+      await page.mouse.up();
+      await expect(page.locator(".task-selection-bar")).toHaveCount(0);
+      // Start beside rows, outside the reading column, on both sides.
+      for (const side of ["left", "right"]) {
+        const first = (await row(page, tasks[0]).boundingBox())!;
+        const last = (await row(page, tasks[1]).boundingBox())!;
+        const x = side === "left" ? first.x - 10 : first.x + first.width + 10;
+        await page.mouse.move(x, first.y + 5);
+        await page.mouse.down();
+        await page.mouse.move(first.x + first.width / 2, last.y + last.height - 5, { steps: 12 });
+        await expect(page.locator(".task-selection-box")).toBeVisible();
+        await expect(page.locator(".selection-count")).toHaveText(selected);
+        if (side === "right")
+          await page.screenshot({ path: `test-results/agenda-selection-${locale}.png` });
+        await page.mouse.up();
+        for (const task of tasks)
+          await expect(row(page, task).getByRole("checkbox")).toBeChecked();
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+        if (side === "left") {
+          await page.keyboard.press("Escape");
+          await expect(page.locator(".task-selection-bar")).toHaveCount(0);
+        }
+      }
+      await page.getByRole("button", { name: reschedule, exact: true }).click();
+      await page.getByRole("dialog").getByRole("button", {
+        name: locale === "fr" ? "Demain" : "Tomorrow", exact: true,
+      }).click();
+      await page.getByRole("dialog").getByRole("button", { name: reschedule, exact: true }).click();
+      await expect(page.locator(".task-selection-bar")).toHaveCount(0);
+      for (const task of tasks)
+        expect((await taskFromAPI(page, task)).due_date).toBe(date);
+      // The wider mouse surface must not introduce mobile overflow.
+      await page.setViewportSize({ width: 320, height: 740 });
+      await expect(row(page, tasks[0])).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    } finally {
+      await mutate("/preferences", preferences, "PUT");
+      await mutate("/agenda/view", agenda, "PUT");
+      await mutate(`/workspaces/${space.id}`, { archived: true }, "PATCH");
+    }
+  });
+}
+
 test("un conflit de lot ferme le dialogue, signale l’échec et ne change aucune autre tâche", async ({
   page,
 }) => {
