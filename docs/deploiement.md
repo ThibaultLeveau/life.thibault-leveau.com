@@ -354,3 +354,7 @@ Contrôler SHA des trois images réellement exécutées, révision Alembic, sond
 ## Livraison Patrimoine
 
 Après revue, CI et fusion, publier le main validé via `scripts/deploy.sh` avec sa sauvegarde puis la migration `0021_wealth`. Aucun secret, service ou paramètre ajouté. Vérifier le SHA des trois images exécutées, les sondes, `/wealth`, `/settings?application=wealth`, OpenAPI et les guides/API FR/EN. Sur un compte synthétique isolé : activer, créer types/comptes/dettes, enregistrer un relevé et sa correction, consulter graphiques/échéancier, retirer/réintégrer et désactiver/réactiver ; vérifier les données via API, mobile 320 px et clavier. Consigner sauvegarde, SHA, révision et preuves dans l’issue #110.
+
+## Livraison de l’intégration Tâches / Life AI
+
+Après revue, contrôles, CI et fusion, publier le dernier `main` validé avec `scripts/deploy.sh` et sa sauvegarde habituelle. Aucun nouveau secret, service, dépendance ou migration. Vérifier les SHA des trois images, la révision, les sondes, `/ai`, `/tasks`, OpenAPI et guides FR/EN en HTTPS. Sur compte synthétique : contexte espaces/sections, période avec pagination, résolution/récurrence/annulation, édition, archivage/restauration, conflits, activation, cartes bornées/extensibles et mobile/clavier. Consigner sauvegarde, commit et résultats dans l’issue #112. Une simulation de fournisseur ne prouve pas un appel à un fournisseur réel.

@@ -191,7 +191,7 @@ Terminer/rouvrir reçoit `{expected_version:...}` et utilise le premier statut c
 
 ### Filtres et pagination
 
-`GET /tasks` accepte `workspace_id`, `section_id`, `status_id`, `priority`, `label_id`, `search`, `completed`, `archived`, `due`, `today`, `sort`, `offset` et `limit`. Sans filtre d'espace, le résultat couvre les espaces du propriétaire. Un filtre pointant sur une ressource étrangère renvoie une liste vide sans révéler ses données.
+`GET /tasks` accepte `workspace_id`, `section_id`, `status_id`, `priority`, `label_id`, `search`, `completed`, `archived`, `due`, `today`, `sort`, `offset` et `limit`. Les filtres supplémentaires `ids` (répétable, 200 UUID maximum), `include_archived`, `due_start`, `due_end` et `include_overdue` sont disponibles pour les cartes Life AI et tous les clients API. Sans filtre d'espace, le résultat couvre les espaces du propriétaire. Un filtre pointant sur une ressource étrangère renvoie une liste vide sans révéler ses données.
 
 - `archived=false` exclut les archives individuelles et celles des parents ; `true` sélectionne ces archives effectives.
 - `search` cherche une sous-chaîne insensible à la casse dans titre/description ; `%` et `_` sont littéraux.
@@ -472,3 +472,30 @@ Une transaction couvre tâches, étiquettes, événements et progression : toute
 ## API Patrimoine
 
 Les comptes, dettes, types, relevés atomiques, projections et corrections sont accessibles sous `/api/v1/wealth`. Voir les [contrats et exemples](wealth-api.md).
+
+## Structure et recherches Tâches pour Life AI
+
+`GET /api/v1/tasks/context` accepte `workspace_id` optionnel, `archived=false`, `offset=0` et `limit=20` (1–50). La réponse contient `workspaces`, `sections`, `statuses`, `labels`, `total`, `offset`, `limit`, ainsi que `workspace_id`/`archived` pour conserver le périmètre. Les sections archivées sont incluses pour permettre leur restauration. Sans identifiant, `archived` sélectionne les espaces actifs ou archivés ; un `workspace_id` explicite permet aussi de lire un espace archivé. Les métadonnées sont limitées aux espaces de la page, avec contrôles de propriétaire et activation Tâches : 401 sans session, 403 désactivée, 404 espace étranger/absent, 422 bornes invalides. Aucune tâche ni préférence n’est modifiée.
+
+`GET /tasks` retourne désormais `query`, les filtres résolus de la recherche, en plus de `{items,total,offset,limit}`. `today` y est une date explicite. Renvoyer ces filtres avec un nouvel `offset` garde le même périmètre. `due_start` et `due_end` doivent être fournies ensemble, dans l’ordre chronologique ; bornes inclusives, sinon 422. `include_overdue=true` ajoute les tâches ouvertes antérieures à `today` à cette période. Les filtres restent combinables ; `due=all` est adapté à une période explicite. La vue `/agenda/tasks` expose aussi ses filtres résolus et ne change pas les réglages enregistrés.
+
+`ids=UUID1&ids=UUID2` restreint la recherche à ces tâches. `include_archived=true` inclut états actifs et archives effectives, et prend priorité sur `archived`. Cette lecture groupée reste limitée au propriétaire ; les identifiants étrangers sont absents du résultat. Une liste vide d’identifiants n’applique aucun filtre. Les sorties de tâche ajoutent `workspace_name`, `section_name`, `status_name` et `parent_archived`, dérivés de la structure actuelle sans modifier la version ni les données de la tâche.
+
+Exemple dans un client `httpx` déjà authentifié avec cookie de session et `X-CSRF-Token` :
+
+```python
+context = client.get("/api/v1/tasks/context", params={"limit": 20})
+context.raise_for_status()
+page = client.get("/api/v1/tasks", params={
+    "due": "today", "today": "2026-11-30", "completed": False, "limit": 20,
+})
+page.raise_for_status()
+if page.json()["items"]:
+    task = page.json()["items"][0]
+    done = client.post(f"/api/v1/tasks/{task['id']}/complete", json={
+        "expected_version": task["version"],
+    })
+    done.raise_for_status()  # Une récurrence peut rester ouverte avec sa prochaine date.
+```
+
+Adapter la date au jour local souhaité. Les nouvelles lectures sont sans effet métier ; mutations, CSRF, conflits 409 et historique gardent leurs contrats existants. Les cartes paginent par 20, l’API autorise toujours jusqu’à 200 tâches par page.

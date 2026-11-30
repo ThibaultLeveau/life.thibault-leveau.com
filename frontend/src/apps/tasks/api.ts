@@ -4,9 +4,13 @@ import type {
   Label,
   Page,
   Status,
+  Section,
   Task,
   ViewSettings,
   Workspace,
+  TaskQuery,
+  TaskResultPage,
+  TaskContext,
 } from "./types";
 import { localDate } from "./types";
 
@@ -73,5 +77,92 @@ export const taskSettingsApi = {
       "GET",
       undefined,
       signal,
+    ),
+};
+
+function searchParams(values: Record<string, unknown>) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    if (value === undefined || value === null) continue;
+    if (Array.isArray(value))
+      value.forEach((item) => params.append(key, String(item)));
+    else params.set(key, String(value));
+  }
+  return params;
+}
+
+export const taskAssistantApi = {
+  list: (query: TaskQuery, offset = 0, limit = 20, signal?: AbortSignal) =>
+    api<TaskResultPage>(
+      `/tasks?${searchParams({ ...query, offset, limit })}`,
+      "GET",
+      undefined,
+      signal,
+    ),
+  context: (
+    workspaceId?: string,
+    archived = false,
+    offset = 0,
+    signal?: AbortSignal,
+  ) =>
+    api<TaskContext>(
+      `/tasks/context?${searchParams({ workspace_id: workspaceId, archived, offset, limit: 20 })}`,
+      "GET",
+      undefined,
+      signal,
+    ),
+  saveTask: (id: string | undefined, payload: Record<string, unknown>) =>
+    api<Task>(id ? `/tasks/${id}` : "/tasks", id ? "PATCH" : "POST", payload),
+  transition: (
+    task: Task,
+    action: "complete" | "reopen" | "undo-complete" | "duplicate",
+  ) =>
+    api<Task>(`/tasks/${task.id}/${action}`, "POST", {
+      expected_version: task.version,
+    }),
+  move: (task: Task, payload: Record<string, unknown>) =>
+    api<Task>(`/tasks/${task.id}/move`, "POST", {
+      ...payload,
+      expected_version: task.version,
+    }),
+  bulk: (tasks: Task[], action: "complete" | "archive" | "restore") =>
+    api<Task[]>("/tasks/bulk", "POST", {
+      action,
+      tasks: tasks.map((task) => ({
+        id: task.id,
+        expected_version: task.version,
+      })),
+    }),
+  workspaces: (signal?: AbortSignal) =>
+    api<Workspace[]>("/workspaces", "GET", undefined, signal),
+  allWorkspaces: async (signal?: AbortSignal) => {
+    const lists = await Promise.all(
+      [false, true].map((archived) =>
+        api<Workspace[]>(
+          `/workspaces?archived=${archived}`,
+          "GET",
+          undefined,
+          signal,
+        ),
+      ),
+    );
+    return [
+      ...new Map(
+        lists.flat().map((workspace) => [workspace.id, workspace]),
+      ).values(),
+    ];
+  },
+  saveEntity: (
+    kind: "workspace" | "section",
+    workspaceId: string | undefined,
+    id: string | undefined,
+    payload: Record<string, unknown>,
+  ) =>
+    api<Workspace | Section>(
+      kind === "workspace"
+        ? `/workspaces${id ? `/${id}` : ""}`
+        : `/workspaces/${workspaceId}/sections${id ? `/${id}` : ""}`,
+      id ? "PATCH" : "POST",
+      payload,
     ),
 };

@@ -350,3 +350,7 @@ Check all three running image SHAs, Alembic revision, probes and HTTPS `/`, `/ai
 ## Releasing Wealth
 
 After review, CI and merge, deploy validated main with `scripts/deploy.sh`, its backup and migration `0021_wealth`. No new secret, service or setting. Verify the three running image SHAs, health probes, `/wealth`, `/settings?application=wealth`, OpenAPI and FR/EN guides/API. On an isolated synthetic account: enable, configure types/accounts/debts, save and correct a report, inspect charts/schedule, remove/restore and disable/re-enable; verify through the API, keyboard and 320 px viewport. Record backup, SHA, revision and evidence in issue #110.
+
+## Deploying the Tasks / Life AI integration
+
+After review, checks, CI and merge, publish the latest validated `main` with `scripts/deploy.sh` and its normal backup. No new secret, service, dependency or migration. Verify all three image SHAs, schema revision, probes, `/ai`, `/tasks`, OpenAPI and FR/EN guides over HTTPS. On a synthetic account: workspace/section context, period and pagination, completion/recurrence/undo, editing, archiving/restoration, conflicts, activation, bounded/expandable cards and mobile/keyboard. Record backup, commit and results in issue #112. A simulated provider does not prove a real provider request.

@@ -237,3 +237,7 @@ Older images expose chat without Life AI activation checks. Downgrade refuses ex
 ## Wealth
 
 Additive migration `0021_wealth` creates four tables and the immutable-report trigger without changing previous tables. Existing PostgreSQL dumps automatically include removed accounts/debts, types, schedules, versions, receipts and corrections. Keep the pre-migration backup and image. Restore to an isolated database, compare all four tables, read old reports, check the immutability trigger and disable/re-enable without loss. Downgrade refuses any Wealth data, including type-only configuration. An older image does not undo migration and may reject its revision; do not restart it after release without an explicitly coordinated compatible backup restoration. Existing applications can continue writing during the additive migration.
+
+## Tasks cards in Life AI
+
+No migration or new storage. Existing dumps retain tasks, events, conversations and receipts. Additional metadata and filters are response fields and possibly receipt JSON; older images can ignore them. After restoration, cards fetch restored versions and activation states. Drafts, selections and expansion are not restored. Never replay writes from a receipt.

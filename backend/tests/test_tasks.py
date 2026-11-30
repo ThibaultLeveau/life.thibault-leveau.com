@@ -1596,8 +1596,10 @@ def test_bulk_restore_parent_archive_rolls_back_all(client):
     client.patch(
         f"/api/v1/workspaces/{space['id']}/sections/{section['id']}", json={"archived": True}
     )
+    before = [client.get(f"/api/v1/tasks/{t['id']}").json() for t in items]
+    assert before[1]["parent_archived"] is True
     assert bulk(client, items, "restore").status_code == 409
-    assert [client.get(f"/api/v1/tasks/{t['id']}").json() for t in items] == items
+    assert [client.get(f"/api/v1/tasks/{t['id']}").json() for t in items] == before
 
 
 def test_agenda_filters_are_persistent_scoped_and_match_api(client, app):

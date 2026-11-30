@@ -24,11 +24,40 @@ Life charge les outils de l’application concernée et consulte les objets avan
 
 Les actions simples explicitement demandées peuvent être enregistrées directement. Une proposition, une modification en lot ou une action destructive présente un **aperçu à confirmer**. Les cartes montrent de petites parties des applications : objet concerné, valeurs pertinentes, résultat ou lien vers l’application. Un aperçu n’est pas une modification enregistrée. La confirmation revalide les droits et les versions ; si l’objet a changé, demandez un nouvel aperçu.
 
+## Gérer Tâches dans Life AI
+
+Les espaces, sous-espaces, sections et tâches se pilotent par texte. **Supprimer** signifie **archiver**, avec restauration et conservation des dates, récurrences et historiques.
+
+| Demande | Résultat |
+| --- | --- |
+| « Quelles sont mes tâches du jour ? » | Liste filtrée par date, avec résolution au clic |
+| « Montre mes tâches du 1er au 7 décembre, avec les retards » | Période précise sans changer les préférences À venir |
+| « Crée un espace Maison, une section Entretien et ces tâches » | Créations et import groupé avec aperçu pour le lot |
+| « Déplace cette tâche, mets-la en priorité haute et ajoute une étiquette » | Modifications des objets réellement consultés |
+| « Termine cette tâche » ou « Annule sa dernière résolution » | Même cycle de vie et progression que dans Tâches |
+| « Supprime cette section », puis « Restaure-la » | Archivage réversible, sans perte d’historique |
+
+Life AI peut aussi gérer descriptions, couleurs, hiérarchie, ordre, statuts, étiquettes, échéances/récurrences, préférences de vue, duplication et historique via les capacités existantes. Il recherche les références nécessaires ; une cible ambiguë demande une précision. Les lots et archives demandés par texte restent des propositions à confirmer.
+
+La dernière consultation apparaît directement sous la réponse. Dans une carte de tâches, le cercle résout ou rouvre la tâche. **Annuler la résolution** compense la dernière résolution ; pour une récurrence, la carte indique la prochaine échéance. Si la tâche quitte le filtre du jour, elle disparaît de la liste, mais l’annulation reste disponible après le clic. Un changement ultérieur peut rendre cette annulation impossible : le serveur signale alors le conflit.
+
+Le titre ouvre l’éditeur : titre, description, priorité, section, statut, étiquettes et calendrier avec récurrence. Le menu **Actions** permet également déplacement, duplication, sélection et archivage/restauration. Les actions groupées affichent les noms concernés avant confirmation. **Ajouter une tâche** ouvre le même formulaire ; les cartes d’espaces offrent création de sous-espaces/sections, modification et accès aux tâches. Archivez les sous-espaces avant leur parent ; restaurez le parent avant ses éléments.
+
+![Carte de tâches avec résolution et actions.](assets/screenshots/fr/life-ai-tasks.png)
+![Carte compacte sur écran de 320 px.](assets/screenshots/fr/life-ai-tasks-mobile.png)
+![Gestion des espaces et sections dans la conversation.](assets/screenshots/fr/life-ai-spaces.png)
+
+Les listes affichent **20 tâches par page**, avec précédent/suivant et compteur. Chaque carte commence avec une zone de contenu limitée à **22 rem** : faites-la défiler ou utilisez **Agrandir la carte**, puis **Réduire la carte**. Les aperçus restent consultables et leur confirmation reste hors de la zone défilante.
+
+Les cartes Tâches affichent l’**état actuel**, relu à l’ouverture, après une modification et avec **Actualiser les données**. Le reçu original du chat reste intact dans l’API. Une ancienne carte sans filtres ne recharge que ses tâches référencées ; une nouvelle recherche peut afficher les autres résultats. Les dates d’une recherche historique restent celles de cette recherche. Les cartes de tâche restent bloquées pendant leur lecture ou après un échec de lecture. Une version périmée ou une coupure ne relance jamais automatiquement une écriture ; vérifiez l’état actualisé avant de réessayer. La désactivation et l’expiration de session retirent les interactions.
+
+Les boutons utilisent directement l’API Tâches, sans nouvel appel au modèle ni message artificiel. Les changements sont visibles par Life AI lors de sa prochaine lecture. Les éditeurs protègent leurs brouillons ; Échap annule le dialogue, après confirmation si nécessaire. Les couleurs, langues et comportements clavier/mobile restent ceux de LifeOS.
+
 ## Consultations et détails des cartes
 
-Les lectures intermédiaires sont regroupées sous **Consultations**, replié par défaut sous la réponse. Ouvrez ce volet pour retrouver les objets consultés. Les propositions à confirmer restent visibles, même lorsqu’il y en a plus de trois ; les résultats enregistrés sont distincts des lectures. Les opérations conservent leur ordre et une confirmation remplace son aperçu sans dupliquer l’action. Une carte visible reste affichée après sa confirmation, avec le focus conservé.
+La dernière lecture est visible ; les lectures précédentes sont regroupées sous **Consultations**, replié par défaut sous la réponse. Ouvrez ce volet pour retrouver les objets consultés. Les propositions à confirmer restent visibles, même lorsqu’il y en a plus de trois ; les résultats enregistrés sont distincts des lectures. Les opérations conservent leur ordre et une confirmation remplace son aperçu sans dupliquer l’action. Une carte visible reste affichée après sa confirmation, avec le focus conservé.
 
-Chaque carte propose **Voir tous les détails** : instructions complètes, ingrédients, exercices et valeurs de séries, résultats clés, champs de suivi ou préférences. Le résumé reste court ; **Lire le texte complet** déplie aussi un texte long directement dans la carte, sans zone de défilement imbriquée. Vous pouvez ensuite replier le texte ou les détails. Les listes ne sont plus coupées silencieusement à trois, cinq ou huit éléments. Les références techniques restent accessibles par l’API.
+Les cartes de reçus non interactives proposent **Voir tous les détails** : instructions complètes, ingrédients, exercices et valeurs de séries, résultats clés, champs de suivi ou préférences. Le résumé reste court ; **Lire le texte complet** déplie aussi un texte long directement dans la carte, dans la zone de contenu bornée de la carte. Vous pouvez ensuite replier le texte ou les détails. Les listes ne sont plus coupées silencieusement à trois, cinq ou huit éléments. Les références techniques restent accessibles par l’API.
 
 Dans une carte de courses, le titre de la liste reste distinct des articles. Le résumé affiche jusqu’à cinq articles avec leur quantité sur la même ligne quand la place le permet ; seules les lignes d’articles portent un indicateur d’achat. **Voir tous les détails** conserve tous les articles dans une présentation compacte : nom et quantité, état d’achat, quantité dans le panier et rayon. Les modèles utilisent la même présentation condensée, sans indicateur à cocher dans le résumé. Les dates et autres informations du reçu restent consultables. Ces cartes représentent un instantané ; pour cocher les articles, ouvrez l’application depuis le lien de la carte.
 
@@ -36,7 +65,7 @@ Les détails portent sur le résultat effectivement consulté : si une recherche
 
 Nombres, dates et unités suivent la langue du compte : par exemple **350 g** et **1,25 g** en français, **1.25 g** en anglais. Les zéros décimaux superflus disparaissent ; les petites quantités utiles (jusqu’aux six décimales de Recettes) restent visibles. Ce formatage ne modifie aucune valeur enregistrée. Les consignes du modèle distinguent la concision de sa réponse de l’intégralité des contenus proposés ; une proposition reste à vérifier avant confirmation.
 
-Ces volets fonctionnent avec Entrée/Espace au clavier, les thèmes communs et les écrans de 320 px. Les détails dépliés font partie du défilement normal de la conversation.
+Ces volets fonctionnent avec Entrée/Espace au clavier, les thèmes communs et les écrans de 320 px. Agrandir la carte permet de faire défiler ses détails avec la conversation.
 
 ## Tableaux dans les messages
 

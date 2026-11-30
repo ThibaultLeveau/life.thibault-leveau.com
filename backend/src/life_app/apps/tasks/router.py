@@ -219,10 +219,29 @@ def update_view(workspace_id: UUID, payload: s.ViewSettings, user: CurrentUser, 
     return result
 
 
+@router.get("/tasks/context", response_model=s.TaskContext)
+def task_context(
+    user: CurrentUser,
+    db: Database,
+    workspace_id: UUID | None = None,
+    archived: bool = False,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=50),
+):
+    """Espaces paginés et leurs sections (archives incluses), statuts et étiquettes.
+
+    workspace_id charge un espace précis, même archivé ; 404 hors propriétaire.
+    Aucun contenu de tâche ni changement de préférences. Maximum 50 espaces par page.
+    """
+    return svc.task_context(db, user, workspace_id, archived, offset, limit)
+
+
 @router.get("/tasks", response_model=s.TaskPage)
 def tasks(
     user: CurrentUser,
     db: Database,
+    ids: Annotated[list[UUID] | None, Query(max_length=200)] = None,
+    include_archived: bool = False,
     workspace_id: UUID | None = None,
     section_id: UUID | None = None,
     status_id: UUID | None = None,
@@ -233,14 +252,24 @@ def tasks(
     archived: bool = False,
     due: Literal["all", "overdue", "today", "upcoming", "none"] = "all",
     today: date | None = None,
+    due_start: date | None = None,
+    due_end: date | None = None,
+    include_overdue: bool = False,
     sort: Literal["manual", "priority", "due_date"] = "manual",
     offset: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=200),
 ):
-    """Filtrer/paginer les tâches autorisées ; today permet d'utiliser la date locale du client."""
+    """Filtrer/paginer les tâches autorisées ; today est la date locale du client.
+
+    due_start/due_end définissent ensemble une période inclusive (422 si incomplète
+    ou inversée). include_overdue y ajoute les retards non terminés. query conserve
+    les filtres résolus pour le rafraîchissement et la pagination, sans préférence écrite.
+    """
     return svc.list_tasks(
         db,
         user,
+        ids=ids or [],
+        include_archived=include_archived,
         workspace_id=workspace_id,
         section_id=section_id,
         status_id=status_id,
@@ -251,6 +280,9 @@ def tasks(
         archived=archived,
         due=due,
         today=today,
+        due_start=due_start,
+        due_end=due_end,
+        include_overdue=include_overdue,
         sort=sort,
         offset=offset,
         limit=limit,

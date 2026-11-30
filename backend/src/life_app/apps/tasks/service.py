@@ -55,6 +55,55 @@ def list_workspaces(db, user, archived=False):
     ).all()
 
 
+def task_context(db, user, workspace_id=None, archived=False, offset=0, limit=20):
+    """Read paginated workspace metadata, never another owner's data."""
+    if workspace_id:
+        item = workspace(db, user, workspace_id)
+        total = 1
+        spaces = [item] if offset == 0 else []
+    else:
+        query = select(m.Workspace).where(
+            m.Workspace.owner_id == user.id,
+            m.Workspace.archived_at.is_not(None) if archived else m.Workspace.archived_at.is_(None),
+        )
+        total = db.scalar(select(func.count()).select_from(query.subquery()))
+        spaces = list(
+            db.scalars(
+                query.order_by(m.Workspace.position, m.Workspace.id).offset(offset).limit(limit)
+            )
+        )
+    ids = [item.id for item in spaces]
+    return s.TaskContext(
+        workspace_id=workspace_id,
+        archived=archived,
+        workspaces=spaces,
+        sections=list(
+            db.scalars(
+                select(m.Section)
+                .where(m.Section.workspace_id.in_(ids))
+                .order_by(m.Section.position, m.Section.id)
+            )
+        ),
+        statuses=list(
+            db.scalars(
+                select(m.Status)
+                .where(m.Status.workspace_id.in_(ids))
+                .order_by(m.Status.position, m.Status.id)
+            )
+        ),
+        labels=list(
+            db.scalars(
+                select(m.Label)
+                .where(m.Label.workspace_id.in_(ids))
+                .order_by(m.Label.name, m.Label.id)
+            )
+        ),
+        total=total,
+        offset=offset,
+        limit=limit,
+    )
+
+
 def reorder_workspaces(db, user, payload):
     reorder(
         db,
@@ -388,6 +437,25 @@ def replace_labels(db, item, label_ids):
 
 def outputs(db, items):
     labels = {}
+    contexts = {}
+    if items:
+        contexts = {
+            row.id: row
+            for row in db.execute(
+                select(
+                    m.Task.id,
+                    m.Workspace.name.label("workspace_name"),
+                    m.Workspace.archived_at.label("workspace_archived"),
+                    m.Section.name.label("section_name"),
+                    m.Section.archived_at.label("section_archived"),
+                    m.Status.name.label("status_name"),
+                )
+                .join(m.Workspace, m.Workspace.id == m.Task.workspace_id)
+                .outerjoin(m.Section, m.Section.id == m.Task.section_id)
+                .join(m.Status, m.Status.id == m.Task.status_id)
+                .where(m.Task.id.in_([item.id for item in items]))
+            )
+        }
     if items:
         for task_id, label_id in db.execute(
             select(m.TaskLabel.task_id, m.TaskLabel.label_id).where(
@@ -397,7 +465,15 @@ def outputs(db, items):
             labels.setdefault(task_id, []).append(label_id)
     return [
         s.TaskOutput.model_validate(item).model_copy(
-            update={"label_ids": sorted(labels.get(item.id, []), key=str)}
+            update={
+                "label_ids": sorted(labels.get(item.id, []), key=str),
+                "workspace_name": contexts[item.id].workspace_name,
+                "section_name": contexts[item.id].section_name,
+                "status_name": contexts[item.id].status_name,
+                "parent_archived": bool(
+                    contexts[item.id].workspace_archived or contexts[item.id].section_archived
+                ),
+            }
         )
         for item in items
     ]
@@ -859,6 +935,8 @@ def list_tasks(
     db,
     user,
     *,
+    ids=(),
+    include_archived=False,
     workspace_id=None,
     section_id=None,
     status_id=None,
@@ -876,6 +954,10 @@ def list_tasks(
     offset=0,
     limit=100,
 ):
+    if (due_start is None) != (due_end is None) or (
+        due_start is not None and due_end is not None and due_start > due_end
+    ):
+        raise HTTPException(422, tr("task_period_invalid"))
     query = (
         select(m.Task)
         .join(m.Workspace)
@@ -887,7 +969,10 @@ def list_tasks(
         m.Workspace.archived_at.is_not(None),
         m.Section.archived_at.is_not(None),
     )
-    query = query.where(effective_archive if archived else ~effective_archive)
+    if not include_archived:
+        query = query.where(effective_archive if archived else ~effective_archive)
+    if ids:
+        query = query.where(m.Task.id.in_(ids))
     for field, value in [
         (m.Task.workspace_id, workspace_id),
         (m.Task.section_id, section_id),
@@ -934,7 +1019,30 @@ def list_tasks(
     items = db.scalars(
         query.order_by(order, m.Task.position, m.Task.id).offset(offset).limit(limit)
     ).all()
-    return s.TaskPage(items=outputs(db, items), total=total, offset=offset, limit=limit)
+    return s.TaskPage(
+        items=outputs(db, items),
+        total=total,
+        offset=offset,
+        limit=limit,
+        query=s.TaskQuery(
+            ids=list(ids),
+            include_archived=include_archived,
+            workspace_id=workspace_id,
+            section_id=section_id,
+            status_id=status_id,
+            priority=priority,
+            label_id=label_id,
+            search=search,
+            completed=completed,
+            archived=archived,
+            due=due,
+            today=today,
+            due_start=due_start,
+            due_end=due_end,
+            include_overdue=include_overdue,
+            sort=sort,
+        ),
+    )
 
 
 def agenda_settings(db, user):

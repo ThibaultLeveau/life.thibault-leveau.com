@@ -135,3 +135,7 @@ In a workspace, choose **Import tasks**. Paste one task per line (blank lines ar
 **Review import** shows the destination, count and every entry; **Edit batch** returns to editing before confirmation. An explicit JSON `section_id` overrides the selected section; `workspace_id`, if supplied, must match the displayed workspace. Server validation remains authoritative for dates, statuses, labels and references. An invalid task cancels the entire batch; the draft remains available for correction. Identical titles create separate tasks. Imports are never automatically retried after network errors: check the task list before trying again if the response was lost.
 
 Each task receives its normal identifier, dates, version and history. Disabling/re-enabling Tasks and backing up/restoring preserve imported tasks just like individual creations. No permanent browser storage or uploaded file store is added.
+
+## Tasks in Life AI
+
+Manage workspaces, sections and tasks through text or the interactive cards in [Life AI](assistant.md#manage-tasks-in-life-ai), including completion, recurrence, editing, archiving/restoration and bulk selection. Cards start compact and can be expanded. Both interfaces share the same APIs, dates and history.

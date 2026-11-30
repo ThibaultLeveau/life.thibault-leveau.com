@@ -90,7 +90,7 @@ const cards: Snippet[] = [
   }),
 ];
 
-test("les consultations sont repliées, toutes les confirmations restent visibles et l’historique conserve les détails", async ({
+test("la dernière consultation et toutes les confirmations restent visibles et l’historique conserve les détails", async ({
   page,
 }) => {
   const data = await fixture(page);
@@ -114,20 +114,20 @@ test("les consultations sont repliées, toutes les confirmations restent visible
   await expect(
     page.getByRole("button", { name: "Confirmer ce changement" }),
   ).toHaveCount(4);
-  await expect(page.locator(".assistant-snippet:visible")).toHaveCount(4);
+  await expect(page.locator(".assistant-snippet:visible")).toHaveCount(5);
   const summary = page.locator(".assistant-consultations > summary");
-  await expect(summary).toHaveText("6 consultations");
+  await expect(summary).toHaveText("5 consultations");
   await summary.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".assistant-snippet:visible")).toHaveCount(10);
   await summary.focus();
   await page.keyboard.press("Space");
-  await expect(page.locator(".assistant-snippet:visible")).toHaveCount(4);
+  await expect(page.locator(".assistant-snippet:visible")).toHaveCount(5);
   await page.reload();
   await expect(page.locator(".assistant-consultations")).not.toHaveAttribute(
     "open",
   );
-  await expect(page.locator(".assistant-snippet:visible")).toHaveCount(4);
+  await expect(page.locator(".assistant-snippet:visible")).toHaveCount(5);
   expect(data.requests.filter((item) => item.method !== "GET")).toHaveLength(0);
   let confirmations = 0;
   await page.route(
@@ -161,7 +161,7 @@ test("les consultations sont repliées, toutes les confirmations restent visible
     "Résultat",
   );
   await expect(confirmed).toBeFocused();
-  await expect(page.locator(".assistant-snippet:visible")).toHaveCount(4);
+  await expect(page.locator(".assistant-snippet:visible")).toHaveCount(5);
   expect(confirmations).toBe(1);
 });
 

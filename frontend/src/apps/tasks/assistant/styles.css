@@ -1,0 +1,175 @@
+.ui-scope .tasks-assistant-toolbar,
+.ui-scope .tasks-assistant-pagination,
+.ui-scope .tasks-assistant-selection,
+.ui-scope .tasks-assistant-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  align-items: center;
+}
+.ui-scope .tasks-assistant-toolbar > strong {
+  overflow-wrap: anywhere;
+}
+.ui-scope .tasks-assistant-toolbar > .muted {
+  flex: 1;
+}
+.ui-scope .tasks-assistant-toolbar .text-button,
+.ui-scope .tasks-assistant-pagination .text-button,
+.ui-scope .tasks-assistant-selection .text-button {
+  min-height: 44px;
+}
+.ui-scope .tasks-assistant-toolbar [aria-pressed="true"] {
+  color: var(--ui-accent);
+  background: var(--ui-accent-bg);
+  border-radius: 6px;
+}
+.ui-scope .tasks-assistant-list {
+  padding: 0;
+  margin: 0.5rem 0;
+  list-style: none;
+}
+.ui-scope .tasks-assistant-list > li {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--ui-border);
+}
+.ui-scope .tasks-assistant-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-accent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ui-scope .tasks-assistant-check > span {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1.5px solid var(--ui-muted);
+  border-radius: 50%;
+}
+.ui-scope .is-complete .tasks-assistant-check > span {
+  background: var(--ui-accent-bg);
+  border-color: var(--ui-accent);
+}
+.ui-scope .tasks-assistant-task-content {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+.ui-scope .tasks-assistant-title {
+  display: block;
+  text-align: left;
+  min-height: 44px;
+  width: 100%;
+  padding: 0.3rem 44px 0.3rem 0.1rem;
+  color: var(--ui-text);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ui-scope .tasks-assistant-title:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.ui-scope .is-complete .tasks-assistant-title {
+  text-decoration: line-through;
+  color: var(--ui-muted);
+}
+.ui-scope .tasks-assistant-meta {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+.ui-scope .tasks-assistant-actions > summary {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ui-muted);
+  border-radius: 8px;
+}
+.ui-scope .tasks-assistant-actions[open] {
+  margin: 0.75rem 0 0;
+}
+.ui-scope .tasks-assistant-select {
+  display: flex;
+  gap: 0.5rem;
+  min-height: 44px;
+  align-items: center;
+}
+.ui-scope .tasks-assistant-select input {
+  width: 18px;
+  height: 18px;
+}
+.ui-scope .tasks-assistant-selection,
+.ui-scope .tasks-assistant-notice {
+  background: var(--ui-accent-bg);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0;
+}
+.ui-scope .tasks-assistant-empty {
+  color: var(--ui-muted);
+  padding: 1.25rem 0.5rem;
+}
+.ui-scope .tasks-assistant-pagination {
+  font-size: 0.78rem;
+  border-top: 1px solid var(--ui-border);
+}
+.ui-scope .tasks-assistant-pagination > span {
+  flex: 1 0 100%;
+  padding-top: 0.5rem;
+}
+.ui-scope .tasks-assistant-space {
+  border-top: 1px solid var(--ui-border);
+  padding: 0.75rem 0;
+}
+.ui-scope .tasks-assistant-sections {
+  list-style: none;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--ui-border);
+}
+.ui-scope .tasks-assistant-sections > li {
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.ui-scope .tasks-assistant-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+}
+.ui-scope .tasks-assistant-form {
+  overflow-wrap: anywhere;
+}
+.ui-scope .tasks-assistant-form input,
+.ui-scope .tasks-assistant-form select {
+  min-height: 44px;
+}
+@media (max-width: 500px) {
+  .ui-scope .tasks-assistant-form .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui-scope .tasks-assistant-toolbar {
+    gap: 0.25rem 0.5rem;
+  }
+}

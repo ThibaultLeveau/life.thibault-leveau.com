@@ -29,6 +29,10 @@ export function MessageSnippets({
       item.schema_version === 1 &&
       record(item.data).read_only === true,
   );
+  // Keep the latest useful read visible, even when no mutation was requested.
+  // Earlier discovery calls remain available without taking over the conversation.
+  const latestRead = consultations.at(-1);
+  const earlierReads = consultations.filter((item) => item !== latestRead);
   const changes = snippets.filter((item) => !consultations.includes(item));
   const extraPreview = changes.some(
     (item, index) => index >= 3 && item.phase === "preview",
@@ -63,7 +67,18 @@ export function MessageSnippets({
           {tr("assistant_more_snippets", { count: remaining })}
         </button>
       )}
-      {!!consultations.length && (
+      {latestRead && (
+        <SnippetHost
+          key={latestRead.id}
+          snippet={latestRead}
+          modules={modules}
+          disabled={busy}
+          onChanged={onChanged}
+          beforeChange={beforeChange}
+          onBusy={onBusy}
+        />
+      )}
+      {!!earlierReads.length && (
         <details
           className="assistant-consultations"
           onToggle={(event) =>
@@ -72,11 +87,11 @@ export function MessageSnippets({
         >
           <summary>
             <Icon name="book" size={15} />
-            {tr("assistant_consultations", { count: consultations.length })}
+            {tr("assistant_consultations", { count: earlierReads.length })}
             <Icon name="down" size={14} />
           </summary>
           {consultationsExpanded &&
-            consultations.map((snippet) => (
+            earlierReads.map((snippet) => (
               <SnippetHost
                 key={snippet.id}
                 snippet={snippet}

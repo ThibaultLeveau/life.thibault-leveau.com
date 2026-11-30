@@ -117,3 +117,95 @@ def test_action_budget_preserves_completed_work(app, client):
     with pytest.raises(ProviderError, match="budget_reached"):
         list(runtime.specialist("tasks", "Create workspaces"))
     assert len(client.get("/api/v1/workspaces").json()) == 2
+
+
+def test_text_reads_interactive_tasks_then_completes_once(app, client):
+    space = client.post("/api/v1/workspaces", json={"name": "Quotidien"}).json()
+    task = client.post(
+        "/api/v1/tasks",
+        json={
+            "workspace_id": space["id"],
+            "title": "Lire",
+            "due_date": "2090-01-01",
+        },
+    ).json()
+
+    class TaskConversation(ScriptedSession):
+        def respond(self, tools):
+            self.turn += 1
+            names = {tool["name"] for tool in tools}
+            if "delegate_tasks" in names:
+                if self.turn == 1:
+                    return Response(
+                        calls=[call("delegate_tasks", {"task": "Read the requested tasks"})]
+                    )
+            elif self.turn == 1:
+                return Response(
+                    calls=[
+                        call(
+                            "load_tools", {"names": ["get_context", "list_tasks", "complete_task"]}
+                        )
+                    ]
+                )
+            elif self.turn == 2:
+                return Response(calls=[call("get_context", {"arguments": {}})])
+            elif self.turn == 3:
+                return Response(
+                    calls=[
+                        call(
+                            "list_tasks",
+                            {
+                                "arguments": {
+                                    "due": "today",
+                                    "today": "2090-01-01",
+                                    "completed": False,
+                                }
+                            },
+                        )
+                    ]
+                )
+            elif self.turn == 4 and "Termine Lire" in self.instructions:
+                current = self.results[-1]["result"]["items"][0]
+                return Response(
+                    calls=[
+                        call(
+                            "complete_task",
+                            {
+                                "arguments": {
+                                    "task_id": current["id"],
+                                    "payload": {"expected_version": current["version"]},
+                                }
+                            },
+                        )
+                    ]
+                )
+            yield "Voici le résultat."
+            return Response(text="Voici le résultat.")
+
+    app.state.assistant_provider_factory = TaskConversation
+    id = conversation(client)
+    url = f"/api/v1/assistant/conversations/{id}/messages"
+    output = events(
+        client.post(
+            url,
+            json={
+                "content": "Mes tâches pour le 1er janvier 2090",
+                "request_id": str(uuid4()),
+            },
+        )
+    )
+    assert not [item for item in output if item["type"] == "error"]
+    message = client.get(f"/api/v1/assistant/conversations/{id}").json()["messages"][-1]
+    assert [card["kind"] for card in message["snippets"]] == ["get_context", "list_tasks"]
+    entity = message["snippets"][-1]["data"]["entity"]
+    assert entity["query"]["today"] == "2090-01-01"
+    assert entity["items"][0]["id"] == task["id"]
+    assert entity["items"][0]["workspace_name"] == "Quotidien"
+    assert message["snippets"][-1]["data"]["read_only"] is True
+    payload = {"content": "Termine Lire", "request_id": str(uuid4())}
+    result = events(client.post(url, json=payload))
+    assert not [item for item in result if item["type"] == "error"]
+    saved = client.get(f"/api/v1/tasks/{task['id']}").json()
+    assert saved["completed_at"] and saved["version"] == task["version"] + 1
+    events(client.post(url, json=payload))
+    assert client.get(f"/api/v1/tasks/{task['id']}").json() == saved
