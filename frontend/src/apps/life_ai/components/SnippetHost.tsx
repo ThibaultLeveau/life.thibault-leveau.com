@@ -166,7 +166,7 @@ export function SnippetHost({
             className={`assistant-snippet-body ${expanded ? "is-expanded" : ""}`}
             role="region"
             aria-label={title}
-            tabIndex={overflowing && !expanded ? 0 : undefined}
+            tabIndex={0}
           >
             <div ref={content} className="assistant-snippet-content">
               {text(data.summary) && (
