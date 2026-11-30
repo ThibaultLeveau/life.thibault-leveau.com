@@ -135,7 +135,7 @@ The shell supplies `ApplicationPageProps`: registry modules, an optional launch 
 
 ## Wealth
 
-`apps/wealth` adds accounts, debts, types and reports under ADR 003/004/007/008. Four private tables and additive migration `0021_wealth` use existing PostgreSQL. Schedules are calculated on demand without a scheduler; confirmed report revisions are immutable. Seven assistant capabilities share API contracts and services, with write confirmation. No progression or metric provider: balances are not scored activities. [Guide](wealth.md) and [API](wealth-api.md).
+`apps/wealth` adds accounts, debts, types and reports under ADR 003/004/007/008. Four private tables and additive migration `0021_wealth` use existing PostgreSQL. Schedules are calculated on demand without a scheduler; confirmed report revisions are immutable. Seven assistant capabilities share API contracts and services, with write confirmation. The `integrations.py` and `progression.py` providers follow ADR 005/006: eight metrics, 60 quests, shared badge and calendar. Only non-empty first confirmations earn rewards, regardless of amounts; no additional migration. [Guide](wealth.md) and [API](wealth-api.md).
 
 ## Interactive Tasks cards
 

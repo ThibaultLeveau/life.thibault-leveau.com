@@ -22,5 +22,21 @@
   "type_property": "Immobilier",
   "type_other": "Autre actif",
   "type_one_off": "Ponctuelle",
-  "type_monthly": "Mensualisée"
+  "type_monthly": "Mensualisée",
+  "metric_reports": "Relevés confirmés",
+  "metric_reports_description": "Premières versions non vides par date, à leur instant réel de confirmation.",
+  "metric_account_reports": "Relevés avec comptes",
+  "metric_account_reports_description": "Premières confirmations contenant au moins un compte, indépendamment du montant.",
+  "metric_debt_reports": "Relevés avec dettes",
+  "metric_debt_reports_description": "Premières confirmations contenant une dette, même soldée.",
+  "metric_review_days": "Jours de suivi Patrimoine",
+  "metric_review_days_description": "Jours distincts de première confirmation non vide dans le fuseau choisi.",
+  "metric_assets": "Actifs confirmés",
+  "metric_assets_description": "Actifs positifs en euros à la date du relevé ; dernière correction de chaque date.",
+  "metric_debts": "Dettes confirmées",
+  "metric_debts_description": "Dettes et découverts en euros à la date du relevé ; dernière correction de chaque date.",
+  "metric_net": "Patrimoine net confirmé",
+  "metric_net_description": "Actifs moins dettes en euros, dernière correction par date ; variation sans mesure de rendement.",
+  "metric_savings": "Épargne financière confirmée",
+  "metric_savings_description": "Soldes signés des livrets et placements en euros ; dernière correction de chaque date."
 }

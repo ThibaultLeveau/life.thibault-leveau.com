@@ -8,7 +8,7 @@ Users configure provider, model and token in settings; never invent credentials,
 
 On a synthetic account, check FR/EN Home/history, token save/masking/removal, sourced memory then correction/forgetting/disable, reads and writes in every application, preview/confirmation/conflict, conversation archive/restore, interruption and reload without duplicated writes. Check mid-turn application disablement and session expiry, direct applications, themes, keyboard, reduced motion and 320 px mobile. Test [restoration and rotation](sauvegardes.md#migration-0015-assistant) on a disposable database.
 
-Compare the running image SHA and Alembic revision; verify probes, `/`, `/settings`, `/applications`, all five application routes, OpenAPI, `/documentation/assistant/`, `/documentation/en/assistant/` and both API references over HTTPS. Record backup, SHA, revision and results in issue #85; never report an unexecuted check as successful.
+Compare the running image SHA and Alembic revision; verify probes, `/`, `/settings`, `/applications`, every business application's routes, OpenAPI, `/documentation/assistant/`, `/documentation/en/assistant/` and both API references over HTTPS. Record backup, SHA, revision and results in issue #85; never report an unexecuted check as successful.
 
 ### Provider outbound HTTPS {#sortie-https-des-fournisseurs}
 
@@ -358,3 +358,9 @@ After review, checks, CI and merge, publish the latest validated `main` with `sc
 ## Compact OKR views
 
 Deploy validated `main` with `scripts/deploy.sh` and its usual backup. No additional migration, dependency or configuration. Verify all three image revisions, probes, `/okr`, `/okr?tab=tree`, `/okr?tab=quarter` and the FR/EN OKR guides/API over HTTPS. Use a synthetic account to check home list/kanban switching, filters, local horizontal board/tree scrolling, detail opening and API moves at 320 px. Record backup, commit and results in issue #119.
+
+## Wealth integrations
+
+Deploy validated main using `scripts/deploy.sh` with the usual backup; revision remains `0021_wealth`. Verify the running SHA, health probes, HTTPS Wealth/settings/FR-EN guides, eight metrics, 60 quests and the shared badge on a synthetic account. Test API and Life AI confirmation without duplicate XP, saved Tracking snapshots, usage days and disable/re-enable preservation. No new service, dependency or secret.
+
+Historical XP are optional and require the existing `life backfill-progression <username> --dry-run`, followed by the explicit command without `--dry-run` for that named account. The command processes all providers not already imported; review its preview. Reads never import points. Reports remain available to metrics without XP import.

@@ -1,6 +1,6 @@
 # Data integrations between applications
 
-Tasks, Sport, OKR and Recipes publish metrics consumed by Tracking. The [approved contract](decisions/005-integrations-tracking.md) keeps providers within their business domains and composes manifests through the existing registry. No cross-domain imports, arbitrary SQL, remote scripts, screen-time collection or extra analytics service.
+Tasks, Sport, OKR, Recipes and Wealth publish metrics consumed by Tracking. The [approved contract](decisions/005-integrations-tracking.md) keeps providers within their business domains and composes manifests through the existing registry. No cross-domain imports, arbitrary SQL, remote scripts, screen-time collection or extra analytics service.
 
 ## Shared API {#api-commune}
 
@@ -123,3 +123,20 @@ okr provides completed, key_results and check_ins, count only. Objective options
 ## Recipes and shopping source {#source-recettes-et-courses}
 
 recipes provides recipes (created recipes), lists (completed lists), imports (distinct imported list/recipe pairs), templates (templates becoming nonempty). All are historical count-only metrics without filters. They count first confirmations within requested period/timezone, archives included. Reopening/correction never counts twice. No event means zero; disabled means unavailable; Tracking snapshots remain. [Guide](recipes.md#tracking-and-rewards).
+
+## Wealth
+
+| ID | Measurement | Unit | Aggregations |
+| --- | --- | --- | --- |
+| `reports` | Non-empty first report confirmations | — | `count` |
+| `account_reports` | First confirmations containing an account | — | `count` |
+| `debt_reports` | First confirmations containing a debt, including repaid debt | — | `count` |
+| `review_days` | Distinct confirmation days | — | `count` |
+| `assets` | Confirmed positive assets | EUR | `latest`, `average`, `min`, `max`, `change` |
+| `debts` | Confirmed debts and overdrafts | EUR | same |
+| `net` | Assets minus debts | EUR | same |
+| `savings` | Signed savings and investment balances | EUR | same |
+
+No filters. Counters use the actual timestamp of the first revision for each report date, within the query timezone; an empty first revision is excluded even if later corrected. A correction cannot become a new activity. Counters return zero for an empty period. `sample_count` is the number of qualifying first reports, including for distinct days.
+
+Balances use the latest revision of each report date within the inclusive date range. These are Europe/Paris calendar dates and do not shift with the query timezone. No projections or extrapolation; an empty confirmed report means zero, an absent report means `missing`. `change` requires two dates, includes changes in account scope, and is not a return. At most 5,000 stored report revisions per owner bound evaluations. Tracking retains saved snapshots until explicit refresh; disabling Wealth blocks new evaluations without deleting snapshots. No XP depends on amounts.

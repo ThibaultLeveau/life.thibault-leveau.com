@@ -300,10 +300,18 @@ def test_assistant_preview_confirmation_and_stale_report(client, app, life_ai_en
     )
     assert state(client)["version"] == 0
     assert not state(client)["history"]
+    assert client.get("/api/v1/progression/wealth").json()["xp"] == 0
     response = client.post(f"/api/v1/assistant/operations/{preview['operation_id']}/confirm")
     assert response.status_code == 200, response.text
     result = response.json()["result"]
     assert client.get("/api/v1/wealth/reports/" + result["id"]).json() == result
+    earned = client.get("/api/v1/progression/wealth").json()["xp"]
+    assert earned > 0
+    assert (
+        client.post(f"/api/v1/assistant/operations/{preview['operation_id']}/confirm").status_code
+        == 200
+    )
+    assert client.get("/api/v1/progression/wealth").json()["xp"] == earned
     stale = execution.execute(
         app,
         run_id,
@@ -316,3 +324,4 @@ def test_assistant_preview_confirmation_and_stale_report(client, app, life_ai_en
     save(client, [account])
     response = client.post(f"/api/v1/assistant/operations/{stale['operation_id']}/confirm")
     assert response.status_code == 409, response.text
+    assert client.get("/api/v1/progression/wealth").json()["xp"] == earned

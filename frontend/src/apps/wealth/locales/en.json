@@ -4,6 +4,7 @@
   "entry": "Record balances",
   "history": "History",
   "settings": "Account and debt types",
+  "settings_link": "Settings",
   "navigation": "Wealth navigation",
   "eyebrow": "A CLEARER VIEW OF TOMORROW",
   "overview_subtitle": "Every update adds perspective to your future.",
@@ -121,5 +122,15 @@
   "type_property": "Real estate",
   "type_other": "Other asset",
   "type_one_off": "One-off",
-  "type_monthly": "Monthly"
+  "type_monthly": "Monthly",
+  "snippet_entries": "Accounts and debts",
+  "snippet_kind": "Kind",
+  "snippet_currency": "Currency",
+  "snippet_today": "Reference day",
+  "snippet_balance_date": "Confirmed balance date",
+  "snippet_payments": "Estimated installments",
+  "snippet_estimated": "Estimate",
+  "snippet_truncated": "Partial schedule",
+  "snippet_revision": "Report revision",
+  "snippet_builtin": "Default type"
 }

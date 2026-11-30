@@ -100,6 +100,14 @@ test("complete first report, inline type creation, accounts and monthly debt", a
   const data = await state();
   expect(data.history.at(-1).net_cents).toBe(880000);
   expect(data.items).toHaveLength(2);
+  const progress = await (
+    await auth.request.get("/api/v1/progression/wealth")
+  ).json();
+  expect(progress.quests_total).toBe(60);
+  expect(progress.xp).toBeGreaterThan(0);
+  await expect(page.locator(".progression-level-number")).toHaveText(
+    String(progress.level),
+  );
   await expect(page.locator(".wealth-hero h2")).toContainText("8");
   await expect(
     page.getByRole("img", { name: "Votre patrimoine dans le temps" }),
@@ -207,7 +215,9 @@ test("draft survives navigation refusal and request failure, then reports a stal
   await page
     .getByRole("button", { name: "Enregistrer le relevé", exact: true })
     .click();
-  await expect(page.getByRole("alert")).toContainText("momentanément indisponible");
+  await expect(page.getByRole("alert")).toContainText(
+    "momentanément indisponible",
+  );
   await expect(name).toHaveValue("Brouillon privé");
   await page.unroute("**/api/v1/wealth/reports");
   const data = await state();
@@ -238,6 +248,95 @@ test("draft survives navigation refusal and request failure, then reports a stal
   );
 });
 
+test("shared settings, quests and Tracking source use the Wealth APIs", async ({
+  page,
+}) => {
+  await page.goto("/wealth");
+  await page
+    .locator(".application-sidebar")
+    .getByRole("button", { name: "Réglages", exact: true })
+    .click();
+  await expect(page).toHaveURL(/settings\?application=wealth/);
+  const rhythm = page.getByRole("group", { name: "Patrimoine", exact: true });
+  const saturday = rhythm.getByRole("checkbox", {
+    name: "samedi",
+    exact: true,
+  });
+  await saturday.uncheck();
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page
+    .getByRole("navigation", { name: "Sections des réglages" })
+    .getByRole("link", { name: "Général", exact: true })
+    .click();
+  await expect(page).toHaveURL(/application=wealth/);
+  await page.getByRole("button", { name: "Enregistrer mon rythme" }).click();
+  await expect(page.getByText("Votre rythme est enregistré.")).toBeVisible();
+  await page.reload();
+  await expect(saturday).not.toBeChecked();
+  const preferences = await (
+    await auth.request.get("/api/v1/progression/settings")
+  ).json();
+  expect(preferences.usage_days.wealth).not.toContain(5);
+  await auth.request.put("/api/v1/applications/tracking", {
+    headers,
+    data: { enabled: true },
+  });
+  await page.goto("/wealth");
+  const badge = page.locator(".progression-badge");
+  await badge.click();
+  await page.getByRole("link", { name: "Explorer les réussites" }).click();
+  await expect(page).toHaveURL(/tracking\?tab=achievements&application=wealth/);
+  await expect(page.locator(".progression-quest-card")).toHaveCount(60);
+  await expect(
+    page.locator(".progression-app-picker button[aria-pressed=true]"),
+  ).toContainText("Patrimoine");
+  await page.goto("/tracking?tab=trackers&edit=new");
+  await page
+    .getByLabel("Nom du suivi", { exact: true })
+    .fill("Mes relevés Patrimoine");
+  await page
+    .getByRole("button", { name: "Depuis une application", exact: true })
+    .click();
+  const picker = page.getByRole("dialog", { name: "Relier une application" });
+  await picker.getByRole("button", { name: /^Patrimoine/ }).click();
+  await picker.getByRole("button", { name: /^Relevés confirmés/ }).click();
+  await picker
+    .getByRole("button", { name: "Calculer l’aperçu", exact: true })
+    .click();
+  const history = await (
+    await auth.request.get("/api/v1/progression/wealth/history")
+  ).json();
+  const count = history.items.filter(
+    (item: { kind: string }) => item.kind === "activity",
+  ).length;
+  await expect(picker.locator(".tracking-source-preview strong")).toHaveText(
+    String(count),
+  );
+  await picker
+    .getByRole("button", { name: "Utiliser cette mesure", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Enregistrer le suivi", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Mes suivis", exact: true }),
+  ).toBeVisible();
+  const trackers = await (
+    await auth.request.get("/api/v1/tracking/trackers")
+  ).json();
+  expect(
+    trackers.find((t: { name: string }) => t.name === "Mes relevés Patrimoine")
+      .fields[0].source,
+  ).toMatchObject({ application_id: "wealth", metric_id: "reports" });
+  await auth.request.put("/api/v1/applications/tracking", {
+    headers,
+    data: { enabled: false },
+  });
+  await page.goto("/wealth");
+  await badge.click();
+  await expect(page.locator(".progression-quest-preview")).toHaveCount(3);
+});
+
 for (const locale of ["fr", "en"])
   for (const theme of ["light", "dark", "system"])
     test(`320px, keyboard and ${locale}/${theme}`, async ({ page }) => {
@@ -249,6 +348,12 @@ for (const locale of ["fr", "en"])
       await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
       await page.goto("/wealth");
       await expect(page.locator(".wealth-hero")).toBeVisible();
+      const badge = page.locator(".progression-badge");
+      await badge.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".progression-quest-preview")).toHaveCount(3);
+      await page.keyboard.press("Escape");
+      await expect(badge).toBeFocused();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(320);

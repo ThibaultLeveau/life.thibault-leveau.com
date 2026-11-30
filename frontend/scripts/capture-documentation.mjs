@@ -37,7 +37,7 @@ try {
       await page.screenshot({ path: `${root}/${locale}/${name}.png`, animations: 'disabled', fullPage: name.endsWith('settings') || name.startsWith('okr-tree') || name === 'wealth-overview' });
       console.log(`${locale}/${name}.png`);
     };
-    if (process.env.LIFE_DOCS_ONLY !== 'assistant-tasks') await capture('general-login', '/tasks');
+    if (!process.env.LIFE_DOCS_ONLY) await capture('general-login', '/tasks');
     const login = await context.request.post('/api/v1/auth/session', { data: {
       username: `documentation-${locale}`, password: 'synthetic-documentation-password' } });
     if (!login.ok()) throw new Error('Synthetic login failed');
@@ -50,6 +50,10 @@ try {
     await api('PUT', '/preferences', { locale, theme: 'light' });
     for (const id of ['tasks', 'sport', 'tracking', 'okr', 'recipes', 'life_ai'])
       await api('PUT', `/applications/${id}`, { enabled: true });
+    if (process.env.LIFE_DOCS_ONLY === 'wealth') {
+      await captureWealth({api, page, capture, t, today});
+      await context.close(); continue;
+    }
     // Reuse only these dedicated demo accounts if a capture needs to be repeated.
     const statePath = `${stateDirectory}/documentation-${locale}.json`;
     let data;

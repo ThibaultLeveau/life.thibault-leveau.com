@@ -6,9 +6,9 @@ Après validation, revue, CI et fusion, publier le `main` propre avec `scripts/d
 
 Le compte utilisateur configure son fournisseur, modèle et token via les réglages ; ne pas inventer de token, l’inscrire dans un fichier versionné ou l’exposer dans des journaux. Sans credential réel disponible, vérifier l’interface et les erreurs de configuration, puis consigner explicitement l’absence de validation réseau réelle. Les tests avec fournisseurs simulés ne prouvent pas l’accès au compte fournisseur.
 
-Sur un compte synthétique : vérifier accueil et historique FR/EN, enregistrement/masquage/suppression du token, mémoire sourcée puis correction/oubli/désactivation, lecture et mutation dans chacune des cinq applications, aperçu/confirmation/conflit, archivage/restauration de conversation, interruption et rechargement sans double écriture. Vérifier une désactivation et une expiration de session pendant un tour, les applications directes, thèmes, clavier, animations réduites et mobile 320 px. Tester la [restauration et rotation](sauvegardes.md#migration-0015-assistant) sur une base jetable.
+Sur un compte synthétique : vérifier accueil et historique FR/EN, enregistrement/masquage/suppression du token, mémoire sourcée puis correction/oubli/désactivation, lecture et mutation dans chaque application métier, aperçu/confirmation/conflit, archivage/restauration de conversation, interruption et rechargement sans double écriture. Vérifier une désactivation et une expiration de session pendant un tour, les applications directes, thèmes, clavier, animations réduites et mobile 320 px. Tester la [restauration et rotation](sauvegardes.md#migration-0015-assistant) sur une base jetable.
 
-Comparer le SHA de l’image réellement exécutée et la révision Alembic, contrôler sondes, `/`, `/settings`, `/applications`, routes des cinq applications, OpenAPI, `/documentation/assistant/`, `/documentation/en/assistant/` et les références API FR/EN en HTTPS. Consigner sauvegarde, SHA, révision et résultats dans l’issue #85 ; ne pas qualifier une étape non exécutée de réussie.
+Comparer le SHA de l’image réellement exécutée et la révision Alembic, contrôler sondes, `/`, `/settings`, `/applications`, routes de chaque application métier, OpenAPI, `/documentation/assistant/`, `/documentation/en/assistant/` et les références API FR/EN en HTTPS. Consigner sauvegarde, SHA, révision et résultats dans l’issue #85 ; ne pas qualifier une étape non exécutée de réussie.
 
 ### Sortie HTTPS des fournisseurs
 
@@ -362,3 +362,9 @@ Après revue, contrôles, CI et fusion, publier le dernier `main` validé avec `
 ## Livraison des vues OKR compactes
 
 Publier le `main` validé avec `scripts/deploy.sh` et la sauvegarde habituelle. Aucune migration, dépendance ou configuration supplémentaire. Vérifier le SHA des trois images, les sondes et `/okr`, `/okr?tab=tree`, `/okr?tab=quarter` ainsi que les guides/API OKR FR/EN en HTTPS. Sur un compte synthétique, contrôler liste/kanban d’accueil, filtres, défilement horizontal local du kanban et de l’arbre, ouverture des détails et déplacement via API à 320 px. Consigner sauvegarde, commit et résultats dans l’issue #119.
+
+## Intégrations Patrimoine
+
+Publier le main validé via `scripts/deploy.sh` avec sauvegarde habituelle ; la révision reste `0021_wealth`. Vérifier SHA exécuté, sondes, HTTPS Patrimoine/réglages/guides FR-EN, huit métriques, 60 quêtes et badge commun sur un compte synthétique. Tester confirmations API et Life AI sans double XP, instantanés Suivi, jours d’utilisation et conservation après désactivation/réactivation. Aucun service, dépendance ou secret nouveau.
+
+Les XP historiques sont optionnels et passent par `life backfill-progression <username> --dry-run`, puis la commande explicite sans `--dry-run` pour ce compte nommé. Cette commande traite tous les fournisseurs non encore repris ; lire son aperçu. Les lectures n’importent jamais de points. Les relevés restent utilisables comme métriques sans reprise XP.

@@ -102,3 +102,5 @@ Recettes permet aussi l’[import web interactif avec relecture IA](docs/recipes
 ## Patrimoine
 
 L’application [Patrimoine](docs/wealth.md), activable sur `/wealth`, rassemble comptes, actifs et dettes. Types personnalisables, saisie manuelle groupée en euros, échéanciers mensuels corrigeables, relevés datés et graphiques d’évolution. [API](docs/wealth-api.md).
+
+Patrimoine dispose aussi de sept capacités Life AI, huit métriques Suivi et 60 quêtes : seules les premières confirmations de relevés non vides rapportent des points, indépendamment des montants. Son badge et ses jours d’utilisation réutilisent la progression commune. [Intégrations et réglages](docs/wealth.md#suivi-quetes-et-reglages).

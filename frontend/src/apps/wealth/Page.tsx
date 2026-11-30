@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApplicationFooter } from "../../platform/auth/ApplicationFooter";
+import { ProgressionBadge } from "../../platform/progression/ProgressionBadge";
 import {
   navigateLocation,
   onHistoryNavigation,
@@ -116,13 +117,14 @@ export function Page() {
             onClick={() => navigateLocation("/settings?application=wealth")}
           >
             <Icon name="settings" />
-            {tr("settings")}
+            {tr("settings_link")}
           </button>
         </nav>
       </ApplicationSidebar>
       <main className="wealth-main" id="wealth-main" tabIndex={-1}>
         <ApplicationTopbar
           name={tr("app")}
+          status={<ProgressionBadge applicationId="wealth" />}
           current={tr(tab)}
           mainId="wealth-main"
           open={mobile}

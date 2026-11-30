@@ -94,7 +94,7 @@ def test_frontend_platform_shared_and_apps_respect_dependency_boundaries():
 
 def test_metric_providers_are_owned_by_their_application_and_frames_are_shared():
     providers = [app for app in APPLICATIONS if app.metrics is not None]
-    assert {app.id for app in providers} == {"tasks", "sport", "okr", "recipes"}
+    assert {app.id for app in providers} == {"tasks", "sport", "okr", "recipes", "wealth"}
     for app in providers:
         assert type(app.metrics).__module__ == f"life_app.apps.{app.id}.integrations"
         metrics = app.metrics.catalogue()
@@ -113,8 +113,8 @@ def test_metric_providers_are_owned_by_their_application_and_frames_are_shared()
 
 def test_progression_providers_keep_catalogues_in_their_application():
     for app in APPLICATIONS:
-        if app.id in {"life_ai", "wealth"}:
-            # Conversations and financial balances are not scored habits.
+        if app.id == "life_ai":
+            # Conversation control does not award points.
             assert app.progression is None
             continue
         assert app.progression is not None

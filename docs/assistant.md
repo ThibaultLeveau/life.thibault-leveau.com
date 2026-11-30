@@ -144,3 +144,7 @@ Le Dashboard `/` reste une vue d’ensemble. Sa carte de chat accepte jusqu’à
 Les anciens liens `/?conversation=…` restent valides et rejoignent `/ai?conversation=…`. Retour navigateur, changement de langue et déconnexion protègent les brouillons. Un tour en cours empêche la navigation interne. Une désactivation depuis un autre onglet coupe les étapes suivantes ; les actions déjà enregistrées conservent leurs reçus. Réactivez Life AI pour retrouver ses données. Mémoire et dictée se règlent dans **Réglages → Life AI**. Le fournisseur est partagé avec Recettes et reste configurable dans Général même lorsque Life AI est désactivée. Aucun XP n’est attribué pour discuter.
 
 ![Life AI : conversation indépendante du Dashboard.](assets/screenshots/fr/life-ai.png){ loading=lazy }
+
+## Patrimoine dans Life AI
+
+Demandez les relevés confirmés, comptes/dettes, corrections, projections ou échéanciers. Remplacer les types et enregistrer un relevé complet exigent toujours aperçu et confirmation. Les cartes déplient leurs valeurs structurées complètes, avec euros, taux, dates et catégories localisés. Les écritures confirmées suivent versions, idempotence et progression de l’API Patrimoine. [Opérations et limites](wealth.md#life-ai).

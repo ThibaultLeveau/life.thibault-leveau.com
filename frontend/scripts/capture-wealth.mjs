@@ -22,7 +22,24 @@ export async function captureWealth({ api, page, capture, t, today }) {
   await capture('wealth-overview','/wealth');
   await capture('wealth-entry','/wealth?view=entry');
   await capture('wealth-settings','/settings?application=wealth');
+  await capture('wealth-quests','/tracking?tab=achievements&application=wealth');
   await page.setViewportSize({width:320,height:844});
   await capture('wealth-entry-mobile','/wealth?view=entry');
   await page.setViewportSize({width:1360,height:920});
+  // Real API report in a synthetic conversation receipt; no paid model call.
+  const conversation = await api('POST', '/assistant/conversations', { title: t('Mon relevé Patrimoine', 'My Wealth report') });
+  const conversationState = await api('GET', `/assistant/conversations/${conversation.id}`);
+  const report = await api('GET', `/wealth/reports/${state.history.at(-1).id}`);
+  const route = new RegExp(`/api/v1/assistant/conversations/${conversation.id}(?:\\?.*)?$`);
+  await page.route(route, request => request.fulfill({ json: {
+    ...conversationState, messages: [{ id: randomUUID(), role: 'assistant', content: '', status: 'complete',
+      created_at: new Date().toISOString(), sources: [], snippets: [{ id: randomUUID(), application_id: 'wealth',
+        kind: 'get_report', schema_version: 1, phase: 'result', data: { title: t('Consulter un relevé', 'View a report'), read_only: true, entity: report } }] }],
+  } }));
+  try {
+    await capture('wealth-assistant', `/ai?conversation=${conversation.id}`, async () => {
+      await page.locator('.assistant-snippet-details > summary').click();
+      await page.locator('.assistant-card-expand').waitFor({ state: 'visible' });
+    });
+  } finally { await page.unroute(route); }
 }

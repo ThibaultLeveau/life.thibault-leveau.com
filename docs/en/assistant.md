@@ -144,3 +144,7 @@ Dashboard `/` remains an overview. Its chat card accepts up to 12,000 characters
 Old `/?conversation=…` links still work and open `/ai?conversation=…`. Browser back, language changes and logout protect drafts. Active runs block internal navigation. Deactivation from another tab stops subsequent steps; committed actions keep their receipts. Re-enable Life AI to recover its data. Configure memory and dictation under **Settings → Life AI**. The provider is shared with Recipes and remains configurable in General while Life AI is disabled. Chatting awards no XP.
 
 ![Life AI: a conversation separate from Dashboard.](../assets/screenshots/en/life-ai.png){ loading=lazy }
+
+## Wealth in Life AI
+
+Ask to read confirmed reports, accounts/debts, revisions, projections or schedules. Replacing types and saving a complete report always require preview and confirmation. Cards expand their complete structured values, including localized euros, rates, dates and categories. Confirmed writes use the same version checks, idempotency and progression as the Wealth API. [Operations and limits](wealth.md#life-ai).

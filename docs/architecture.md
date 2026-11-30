@@ -137,7 +137,7 @@ Le shell fournit `ApplicationPageProps` : modules du registre, démarrage option
 
 ## Patrimoine
 
-`apps/wealth` ajoute les comptes, dettes, types et relevés selon les ADR 003/004/007/008. Quatre tables privées et la migration additive `0021_wealth` utilisent PostgreSQL existant. Les échéanciers sont des calculs à la demande, sans ordonnanceur ; les relevés confirmés sont immuables. Sept capacités assistant partagent les contrats API et services, avec confirmation des écritures. Aucun fournisseur de progression ou métriques : les montants ne sont pas des activités notées. [Guide](wealth.md) et [API](wealth-api.md).
+`apps/wealth` ajoute les comptes, dettes, types et relevés selon les ADR 003/004/007/008. Quatre tables privées et la migration additive `0021_wealth` utilisent PostgreSQL existant. Les échéanciers sont des calculs à la demande, sans ordonnanceur ; les relevés confirmés sont immuables. Sept capacités assistant partagent les contrats API et services, avec confirmation des écritures. Les fournisseurs `integrations.py` et `progression.py` réutilisent les ADR 005/006 : huit métriques, 60 quêtes, badge et calendrier communs. Seules les premières confirmations non vides sont récompensées, sans dépendre des montants ; aucune migration supplémentaire. [Guide](wealth.md) et [API](wealth-api.md).
 
 ## Cartes Tâches interactives
 
