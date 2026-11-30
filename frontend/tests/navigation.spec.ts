@@ -363,7 +363,7 @@ test("topbar compacte : niveau 100, série longue et titres FR/EN accessibles", 
 }, testInfo) => {
   test.setTimeout(120_000);
   await page.route(
-    /\/api\/v1\/progression\/(tasks|sport|tracking|okr|recipes)$/,
+    /\/api\/v1\/progression\/(tasks|sport|tracking|okr|recipes|wealth)$/,
     async (route) => {
       const response = await route.fetch();
       const summary = await response.json();
@@ -386,7 +386,7 @@ test("topbar compacte : niveau 100, série longue et titres FR/EN accessibles", 
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       for (const app of applications.filter(
-        (item) => !["/ai", "/wealth"].includes(item.path),
+        (item) => item.path !== "/ai",
       )) {
         await page.goto(app.path);
         await expect(page.locator(".progression-level-number")).toHaveText(
