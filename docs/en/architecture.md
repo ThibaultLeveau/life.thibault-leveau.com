@@ -4,7 +4,7 @@
 
 [ADR 011](decisions/011-dashboard-life-ai.md), approved in issue #104, separates Dashboard `/` from the activatable Life AI application `/ai`. `apps/life_ai` owns conversations, history, memory, sources, dictation, orchestration and receipts. `platform/assistant` retains capability/snippet contracts, LifeOS capabilities, providers, encryption, shared configuration and structured generation used by Recipes. PostgreSQL and existing tables stay unchanged; no new service, framework or storage.
 
-The coordinator calls only relevant specialists: five domain specialists and a `lifeos` specialist for the platform. Manifests expose 119 domain capabilities; `platform/assistant/common.py` supplies 11 capabilities for library/activation, preferences, progression and integrations. Every application exposing capabilities owns `assistant.py` and supplies `ActionProvider` through its manifest; capabilities reuse the domain's schemas, ownership, versions, events and progression. The platform discovers injected contracts without importing applications. Snippets use application-owned React renderers loaded through the frontend registry, with versioned structured data and no generated executable code.
+The coordinator calls only relevant specialists: six domain specialists and a `lifeos` specialist for the platform. Manifests expose 126 domain capabilities; `platform/assistant/common.py` supplies 11 capabilities for library/activation, preferences, progression and integrations. Every application exposing capabilities owns `assistant.py` and supplies `ActionProvider` through its manifest; capabilities reuse the domain's schemas, ownership, versions, events and progression. The platform discovers injected contracts without importing applications. Snippets use application-owned React renderers loaded through the frontend registry, with versioned structured data and no generated executable code.
 
 Message admission releases the owner lock before calling a provider. Each action opens a short transaction, rechecks session/activation/version and records the mutation and receipt together. Previews simulate the action in a rolled-back savepoint; confirmation executes the saved proposal with version checks. Conversation history, summaries and memories remain distinct. See [Assistant API](assistant-api.md), [data](donnees.md#assistant-ia) and [configuration](configuration.md).
 
@@ -57,7 +57,7 @@ React stores no parallel business database in localStorage. Input fields and dia
 
 ## HTTP and builds {#http-et-compilation}
 
-`/`, `/applications`, `/settings` and manifest paths (`/tasks`, `/sport`, `/tracking`, `/okr`, `/recipes`, `/ai`) are the only React HTML routes. Assets live under `/assets/`, API under `/api/v1`, Swagger under `/api/docs` and MkDocs under `/documentation/`. Unknown paths remain 404. Frontend API URLs are relative; rendering has no separate network service.
+`/`, `/applications`, `/settings` and manifest paths (`/tasks`, `/sport`, `/tracking`, `/okr`, `/recipes`, `/wealth`, `/ai`) are the only React HTML routes. Assets live under `/assets/`, API under `/api/v1`, Swagger under `/api/docs` and MkDocs under `/documentation/`. Unknown paths remain 404. Frontend API URLs are relative; rendering has no separate network service.
 
 ![Multi-stage build: compiled frontend and documentation join the Python runtime.](../assets/diagrams/en/build.svg)
 
@@ -132,3 +132,7 @@ PDF/image/XML parsing and web reading run in disposable processes limited by CPU
 ## Dashboard and Life AI activation
 
 The shell supplies `ApplicationPageProps`: registry modules, an optional launch (`id`, `applicationId`, `text`) and a consumption callback. `platform/navigation.ts` handles same-document URL changes and back-navigation guards; `history.state` contains only a position. Replacing session/language also unmounts the intent. Old `/?conversation=…` links redirect. All Life AI routes, including source/dictation subrouters, use the central activation check and revalidate long operations. Migration `0020_life_ai` enables existing accounts while preserving explicit preferences; new accounts default to disabled. Optional progression/capability contracts remain absent for conversation controls, without artificial badges or quests.
+
+## Wealth
+
+`apps/wealth` adds accounts, debts, types and reports under ADR 003/004/007/008. Four private tables and additive migration `0021_wealth` use existing PostgreSQL. Schedules are calculated on demand without a scheduler; confirmed report revisions are immutable. Seven assistant capabilities share API contracts and services, with write confirmation. No progression or metric provider: balances are not scored activities. [Guide](wealth.md) and [API](wealth-api.md).

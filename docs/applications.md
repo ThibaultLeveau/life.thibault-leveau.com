@@ -84,3 +84,7 @@ Les préférences sont réunies dans les [réglages généraux](settings.md). Le
 ## Démarrer avec Life AI
 
 Life AI est disponible sur `/ai`, désactivée par défaut pour les nouveaux comptes. La migration conserve son accès pour les comptes déjà présents. Activez-la dans la bibliothèque. Sur le Dashboard, saisissez un message puis **Discuter** ou Entrée (Maj+Entrée ajoute une ligne). Life AI reçoit le brouillon et l’envoie une fois au fournisseur configuré. Sans configuration, il reste modifiable dans le chat. Les idées proposées remplissent seulement le champ. Retour/rechargement ne renvoient pas le message ; un brouillon reste uniquement en mémoire pendant la visite. Désactiver Life AI conserve conversations, mémoire, sources et réglages.
+
+## Patrimoine
+
+Activez [Patrimoine](wealth.md) pour déclarer comptes et dettes, saisir leurs montants en un relevé et suivre leur évolution. Les types sont personnalisables ; les dettes mensualisées disposent d’un échéancier prérempli corrigeable. Désactiver conserve tout l’historique.

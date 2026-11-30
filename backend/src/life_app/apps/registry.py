@@ -6,5 +6,6 @@ from life_app.apps.recipes.manifest import application as recipes
 from life_app.apps.sport.manifest import application as sport
 from life_app.apps.tasks.manifest import application as tasks
 from life_app.apps.tracking.manifest import application as tracking
+from life_app.apps.wealth.manifest import application as wealth
 
-APPLICATIONS = (tasks, sport, tracking, okr, recipes, life_ai)
+APPLICATIONS = (tasks, sport, tracking, okr, recipes, life_ai, wealth)

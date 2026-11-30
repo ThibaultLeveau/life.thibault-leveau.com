@@ -235,6 +235,16 @@ done
 [[ $(docker exec "$db" psql -U life -d life_restored -Atc 'SELECT count(*) FROM recipes_list_items WHERE ingredient_id IS NULL AND name IS NOT NULL AND normalized_name IS NOT NULL') -gt 0 ]]
 # All recipe quantities, purchase states, templates, ingredients and history survive intact.
 [[ $(docker exec "$db" psql -U life -d life_restored -Atc "SELECT count(*) FROM recipes_recipes WHERE jsonb_array_length(sections) > 0") -gt 0 ]]
+for wealth_table in wealth_portfolios wealth_types wealth_items wealth_reports; do
+  wealth_query="SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text), '[]'::jsonb) FROM $wealth_table t"
+  source_wealth=$(docker exec "$db" psql -U life -d life -Atc "$wealth_query")
+  restored_wealth=$(docker exec "$db" psql -U life -d life_restored -Atc "$wealth_query")
+  [[ "$source_wealth" != '[]' && "$source_wealth" == "$restored_wealth" ]]
+done
+if docker exec "$db" psql -U life -d life_restored --set ON_ERROR_STOP=1 -c "UPDATE wealth_reports SET note = 'rewritten'" >"$temporary/wealth-immutable-check" 2>&1; then
+  echo 'Wealth history must remain immutable after restoration' >&2
+  exit 1
+fi
 for recipes_table in recipes_ingredients recipes_recipes recipes_recipe_items recipes_lists recipes_list_items recipes_events recipes_web_import_receipts; do
   recipes_query="SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text), '[]'::jsonb) FROM $recipes_table t"
   source_recipes=$(docker exec "$db" psql -U life -d life -Atc "$recipes_query")

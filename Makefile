@@ -27,6 +27,7 @@ check:
 	uv run ruff format --check backend scripts/documentation.py scripts/test-assistant-sources.py
 	npm --prefix frontend run typecheck
 	node --check frontend/scripts/capture-documentation.mjs
+	node --check frontend/scripts/capture-wealth.mjs
 	@for script in scripts/*.sh infrastructure/postgres/*.sh; do bash -n "$$script" || exit; done
 
 test:

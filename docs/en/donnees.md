@@ -253,3 +253,7 @@ The migration leaves existing preparation, dates and historical events untouched
 ## Migration 0020: Life AI
 
 The nine `assistant_*` tables retain names, keys, constraints, dates and data. Their domain ORM moves to `apps/life_ai`; `assistant_settings` remains shared for provider configuration, with historical memory columns managed exclusively by Life AI. `0020_life_ai` inserts an enabled preference for each existing account without changing explicit preferences. New accounts inherit the disabled default. Deactivation preserves conversations, messages, receipts, sources, memories and settings without implicit archiving/deletion. Dashboard adds no persistent data.
+
+## Wealth
+
+`wealth_portfolios` stores the owner version; `wealth_types` stores personal types/categories; `wealth_items` stores account/debt identities, confirmed BIGINT cent balances, dates, JSONB schedules and logical removal; `wealth_reports` stores immutable JSONB snapshots, dates, revisions, notes and idempotency key/hash. Composite foreign keys prohibit cross-owner type references. SQL checks enforce names, kinds/categories, money bounds, nonnegative debt, minimum schedule structure and unique receipts. A trigger rejects report UPDATE/DELETE. Writes use the existing owner lock and global version. Corrections append revisions; charts select the latest per date. Removing types/items preserves snapshots. GET has no side effects, including virtual default types before the first write. [API](wealth-api.md).

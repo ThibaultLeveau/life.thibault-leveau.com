@@ -93,6 +93,11 @@ extra:
       en: OKR Goals
       chapters:
         - {file: okr.md, fr: Guide Objectifs OKR, en: OKR Goals guide}
+    - id: wealth
+      fr: Patrimoine
+      en: Wealth
+      chapters:
+        - {file: wealth.md, fr: Guide Patrimoine, en: Wealth guide}
     - id: recipes
       fr: Cook & Shop · Recettes et courses
       en: Cook & Shop · Recipes and shopping
@@ -122,6 +127,7 @@ extra:
             - {file: sport-api.md, fr: API Sport, en: Sport API}
             - {file: tracking-api.md, fr: API Suivi, en: Tracking API}
             - {file: okr-api.md, fr: API Objectifs OKR, en: OKR Goals API}
+            - {file: wealth-api.md, fr: API Patrimoine, en: Wealth API}
             - {file: recipes-api.md, fr: API Recettes et courses, en: Recipes and shopping API}
             - {file: integrations.md, fr: Intégrations de données, en: Data integrations}
         - fr: Exploiter

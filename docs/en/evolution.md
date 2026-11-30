@@ -122,3 +122,7 @@ Recipes web import is implemented under [ADR 010](decisions/010-import-web-recet
 ## Preserve Dashboard and Life AI
 
 Follow [ADR 011](decisions/011-dashboard-life-ai.md): Dashboard builds cards from the API catalogue; new applications appear without a second catalogue. Use `ApplicationPageProps` for Pages. Launch intents are transient, consumed once and protected by draft guards and server idempotency. Life AI follows the common activation lifecycle. Reuse providers and platform `structured.py` for another domain's generation, without importing Life AI. Extend nested-route, migration and navigation tests and document behavior with FR/EN screenshots.
+
+## Wealth available
+
+**Wealth** (`wealth`, `/wealth`) follows the standard application contract without an architectural change. Seven API/assistant capabilities reuse domain services and require confirmation for writes. Balances do not earn points. The ninth FR/EN user guide is registered in `mkdocs.yml`. [Guide](wealth.md).

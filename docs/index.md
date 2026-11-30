@@ -62,6 +62,14 @@ Recettes, portions, listes, modèles et mode magasin.
 
 </div>
 
+<div markdown>
+
+[Patrimoine](wealth.md)
+
+Comptes, dettes, relevés et graphiques.
+
+</div>
+
 </div>
 
 ## Documentation technique

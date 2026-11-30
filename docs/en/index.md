@@ -62,6 +62,14 @@ Recipes, servings, lists, templates and shopping mode.
 
 </div>
 
+<div markdown>
+
+[Wealth](wealth.md)
+
+Accounts, debts, balance reports and charts.
+
+</div>
+
 </div>
 
 ## Technical documentation

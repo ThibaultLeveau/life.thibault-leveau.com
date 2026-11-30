@@ -14,7 +14,7 @@ Les raccourcis se composent : « tous les mercredis toutes les trois semaines »
 
 ## Documentations séparées
 
-L’[annuaire FR](https://life.thibault-leveau.com/documentation/) et l’[annuaire EN](https://life.thibault-leveau.com/documentation/en/) donnent accès à huit guides indépendants : **Technique**, **Général**, **Life AI**, **Tâches**, **Sport**, **Suivi**, **Objectifs OKR** et **Cook & Shop**. Chaque guide possède sa navigation et sa recherche, avec un lien vers la même page dans l’autre langue. Les guides utilisateur expliquent les fonctionnalités et présentent des captures réelles FR/EN sur des comptes fictifs. Les anciens liens restent valides.
+L’[annuaire FR](https://life.thibault-leveau.com/documentation/) et l’[annuaire EN](https://life.thibault-leveau.com/documentation/en/) donnent accès à neuf guides indépendants : **Technique**, **Général**, **Life AI**, **Tâches**, **Sport**, **Suivi**, **Objectifs OKR**, **Cook & Shop** et **Patrimoine**. Chaque guide possède sa navigation et sa recherche, avec un lien vers la même page dans l’autre langue. Les guides utilisateur expliquent les fonctionnalités et présentent des captures réelles FR/EN sur des comptes fictifs. Les anciens liens restent valides.
 
 Les sources françaises restent dans `docs/`, leurs traductions dans `docs/en/`. `mkdocs.yml` déclare les guides ; `scripts/documentation.py` limite navigation et recherche à chacun, dans la même compilation et image existantes. `make docs-screenshots` régénère les captures sur une base jetable ; voir [Tests](docs/tests.md#documentation-et-captures). Toute nouvelle page doit être classée et traduite.
 
@@ -96,3 +96,7 @@ Les [réussites](docs/progression.md) proposent **60 quêtes par application**, 
 Les [réglages généraux](docs/settings.md) réunissent les préférences du compte et de chaque application. La navigation de l’accueil propose Réglages ; son footer commun contient le compte et la déconnexion. Depuis la bibliothèque, le menu du nom ouvre aussi les réglages. Les liens Réglages des applications ouvrent leur section directement.
 
 Recettes permet aussi l’[import web interactif avec relecture IA](docs/recipes.md#importer-une-recette-depuis-le-web), dans la langue du compte. Le déploiement inclut les services navigateur et proxy privés de l’[ADR 010](docs/decisions/010-import-web-recettes.md).
+
+## Patrimoine
+
+L’application [Patrimoine](docs/wealth.md), activable sur `/wealth`, rassemble comptes, actifs et dettes. Types personnalisables, saisie manuelle groupée en euros, échéanciers mensuels corrigeables, relevés datés et graphiques d’évolution. [API](docs/wealth-api.md).

@@ -113,8 +113,9 @@ def test_metric_providers_are_owned_by_their_application_and_frames_are_shared()
 
 def test_progression_providers_keep_catalogues_in_their_application():
     for app in APPLICATIONS:
-        if app.id == "life_ai":
-            assert app.progression is None  # ADR 011: conversation is not a scored habit.
+        if app.id in {"life_ai", "wealth"}:
+            # Conversations and financial balances are not scored habits.
+            assert app.progression is None
             continue
         assert app.progression is not None
         assert type(app.progression).__module__ == f"life_app.apps.{app.id}.progression"

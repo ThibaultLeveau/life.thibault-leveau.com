@@ -181,3 +181,7 @@ Les migrations et la rotation atomique des credentials sont vérifiées sur Post
 ## Dashboard et Life AI
 
 `test_life_ai.py` couvre configuration commune sans Life AI, propriétaire/CSRF, conservation des tables et préférences, activation migrée et défaut des nouveaux comptes. Les tests d’architecture et HTTP inspectent les opérations effectives des routeurs imbriqués. Les scénarios de chat/import/dictée désactivent Life AI pendant un appel externe et vérifient qu’aucune réponse privée ou mutation supplémentaire ne passe le garde. `dashboard.spec.ts` couvre FR/EN, trois thèmes, bureau/320 px, clavier, envoi unique, anciens liens, absence de texte privé dans l’URL/stockage, configuration absente, brouillon modifié, retour navigateur et démontage des données. Les suites de chat et de navigation restent exécutées sur `/ai`.
+
+## Parcours Patrimoine
+
+`backend/tests/test_wealth.py` couvre centimes, échéances de fin de mois, intérêts, corrections, atomicité, idempotence, propriétaires, activation, contraintes et downgrade. `frontend/tests/wealth.spec.ts` vérifie saisie groupée, types dans le formulaire, estimation/correction, retrait/réintégration, brouillons/erreurs/conflits et FR/EN/thèmes à 320 px. Les parcours partagés vérifient navigation et documentation ; le test de conteneur compare les quatre tables après restauration et contrôle les triggers. Les captures Patrimoine utilisent uniquement les comptes fictifs du générateur documentaire.
