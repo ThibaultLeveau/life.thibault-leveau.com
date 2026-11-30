@@ -30,10 +30,13 @@ export async function captureWealth({ api, page, capture, t, today }) {
   const conversation = await api('POST', '/assistant/conversations', { title: t('Mon relevé Patrimoine', 'My Wealth report') });
   const conversationState = await api('GET', `/assistant/conversations/${conversation.id}`);
   const report = await api('GET', `/wealth/reports/${state.history.at(-1).id}`);
+  const snippetId = randomUUID();
+  const answer = t('Voici votre relevé.', 'Here is your report.');
   const route = new RegExp(`/api/v1/assistant/conversations/${conversation.id}(?:\\?.*)?$`);
   await page.route(route, request => request.fulfill({ json: {
-    ...conversationState, messages: [{ id: randomUUID(), role: 'assistant', content: '', status: 'complete',
-      created_at: new Date().toISOString(), sources: [], snippets: [{ id: randomUUID(), application_id: 'wealth',
+    ...conversationState, messages: [{ id: randomUUID(), role: 'assistant', content: answer, status: 'complete',
+      answer_blocks: [{ text: answer, application_id: 'wealth', snippet_ids: [snippetId] }],
+      created_at: new Date().toISOString(), sources: [], snippets: [{ id: snippetId, application_id: 'wealth',
         kind: 'get_report', schema_version: 1, phase: 'result', data: { title: t('Consulter un relevé', 'View a report'), read_only: true, entity: report } }] }],
   } }));
   try {

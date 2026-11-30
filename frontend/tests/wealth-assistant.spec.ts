@@ -34,35 +34,39 @@ for (const locale of ["fr", "en"])
             ],
           }),
         );
-        data.seed("conversation-1", [
-          {
-            id: "wealth-read",
-            application_id: "wealth",
-            kind: "get_report",
-            schema_version: 1,
-            phase: "result",
-            data: {
-              title: "Relevé fictif",
-              read_only: true,
-              entity: {
-                net_cents: -12345,
-                as_of: "2024-01-31",
-                note: "Mon contexte privé. ".repeat(100) + "FIN DU RELEVÉ",
-                entries: Array.from({ length: 12 }, (_, i) => ({
-                  name: `Compte personnel ${i + 1}`,
-                  kind: "account",
-                  category: "cash",
-                  balance_cents: 0,
-                  schedule: {
-                    annual_rate_bps: 125,
-                    first_payment_on: "2024-02-29",
-                    payment_cents: 1,
-                  },
-                })),
+        data.seed(
+          "conversation-1",
+          [
+            {
+              id: "wealth-read",
+              application_id: "wealth",
+              kind: "get_report",
+              schema_version: 1,
+              phase: "result",
+              data: {
+                title: "Relevé fictif",
+                read_only: true,
+                entity: {
+                  net_cents: -12345,
+                  as_of: "2024-01-31",
+                  note: "Mon contexte privé. ".repeat(100) + "FIN DU RELEVÉ",
+                  entries: Array.from({ length: 12 }, (_, i) => ({
+                    name: `Compte personnel ${i + 1}`,
+                    kind: "account",
+                    category: "cash",
+                    balance_cents: 0,
+                    schedule: {
+                      annual_rate_bps: 125,
+                      first_payment_on: "2024-02-29",
+                      payment_cents: 1,
+                    },
+                  })),
+                },
               },
             },
-          },
-        ]);
+          ],
+          ["wealth-read"],
+        );
         await page.setViewportSize({ width, height: 1000 });
         await page.emulateMedia({
           colorScheme: "dark",

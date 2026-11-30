@@ -132,7 +132,11 @@ export async function fixture(page: Page) {
   const requests: { path: string; method: string; body: any; csrf?: string }[] =
     [];
   let count = 0;
-  function seed(id = "conversation-1", snippets = exampleSnippets) {
+  function seed(
+    id = "conversation-1",
+    snippets = exampleSnippets,
+    linkedIds: string[] = [],
+  ) {
     const conversation: Conversation = {
       id,
       title: "Une journée bien organisée",
@@ -159,6 +163,16 @@ export async function fixture(page: Page) {
         created_at: now,
       },
     ];
+    if (linkedIds.length) {
+      messages[1].answer_blocks = [
+        {
+          text: messages[1].content,
+          application_id: snippets.find((card) => card.id === linkedIds[0])!
+            .application_id,
+          snippet_ids: linkedIds,
+        },
+      ];
+    }
     conversations.set(id, { conversation, messages });
     return conversation;
   }

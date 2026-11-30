@@ -39,7 +39,7 @@ Les espaces, sous-espaces, sections et tâches se pilotent par texte. **Supprime
 
 Life AI peut aussi gérer descriptions, couleurs, hiérarchie, ordre, statuts, étiquettes, échéances/récurrences, préférences de vue, duplication et historique via les capacités existantes. Il recherche les références nécessaires ; une cible ambiguë demande une précision. Les lots et archives demandés par texte restent des propositions à confirmer.
 
-La dernière consultation contenant des résultats apparaît directement sous la réponse. Une vérification vide ultérieure ne la masque pas ; si toutes les recherches sont vides, la dernière reste visible. Dans une carte de tâches, le cercle résout ou rouvre la tâche. **Annuler la résolution** compense la dernière résolution ; pour une récurrence, la carte indique la prochaine échéance. Si la tâche quitte le filtre du jour, elle disparaît de la liste, mais l’annulation reste disponible après le clic. Un changement ultérieur peut rendre cette annulation impossible : le serveur signale alors le conflit.
+Chaque passage de réponse est lié explicitement à ses cartes. Une lecture ultérieure de réglages ou un résultat vide ne remplace jamais cette sélection ; une recherche vide pertinente peut elle-même être affichée. Dans une carte de tâches, le cercle résout ou rouvre la tâche. **Annuler la résolution** compense la dernière résolution ; pour une récurrence, la carte indique la prochaine échéance. Si la tâche quitte le filtre du jour, elle disparaît de la liste, mais l’annulation reste disponible après le clic. Un changement ultérieur peut rendre cette annulation impossible : le serveur signale alors le conflit.
 
 Le titre ouvre l’éditeur : titre, description, priorité, section, statut, étiquettes et calendrier avec récurrence. Le menu **Actions** permet également déplacement, duplication, sélection et archivage/restauration. Les actions groupées affichent les noms concernés avant confirmation. Le bouton **+ Ajouter une tâche** ouvre le même formulaire ; les cartes d’espaces offrent création de sous-espaces/sections, modification et accès aux tâches. Archivez les sous-espaces avant leur parent ; restaurez le parent avant ses éléments.
 
@@ -55,7 +55,7 @@ Les boutons utilisent directement l’API Tâches, sans nouvel appel au modèle 
 
 ## Consultations et détails des cartes
 
-La dernière lecture non vide est visible (ou la dernière si toutes sont vides) ; les autres lectures, y compris les vérifications vides, sont regroupées sous **Consultations**, replié par défaut sous la réponse. Ouvrez ce volet pour retrouver les objets consultés. Les propositions à confirmer restent visibles, même lorsqu’il y en a plus de trois ; les résultats enregistrés sont distincts des lectures. Les opérations conservent leur ordre et une confirmation remplace son aperçu sans dupliquer l’action. Une carte visible reste affichée après sa confirmation, avec le focus conservé.
+Les cartes référencées apparaissent juste sous le passage correspondant. Les autres lectures restent dans **Consultations**, replié par défaut. Les anciens messages sans association explicite gardent toutes leurs lectures dans ce volet ; aucune correspondance n’est devinée. Les propositions à confirmer restent visibles et les changements enregistrés restent distincts des lectures. Une confirmation remplace son aperçu sans double action et conserve le focus.
 
 Les cartes de reçus non interactives proposent **Voir tous les détails** : instructions complètes, ingrédients, exercices et valeurs de séries, résultats clés, champs de suivi ou préférences. Le résumé reste court ; **Lire le texte complet** déplie aussi un texte long directement dans la carte, dans la zone de contenu bornée de la carte. Vous pouvez ensuite replier le texte ou les détails. Les listes ne sont plus coupées silencieusement à trois, cinq ou huit éléments. Les références techniques restent accessibles par l’API.
 
@@ -144,6 +144,12 @@ Le Dashboard `/` reste une vue d’ensemble. Sa carte de chat accepte jusqu’à
 Les anciens liens `/?conversation=…` restent valides et rejoignent `/ai?conversation=…`. Retour navigateur, changement de langue et déconnexion protègent les brouillons. Un tour en cours empêche la navigation interne. Une désactivation depuis un autre onglet coupe les étapes suivantes ; les actions déjà enregistrées conservent leurs reçus. Réactivez Life AI pour retrouver ses données. Mémoire et dictée se règlent dans **Réglages → Life AI**. Le fournisseur est partagé avec Recettes et reste configurable dans Général même lorsque Life AI est désactivée. Aucun XP n’est attribué pour discuter.
 
 ![Life AI : conversation indépendante du Dashboard.](assets/screenshots/fr/life-ai.png){ loading=lazy }
+
+### Cohérence de la réponse et des cartes
+
+Le serveur vérifie que chaque carte référencée appartient au message et à l’application annoncée, sans doublons. Texte et associations sont publiés ensemble ; les brouillons provisoires ne sont pas affichés. Si le fournisseur ne produit pas de liaison valide après correction, Life AI affiche une erreur et conserve les consultations et actions enregistrées, sans choisir une autre carte.
+
+Le texte conserve le contexte au moment de la réponse. Les listes Tâches relisent les données actuelles et signalent lorsqu’elles ont changé depuis le reçu, y compris après une résolution. Cette liaison empêche la substitution automatique d’un widget ; elle ne garantit pas à elle seule l’exactitude de toute phrase générée. Vérifiez le périmètre et les données de la carte pour les décisions importantes.
 
 ## Patrimoine dans Life AI
 

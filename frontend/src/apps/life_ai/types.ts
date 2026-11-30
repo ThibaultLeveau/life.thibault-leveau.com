@@ -17,6 +17,11 @@ export interface Conversation {
   created_at: string;
   updated_at: string;
 }
+export interface AnswerBlock {
+  text: string;
+  application_id: string | null;
+  snippet_ids: string[];
+}
 export interface Message {
   id: string;
   role: "user" | "assistant";
@@ -24,6 +29,7 @@ export interface Message {
   status: "complete" | "running" | "interrupted" | "failed";
   created_at: string;
   snippets: Snippet[];
+  answer_blocks?: AnswerBlock[] | null;
   run_id?: string | null;
   sources?: AssistantSource[];
 }

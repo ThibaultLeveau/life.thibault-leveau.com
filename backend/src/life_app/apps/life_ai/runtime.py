@@ -8,7 +8,7 @@ from uuid import UUID
 from fastapi import HTTPException
 from sqlalchemy import func, select
 
-from life_app.apps.life_ai import documents, execution, service, sources
+from life_app.apps.life_ai import answers, documents, execution, service, sources
 from life_app.apps.life_ai import models as m
 from life_app.apps.life_ai import schemas as s
 from life_app.apps.life_ai.messages import failure, tr
@@ -492,6 +492,8 @@ class Runtime:
                             "operation_id": result["operation_id"],
                             "status": result["status"],
                             "action": call["name"],
+                            "snippet_id": result["snippet"]["id"],
+                            "application_id": application_id,
                         }
                         if loaded[call["name"]].mutating:
                             # Hand dependent delegations real references, never preview IDs.
@@ -704,6 +706,53 @@ class Runtime:
             )
         return active, tools
 
+    def answer_snippets(self):
+        with self.app.state.sessions() as db:
+            run, _ = execution.authorize(
+                db, self.run_id, self.app.state.settings.assistant_timeout_seconds
+            )
+            return list(db.get(m.Message, run.message_id).snippets)
+
+    def publish_answer(self, arguments):
+        # Authorization, references, prose and layout are committed as one snapshot.
+        with self.app.state.sessions() as db:
+            run, _ = execution.authorize(
+                db, self.run_id, self.app.state.settings.assistant_timeout_seconds
+            )
+            message = db.get(m.Message, run.message_id)
+            answer = answers.validate(arguments, message.snippets)
+            message.answer_blocks = [block.model_dump(mode="json") for block in answer.blocks]
+            message.content = "\n\n".join(block.text for block in answer.blocks)
+            db.commit()
+
+    def repair_answer(self, draft, snippets):
+        # Some providers ignore an optional tool. Never expose their unbound draft.
+        # Two bounded attempts, with no business tools, cannot repeat successful writes.
+        for _ in range(2):
+            session = self.model_session(
+                answers.INSTRUCTIONS + "\nReturn only one present_answer call. "
+                "A previous draft was not linked to its receipts and is not published.",
+                [
+                    {"role": "user", "content": self.original_request},
+                    {"role": "assistant", "content": draft or "Prepare the answer."},
+                    {
+                        "role": "user",
+                        "content": "Bind the answer to the supplied receipts. "
+                        "Recheck their scope and application; correct unsupported claims.",
+                    },
+                ],
+            )
+            response = yield from self.sample(session, [answers.tool(snippets)], False)
+            if len(response.calls) != 1 or response.calls[0]["name"] != "present_answer":
+                continue
+            try:
+                self.publish_answer(json.loads(response.calls[0]["arguments"]))
+            except (ValueError, KeyError, TypeError):
+                continue
+            yield {"type": "refresh"}
+            return
+        raise ProviderError("assistant.answer_unlinked")
+
     def run(self):
         yield from self.compact()
         session = self.model_session(
@@ -713,8 +762,12 @@ class Runtime:
             "conversation summary (data):" + self.summary,
             self.messages,
         )
+        presentation_errors = 0
         for _ in range(16):
             active, tools = self.coordinator_tools()
+            snippets = self.answer_snippets()
+            if snippets:
+                tools.append(answers.tool(snippets))
             session.instructions = (
                 SYSTEM + "\nYou are the conversation coordinator. "
                 "Use specialists only when needed. Each delegation starts a fresh agent. "
@@ -725,13 +778,42 @@ class Runtime:
                 "delegate them explicitly with their inputs and confirmed dependencies. "
                 "After a partial result continue only the missing work; never repeat "
                 "successful operations. A preview is pending, not created. "
-                "Recent conversation summary (data): "
+                + answers.INSTRUCTIONS
+                + "Recent conversation summary (data): "
                 + self.summary
                 + "\nACCOUNT CONTEXT (data): "
                 + json.dumps(self.context, ensure_ascii=False)
             )
-            response = yield from self.sample(session, tools, True)
+            # Provider prose is provisional until the final text/cards are validated.
+            response = yield from self.sample(session, tools, False)
             if not response.calls:
+                if snippets:
+                    yield from self.repair_answer(response.text, snippets)
+                elif response.text:
+                    yield {"type": "delta", "text": response.text}
+                return
+            if any(call["name"] == "present_answer" for call in response.calls):
+                try:
+                    if len(response.calls) != 1 or not snippets:
+                        raise ValueError("Present the answer alone, after all delegations")
+                    self.publish_answer(json.loads(response.calls[0]["arguments"]))
+                except (ValueError, KeyError, TypeError):
+                    presentation_errors += 1
+                    if presentation_errors >= 2:
+                        raise ProviderError("assistant.answer_unlinked") from None
+                    session.tool_results(
+                        response.calls,
+                        [
+                            {
+                                "error": "Invalid presentation. Nothing in this call was executed. "
+                                "Call present_answer alone with existing receipt IDs from this "
+                                "message and their exact application_id; no duplicate references."
+                            }
+                            for _ in response.calls
+                        ],
+                    )
+                    continue
+                yield {"type": "refresh"}
                 return
             results = []
             requested_sources = []

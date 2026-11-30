@@ -12,11 +12,13 @@ import { TaskForm } from "./Editors";
 
 export function TaskResults({
   initial,
+  initialTotal,
   query,
   offset: start = 0,
   onBack,
 }: {
   initial: Task[];
+  initialTotal?: number;
   query?: TaskQuery | null;
   offset?: number;
   onBack?: () => void;
@@ -70,7 +72,20 @@ export function TaskResults({
     [key, offset, revision],
   );
   const rows = resource.data?.items ?? references.slice(offset, offset + 20);
-  const total = resource.data?.total ?? references.length;
+  const total = resource.data?.total ?? initialTotal ?? references.length;
+  // The receipt is historical; compare the exact original page to the live API data.
+  const snapshotChanged =
+    (initialTotal !== undefined || initial.length > 0) &&
+    !!resource.data &&
+    !resource.loading &&
+    offset === start &&
+    ((initialTotal !== undefined && resource.data.total !== initialTotal) ||
+      JSON.stringify(
+        resource.data.items.map((task) => [task.id, task.version]),
+      ) !==
+        JSON.stringify(
+          initial.slice(0, 20).map((task) => [task.id, task.version]),
+        ));
   const refresh = () => setRevision((value) => value + 1);
   useEffect(() => {
     window.addEventListener("life-data-changed", refresh);
@@ -160,6 +175,9 @@ export function TaskResults({
             : query?.due_start && query.due_end
               ? `${date(query.due_start)} – ${date(query.due_end)}`
               : tr("assistant_live_tasks")}
+          {snapshotChanged && (
+            <span role="status"> · {tr("assistant_updated_since_answer")}</span>
+          )}
         </span>
         <button
           className="icon-button"

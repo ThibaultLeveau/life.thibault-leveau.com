@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import select
-from test_assistant import ScriptedSession, conversation, events
+from test_assistant import ScriptedSession, conversation, events, presentation
 from test_assistant import client as client
 
 from life_app.apps.life_ai import documents, execution, service
@@ -324,6 +324,8 @@ def test_coordinator_reloads_old_reference_and_delegates_only_selected_sources(
                 return p.Response(calls=calls)
             if self.turn == 2 and mode == "sequential":
                 return p.Response(calls=[delegate])
+            if presented := presentation(tools, "A proposal is ready for confirmation."):
+                return presented
             yield "A proposal is ready for confirmation."
             return p.Response(text="A proposal is ready for confirmation.")
 

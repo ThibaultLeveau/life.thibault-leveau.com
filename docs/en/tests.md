@@ -174,6 +174,8 @@ Migration and atomic credential rotation run on real PostgreSQL. Container accep
 
 Card regressions also check zero/one task at 320 px without count or expansion, a useful search followed by an empty check, overflow measurement after loading/resizing, returning from a short final page and distinct consultation filters.
 
+`test_assistant_answers.py` covers exact bindings despite later consultations, empty results, mismatched applications, foreign/missing/duplicate references, atomic publication, hidden drafts, bounded repair, mixed-call rejection, replay and lossless migration. The `assistant-snippets` and `assistant-tasks` browser suites cover multiple passages, unlinked history, malformed data, FR/EN at 320 px and refresh after completion. The six Life AI/Tasks screenshots now include the passage and its card.
+
 ### Wealth provider audit
 
 `test_wealth_integrations.py` verifies first confirmations, concurrent idempotency, empty reports, immutable corrections, confirmation timezones, balance samples, owner isolation, disabled sources, Tracking snapshots, usage days and explicit history import. Life AI tests verify preview rollback and confirmation without duplicate XP. Browser suites cover the shared badge, quest wall, source picker, settings and Wealth cards in FR/EN, all themes and 320/1440 px.

@@ -39,7 +39,7 @@ Use text to control workspaces, subspaces, sections and tasks. **Delete** means 
 
 Life AI can also manage descriptions, colours, hierarchy, order, statuses, labels, dates/recurrences, view preferences, duplication and history through existing capabilities. It looks up references; ambiguous targets need clarification. Text-requested batches and archives remain proposals requiring confirmation.
 
-The latest consultation containing results appears directly beneath the answer. A later empty check does not hide it; if all searches are empty, the latest remains visible. In a task card, the circle completes or reopens a task. **Undo completion** compensates the last completion; for recurrence, the card shows the next due date. If the task no longer matches today's filter, it leaves the list, but undo remains available after your click. A later change may prevent undo; the server then reports a conflict.
+Each answer passage is explicitly linked to its cards. A later settings read or empty result never replaces that selection; a relevant empty search can itself be displayed. In a task card, the circle completes or reopens a task. **Undo completion** compensates the last completion; for recurrence, the card shows the next due date. If the task no longer matches today's filter, it leaves the list, but undo remains available after your click. A later change may prevent undo; the server then reports a conflict.
 
 Click the title to edit the title, description, priority, section, status, labels and schedule with recurrence. The **Actions** menu also supports moving, duplicating, selecting and archiving/restoring. Bulk actions list affected names before confirmation. The **+ Add task** button opens the same form; workspace cards offer subspace/section creation, editing and access to tasks. Archive subspaces before their parent; restore the parent before its contents.
 
@@ -55,7 +55,7 @@ Buttons call the Tasks API directly, without another model request or an artific
 
 ## Consultations and card details
 
-The latest non-empty read is visible (or the latest if all are empty); other reads, including empty checks, are grouped under **Consultations**, collapsed beneath the answer by default. Expand it to inspect the consulted objects. Every proposal awaiting confirmation remains visible, even when there are more than three; saved changes remain distinct from reads. Receipts keep their order and confirming a proposal replaces its preview without duplicating the action. A visible card stays on screen after confirmation and retains focus.
+Referenced cards appear directly below their corresponding passage. Other reads stay under **Consultations**, collapsed by default. Older messages without explicit bindings keep all reads there; no association is guessed. Every pending confirmation remains visible, and saved changes stay distinct from reads. Confirmation replaces its preview without repeating the action and retains focus.
 
 Non-interactive receipt cards offer **View all details**: complete instructions, ingredients, exercises and set values, key results, tracking fields or preferences. The summary stays short; **Read full text** also expands long text directly in the card, inside the card’s bounded content area. Both controls can be collapsed again. Lists are no longer silently cut to three, five or eight items. Technical references remain available through the API.
 
@@ -144,6 +144,12 @@ Dashboard `/` remains an overview. Its chat card accepts up to 12,000 characters
 Old `/?conversation=…` links still work and open `/ai?conversation=…`. Browser back, language changes and logout protect drafts. Active runs block internal navigation. Deactivation from another tab stops subsequent steps; committed actions keep their receipts. Re-enable Life AI to recover its data. Configure memory and dictation under **Settings → Life AI**. The provider is shared with Recipes and remains configurable in General while Life AI is disabled. Chatting awards no XP.
 
 ![Life AI: a conversation separate from Dashboard.](../assets/screenshots/en/life-ai.png){ loading=lazy }
+
+### Keeping answers and cards together
+
+The server checks that every referenced card belongs to the message and declared application, without duplicates. Text and bindings are published together; provisional drafts are not displayed. If the provider cannot produce valid bindings after correction, Life AI shows an error and preserves consultations and saved actions without choosing a different card.
+
+Prose retains the context at the time of the answer. Task lists fetch current data and indicate changes since the receipt, including after completion. This binding prevents automatic widget substitution; it does not by itself guarantee the accuracy of every generated sentence. Check the card's scope and data for important decisions.
 
 ## Wealth in Life AI
 

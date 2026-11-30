@@ -56,7 +56,18 @@ export async function captureAssistantTasks({
           {
             id: randomUUID(),
             role: "assistant",
-            content: "",
+            content: fr
+              ? "Voici la liste demandée."
+              : "Here is the requested list.",
+            answer_blocks: [
+              {
+                text: fr
+                  ? "Voici la liste demandée."
+                  : "Here is the requested list.",
+                application_id: "tasks",
+                snippet_ids: [snippet.id],
+              },
+            ],
             status: "complete",
             snippets: [snippet],
             created_at: new Date().toISOString(),
@@ -79,7 +90,7 @@ export async function captureAssistantTasks({
       }),
     ).toBeEnabled();
     await page.evaluate(() => document.fonts.ready);
-    await card.screenshot({
+    await page.locator(".assistant-answer-block").screenshot({
       path: `${root}/${locale}/${name}.png`,
       animations: "disabled",
     });

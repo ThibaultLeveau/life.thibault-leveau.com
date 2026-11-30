@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { tr } from "../i18n";
 import { Icon } from "../../../shared/ui/Icon";
 import type { ApplicationModule } from "../../../platform/applications/definition";
-import type { Snippet } from "../types";
-import { entities, record } from "../../../platform/assistant/snippets";
+import type { AnswerBlock, Snippet } from "../types";
+import { record } from "../../../platform/assistant/snippets";
 import { SnippetHost } from "./SnippetHost";
+import { MessageText } from "./MessageText";
 export function MessageSnippets({
   snippets,
+  blocks = [],
   modules,
   busy,
   onChanged,
@@ -14,6 +16,7 @@ export function MessageSnippets({
   onBusy,
 }: {
   snippets: Snippet[];
+  blocks?: AnswerBlock[];
   modules: ApplicationModule[];
   busy: boolean;
   onChanged: () => void;
@@ -22,20 +25,17 @@ export function MessageSnippets({
 }) {
   const [expanded, setExpanded] = useState(false);
   const [consultationsExpanded, setConsultationsExpanded] = useState(false);
-  // Only final reads are tucked away; malformed/unknown cards and previews stay visible.
-  const consultations = snippets.filter(
+  const linked = new Set(blocks.flatMap((block) => block.snippet_ids));
+  const unlinked = snippets.filter((item) => !linked.has(item.id));
+  // Reads are never promoted by position, non-emptiness or guessed subject.
+  // Historic messages without explicit bindings keep every read in consultations.
+  const consultations = unlinked.filter(
     (item) =>
       item.phase === "result" &&
       item.schema_version === 1 &&
       record(item.data).read_only === true,
   );
-  // A later empty check must not hide an earlier result used in the answer.
-  // Keep all reads available, including empty checks, with their original filters.
-  const latestRead =
-    [...consultations].reverse().find((item) => entities(item).length > 0) ??
-    consultations.at(-1);
-  const earlierReads = consultations.filter((item) => item !== latestRead);
-  const changes = snippets.filter((item) => !consultations.includes(item));
+  const changes = unlinked.filter((item) => !consultations.includes(item));
   const extraPreview = changes.some(
     (item, index) => index >= 3 && item.phase === "preview",
   );
@@ -49,6 +49,22 @@ export function MessageSnippets({
   const remaining = changes.length - visible.length;
   return (
     <>
+      {blocks.map((block, index) => (
+        <section className="assistant-answer-block" key={index}>
+          <MessageText content={block.text} />
+          {block.snippet_ids.map((id) => (
+            <SnippetHost
+              key={id}
+              snippet={snippets.find((item) => item.id === id)!}
+              modules={modules}
+              disabled={busy}
+              onChanged={onChanged}
+              beforeChange={beforeChange}
+              onBusy={onBusy}
+            />
+          ))}
+        </section>
+      ))}
       {visible.map((snippet) => (
         <SnippetHost
           key={snippet.id}
@@ -69,18 +85,7 @@ export function MessageSnippets({
           {tr("assistant_more_snippets", { count: remaining })}
         </button>
       )}
-      {latestRead && (
-        <SnippetHost
-          key={latestRead.id}
-          snippet={latestRead}
-          modules={modules}
-          disabled={busy}
-          onChanged={onChanged}
-          beforeChange={beforeChange}
-          onBusy={onBusy}
-        />
-      )}
-      {!!earlierReads.length && (
+      {!!consultations.length && (
         <details
           className="assistant-consultations"
           onToggle={(event) =>
@@ -89,11 +94,11 @@ export function MessageSnippets({
         >
           <summary>
             <Icon name="book" size={15} />
-            {tr("assistant_consultations", { count: earlierReads.length })}
+            {tr("assistant_consultations", { count: consultations.length })}
             <Icon name="down" size={14} />
           </summary>
           {consultationsExpanded &&
-            earlierReads.map((snippet) => (
+            consultations.map((snippet) => (
               <SnippetHost
                 key={snippet.id}
                 snippet={snippet}

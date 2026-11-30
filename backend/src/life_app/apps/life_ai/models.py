@@ -39,6 +39,12 @@ class Message(Base):
     __table_args__ = (
         CheckConstraint("role IN ('user', 'assistant')"),
         CheckConstraint("status IN ('complete', 'running', 'interrupted', 'failed')"),
+        CheckConstraint(
+            "answer_blocks IS NULL OR (role = 'assistant' AND "
+            "CASE WHEN jsonb_typeof(answer_blocks) = 'array' "
+            "THEN jsonb_array_length(answer_blocks) BETWEEN 1 AND 16 ELSE false END)",
+            name="assistant_answer_blocks_shape",
+        ),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
@@ -49,6 +55,7 @@ class Message(Base):
     content: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(16), default="complete")
     snippets: Mapped[list] = mapped_column(JSONB, default=list)
+    answer_blocks: Mapped[list | None] = mapped_column(JSONB(none_as_null=True))
     sources: Mapped[list["Source"]] = relationship(
         lazy="selectin", order_by="Source.created_at, Source.id", passive_deletes=True
     )

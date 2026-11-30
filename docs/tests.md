@@ -196,6 +196,8 @@ Les migrations et la rotation atomique des credentials sont vérifiées sur Post
 
 Les régressions des cartes vérifient aussi zéro/une tâche à 320 px sans compteur ni agrandissement, une recherche utile suivie d’une vérification vide, la mesure du débordement après lecture/redimensionnement, le retour depuis une dernière page courte et les filtres distincts des consultations.
 
+`test_assistant_answers.py` vérifie les associations exactes malgré des consultations ultérieures, résultats vides, applications incompatibles, références étrangères/absentes/dupliquées, publication atomique, brouillons masqués, correction bornée, refus des appels mixtes, rejeu et migration sans perte. Les parcours `assistant-snippets` et `assistant-tasks` couvrent plusieurs passages, historique sans lien, données malformées, FR/EN mobile 320 px et actualisation après résolution. Les six captures Life AI/Tâches incluent maintenant le passage et sa carte.
+
 ### Audit des fournisseurs Patrimoine
 
 `test_wealth_integrations.py` vérifie premières confirmations, idempotence concurrente, relevés vides, corrections immuables, fuseaux de confirmation, soldes, isolation, source désactivée, instantanés Suivi, jours d’utilisation et reprise explicite. Les tests Life AI vérifient l’annulation des aperçus et la confirmation sans double XP. Les parcours navigateur couvrent badge, mur de quêtes, choix de source, réglages et cartes Patrimoine en FR/EN, tous thèmes et 320/1440 px.

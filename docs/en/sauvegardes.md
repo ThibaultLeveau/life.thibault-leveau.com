@@ -240,7 +240,11 @@ Additive migration `0021_wealth` creates four tables and the immutable-report tr
 
 ## Tasks cards in Life AI
 
-No migration or new storage. Existing dumps retain tasks, events, conversations and receipts. Additional metadata and filters are response fields and possibly receipt JSON; older images can ignore them. After restoration, cards fetch restored versions and activation states. Drafts, selections and expansion are not restored. Never replay writes from a receipt.
+Tasks cards reuse existing business data. Existing dumps retain tasks, events, conversations and receipts. Additional metadata and filters are response fields and possibly receipt JSON; older images can ignore them. After restoration, cards fetch restored versions and activation states. Drafts, selections and expansion are not restored. Never replay writes from a receipt.
+
+## Migration 0022: Life AI answer bindings
+
+The nullable `assistant_messages.answer_blocks` column preserves answer passages and receipt IDs. Older content and snippets remain unchanged, with `NULL` for unknown historic bindings. Before publication the server checks owner/run, application, uniqueness and bounds. Existing PostgreSQL dumps include this column; restoration must preserve content, blocks and snippets exactly. Downgrade refuses any saved binding. Older writes remain compatible during the additive migration but produce no blocks; an older image may reject the new revision. Restore a compatible backup when a complete rollback is required. No new access or secret.
 
 ## Wealth integrations
 
