@@ -176,4 +176,6 @@ Card regressions also check zero/one task at 320 px without count or expansion, 
 
 `test_wealth_integrations.py` verifies first confirmations, concurrent idempotency, empty reports, immutable corrections, confirmation timezones, balance samples, owner isolation, disabled sources, Tracking snapshots, usage days and explicit history import. Life AI tests verify preview rollback and confirmation without duplicate XP. Browser suites cover the shared badge, quest wall, source picker, settings and Wealth cards in FR/EN, all themes and 320/1440 px.
 
+Shared `navigation.spec.ts` and `progression.spec.ts` suites include Wealth alongside the other applications when comparing navigation, badge dimensions, footer, preferences, documentation, sign-out and calendar behavior.
+
 `LIFE_DOCS_ONLY=wealth make docs-screenshots` regenerates only Wealth captures. The Life AI capture uses real Wealth API data and a simulated conversation receipt, without a paid provider call. These captures prove rendering, not model response quality. The container restoration suite compares Wealth and progression tables plus Tracking snapshots.

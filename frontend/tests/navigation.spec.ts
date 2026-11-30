@@ -128,7 +128,7 @@ async function navigationStyles(page: Page) {
 
 async function singleLineTopbar(page: Page) {
   const topbar = page.locator(".application-topbar");
-  if (["/ai", "/wealth"].includes(new URL(page.url()).pathname)) {
+  if (new URL(page.url()).pathname === "/ai") {
     await expect(page.locator(".progression-badge")).toHaveCount(0);
     expect((await topbar.boundingBox())!.height).toBeLessThanOrEqual(66);
     return;

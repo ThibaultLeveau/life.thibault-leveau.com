@@ -198,4 +198,6 @@ Les régressions des cartes vérifient aussi zéro/une tâche à 320 px sans com
 
 `test_wealth_integrations.py` vérifie premières confirmations, idempotence concurrente, relevés vides, corrections immuables, fuseaux de confirmation, soldes, isolation, source désactivée, instantanés Suivi, jours d’utilisation et reprise explicite. Les tests Life AI vérifient l’annulation des aperçus et la confirmation sans double XP. Les parcours navigateur couvrent badge, mur de quêtes, choix de source, réglages et cartes Patrimoine en FR/EN, tous thèmes et 320/1440 px.
 
+Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Patrimoine dans les comparaisons de navigation, dimensions du badge, footer, préférences, documentation, déconnexion et calendrier, au même titre que les autres applications.
+
 `LIFE_DOCS_ONLY=wealth make docs-screenshots` régénère seulement les captures Patrimoine. La capture Life AI utilise les données réelles de l’API Patrimoine et un reçu de conversation simulé, sans appel fournisseur payant. Ces captures prouvent le rendu, pas la qualité de réponse du modèle. La recette conteneur compare les tables Patrimoine/progression et les instantanés Suivi restaurés.
