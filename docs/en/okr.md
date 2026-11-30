@@ -19,6 +19,24 @@ A quarterly goal must be achievable **within one month**, not three months. A pl
 
 *Horizons: connect a long-term direction to nearer goals.*
 
+## See connections in the objective tree
+
+Open **Objective tree** in the menu, or go directly to `/okr?tab=tree`. The four horizons run from the long-term vision to quarterly actions. Each branch represents the **Which objective does this support?** link, editable in the objective editor. It expresses a contribution to the parent; it does not block an objective from starting or automatically roll up progress.
+
+On wide screens, connected cards line up across four columns. When less width is available, they become stacked branches with shallow indentation, readable at **320 px** without zooming or horizontal panning. Full titles, status, each objective’s own progress and optional due date stay readable. Progress does not aggregate child objectives.
+
+![Objective tree: quarterly actions connect to their long-term vision.](../assets/screenshots/en/okr-tree.png){ loading=lazy }
+
+- Open a card’s title to view details, update results or edit its parent link. Saving from the tree returns you to this view.
+- Collapse a branch with **linked objectives**, or use **Collapse all / Expand all**. Buttons work with the keyboard and touch; counts indicate direct children in the current selection.
+- Search titles without case or accent sensitivity, and filter by area. Parents stay visible to put results in context. Searching expands matching branches; **Clear filters** restores the complete view.
+- An objective without a parent appears as a root at its own horizon. An archived parent stays visible with an explicit label when it has an active descendant. Archives without active descendants remain in **Archives**.
+- Each list of roots or children initially displays 20 cards; **Show more** reveals the next ones. Search covers all loaded active objectives, including collapsed objectives and those beyond the first 20 cards.
+
+The count excludes archives and parents shown only as search context; collapsing a branch does not change it. Search, area filters and expanded branches are temporary. Links, data and owner checks use the same [OKR API](okr-api.md#reconstruct-the-objective-tree) as the other views, without new storage or a migration.
+
+![On a 320 px mobile screen, the same connections become readable, collapsible vertical branches.](../assets/screenshots/en/okr-tree-mobile.png){ loading=lazy }
+
 ## Key results and check-ins
 
 Each goal supports up to 12 key results with a title, starting value, target, current value and optional unit. A target must differ from the starting value. Use a lower target to measure a reduction, or 0 → 1 for a binary result.

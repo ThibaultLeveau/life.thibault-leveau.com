@@ -1,0 +1,441 @@
+import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import type { Horizon, Objective, ObjectiveInput } from "../src/apps/okr/types";
+
+let auth: BrowserContext,
+  cookies: Awaited<ReturnType<BrowserContext["cookies"]>>,
+  headers: Record<string, string>,
+  today: string;
+let vision: Objective,
+  direction: Objective,
+  annual: Objective,
+  action: Objective,
+  archivedParent: Objective,
+  archivedChild: Objective,
+  standalone: Objective;
+const visionTitle = "Une vie active et équilibrée";
+const actionTitle = "Installer une routine de marche régulière";
+const longTitle =
+  "Développer une activité indépendante durable, avec du temps pour apprendre, créer et accompagner chaque client dans la réalisation de ses projets";
+test.describe.configure({ mode: "serial" });
+
+async function api(method: string, path: string, data?: unknown) {
+  const response = await auth.request.fetch("/api/v1" + path, {
+    method,
+    headers,
+    data,
+  });
+  expect(response.ok(), await response.text()).toBeTruthy();
+  return response.json();
+}
+async function create(
+  title: string,
+  horizon: Horizon,
+  parent?: Objective,
+  extra?: Partial<ObjectiveInput>,
+) {
+  return (await api("POST", "/okr/objectives", {
+    title,
+    horizon,
+    domain: parent?.domain ?? "personal",
+    parent_id: parent?.id ?? null,
+    why: "Préserver mon énergie",
+    outcome: "Une avancée concrète",
+    first_action: "Réserver un créneau",
+    ...(horizon === "quarterly"
+      ? {
+          start_date: today,
+          due_date: today,
+          key_results: [
+            {
+              title: "Sorties",
+              start: 0,
+              target: 8,
+              current: 3,
+              unit: "sorties",
+            },
+          ],
+        }
+      : {}),
+    ...extra,
+  })) as Objective;
+}
+function card(page: Page, title: string, locale = "fr") {
+  return page.locator(".okr-tree-node").filter({
+    has: page.getByRole("button", {
+      name: (locale === "fr" ? "Ouvrir " : "Open ") + title,
+      exact: true,
+    }),
+  });
+}
+async function noOverflow(page: Page) {
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+}
+test.beforeAll(async ({ browser }) => {
+  auth = await browser.newContext({
+    baseURL: process.env.LIFE_E2E_URL ?? "http://127.0.0.1:18106",
+  });
+  const login = await auth.request.post("/api/v1/auth/session", {
+    data: {
+      username: process.env.LIFE_E2E_USERNAME ?? "browser-test",
+      password: process.env.LIFE_E2E_PASSWORD ?? "synthetic-browser-password",
+    },
+  });
+  expect(login.ok()).toBeTruthy();
+  headers = { "X-CSRF-Token": (await login.json()).csrf_token };
+  cookies = await auth.cookies();
+  await api("PUT", "/applications/okr", { enabled: true });
+  await api("PUT", "/preferences", { locale: "fr", theme: "light" });
+  for (const o of await api("GET", "/okr/objectives"))
+    await api("PUT", "/okr/objectives/" + o.id + "/archive", {
+      expected_version: o.version,
+      archived: true,
+    });
+  today = (await api("GET", "/okr/settings")).today;
+});
+test.beforeEach(async ({ page }) => {
+  await page.context().addCookies(cookies);
+});
+test.afterAll(async () => {
+  await auth?.close();
+});
+
+test("tree: empty state, UI creation and four-horizon API hierarchy", async ({
+  page,
+}) => {
+  await page.goto("/okr?tab=tree");
+  await expect(
+    page.getByRole("heading", { name: "Arbre des objectifs", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Donnez une première branche à votre avenir",
+    }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Nouvel objectif", exact: true })
+    .last()
+    .click();
+  await page.getByLabel(/Votre objectif/).fill(visionTitle);
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page).toHaveURL(/tab=tree$/);
+  await expect(card(page, visionTitle)).toBeVisible();
+  vision = (await api("GET", "/okr/objectives")).find(
+    (o: Objective) => o.title === visionTitle,
+  );
+  direction = await create(
+    "Construire des habitudes durables",
+    "three_year",
+    vision,
+  );
+  annual = await create("Bouger toute l’année", "annual", direction);
+  action = await create(actionTitle, "quarterly", annual);
+  await create("Retrouver le plaisir de courir", "quarterly", annual);
+  archivedParent = await create(
+    "Prendre soin de mon équilibre",
+    "three_year",
+    vision,
+  );
+  archivedChild = await create(
+    "Mieux dormir au quotidien",
+    "annual",
+    archivedParent,
+  );
+  archivedParent = await api(
+    "PUT",
+    "/okr/objectives/" + archivedParent.id + "/archive",
+    {
+      expected_version: archivedParent.version,
+      archived: true,
+    },
+  );
+  standalone = await create("Apprendre l’italien", "annual");
+  await create(longTitle, "ten_year", undefined, { domain: "professional" });
+  const unrelated = await create("Une archive sans enfant actif", "ten_year");
+  await api("PUT", "/okr/objectives/" + unrelated.id + "/archive", {
+    expected_version: unrelated.version,
+    archived: true,
+  });
+  await page.reload();
+  await expect(page.locator(".okr-tree-node")).toHaveCount(9);
+  await expect(card(page, unrelated.title)).toHaveCount(0);
+});
+test("tree: exact links, archived context, keyboard disclosure and detail focus", async ({
+  page,
+}, info) => {
+  await page.goto("/okr?tab=tree");
+  await expect(
+    card(page, vision.title)
+      .locator("..")
+      .locator(":scope > .okr-tree-children > .okr-tree-branch > article"),
+  ).toHaveCount(2);
+  await expect(
+    card(page, annual.title)
+      .locator("..")
+      .locator(":scope > .okr-tree-children > .okr-tree-branch > article"),
+  ).toHaveCount(2);
+  await expect(card(page, archivedParent.title)).toContainText(
+    "Parent archivé",
+  );
+  await expect(
+    page
+      .locator(".okr-tree-roots > .okr-tree-branch > article")
+      .filter({ hasText: standalone.title }),
+  ).toHaveCount(1);
+  await expect(
+    card(page, action.title).getByRole("progressbar"),
+  ).toHaveAttribute("aria-valuenow", "37.5");
+  const before = await api("GET", "/okr/objectives");
+  const collapse = card(page, direction.title).locator(".okr-tree-toggle");
+  await collapse.focus();
+  await page.keyboard.press("Enter");
+  await expect(collapse).toBeFocused();
+  await expect(collapse).toHaveAttribute("aria-expanded", "false");
+  await expect(card(page, action.title)).toHaveCount(0);
+  await expect(card(page, archivedChild.title)).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(card(page, action.title)).toBeVisible();
+  const open = card(page, action.title).getByRole("button", {
+    name: "Ouvrir " + action.title,
+  });
+  await open.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: action.title })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  expect(await api("GET", "/okr/objectives")).toEqual(before);
+  await page.getByRole("button", { name: "Tout replier", exact: true }).click();
+  await expect(page.locator(".okr-tree-node")).toHaveCount(3);
+  await page.getByRole("button", { name: "Tout déplier", exact: true }).click();
+  await expect(page.locator(".okr-tree-node")).toHaveCount(9);
+  await noOverflow(page);
+  const rootBox = await card(page, vision.title).boundingBox(),
+    leafBox = await card(page, action.title).boundingBox();
+  expect(leafBox!.x).toBeGreaterThan(rootBox!.x + rootBox!.width);
+  await page.screenshot({
+    path: info.outputPath("okr-tree-desktop.png"),
+    fullPage: true,
+  });
+});
+test("tree: accent-insensitive search preserves ancestors, filters and no-results recovery", async ({
+  page,
+}) => {
+  await page.goto("/okr?tab=tree");
+  await page.getByRole("button", { name: "Tout replier" }).click();
+  await page
+    .getByRole("searchbox", { name: "Rechercher un objectif" })
+    .fill("REGULIERE");
+  await expect(page.locator(".okr-tree-node")).toHaveCount(4);
+  await expect(card(page, vision.title)).toContainText(
+    "Parent conservé pour contexte",
+  );
+  await expect(card(page, action.title)).toBeVisible();
+  await expect(page.locator(".okr-tree-summary")).toContainText("1 objectif");
+  await page.getByRole("searchbox").fill("introuvable");
+  await expect(
+    page.getByRole("heading", { name: "Aucun objectif dans cette sélection" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Effacer les filtres" }).click();
+  await page
+    .getByRole("combobox", { name: "Domaine", exact: true })
+    .selectOption("professional");
+  await expect(page.locator(".okr-tree-node")).toHaveCount(1);
+  await expect(card(page, longTitle)).toBeVisible();
+  await page.getByRole("button", { name: "Effacer les filtres" }).click();
+  await expect(card(page, archivedChild.title)).toBeVisible();
+  await page.getByRole("searchbox").fill("Mieux dormir");
+  await expect(page.locator(".okr-tree-node")).toHaveCount(3);
+  await expect(card(page, archivedParent.title)).toContainText(
+    "Parent archivé",
+  );
+});
+test("tree: edit stays in tree, draft protection, browser navigation and request recovery", async ({
+  page,
+}) => {
+  await page.goto("/okr?tab=tree");
+  await card(page, action.title)
+    .getByRole("button", { name: "Ouvrir " + action.title })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Modifier", exact: true })
+    .click();
+  await page.getByLabel(/Votre objectif/).fill(action.title + " test");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page
+    .locator(".application-sidebar")
+    .getByRole("button", { name: "Votre cap", exact: true })
+    .click();
+  await expect(page.getByLabel(/Votre objectif/)).toHaveValue(
+    action.title + " test",
+  );
+  await page.getByLabel(/Votre objectif/).fill(action.title);
+  await page
+    .getByRole("combobox", { name: /Au service de quel objectif/ })
+    .selectOption(standalone.id);
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page).toHaveURL(/tab=tree$/);
+  await expect(card(page, action.title)).toBeVisible();
+  await expect(
+    card(page, standalone.title)
+      .locator("..")
+      .locator(":scope > .okr-tree-children"),
+  ).toContainText(action.title);
+  const changed: Objective = await api("GET", "/okr/objectives/" + action.id);
+  expect(changed.parent_id).toBe(standalone.id);
+  await api("PUT", "/okr/objectives/" + action.id, {
+    expected_version: changed.version,
+    title: changed.title,
+    domain: changed.domain,
+    horizon: changed.horizon,
+    parent_id: annual.id,
+    why: changed.why,
+    outcome: changed.outcome,
+    first_action: changed.first_action,
+    start_date: changed.start_date,
+    due_date: changed.due_date,
+    key_results: changed.key_results,
+  });
+  await page
+    .locator(".application-sidebar")
+    .getByRole("button", { name: "Ce trimestre", exact: true })
+    .click();
+  await page.goBack();
+  await expect(
+    page.getByRole("heading", { name: "Arbre des objectifs", exact: true }),
+  ).toBeFocused();
+  await page.route("**/api/v1/okr/objectives?archived=true", (route) =>
+    route.abort(),
+  );
+  await page.reload();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.unroute("**/api/v1/okr/objectives?archived=true");
+  await page.getByRole("button", { name: "Réessayer", exact: true }).click();
+  await expect(card(page, archivedChild.title)).toBeVisible();
+});
+test("tree: FR/EN, light/dark/system, 320 px touch targets and reduced motion", async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  for (const locale of ["fr", "en"]) {
+    for (const theme of ["light", "dark", "system"]) {
+      await api("PUT", "/preferences", { locale, theme });
+      await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 320, height: 812 });
+      await page.goto("/okr?tab=tree");
+      await expect(card(page, action.title, locale)).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await noOverflow(page);
+      const cards = await page
+        .locator(".okr-tree-node")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getBoundingClientRect().width),
+        );
+      expect(Math.min(...cards)).toBeGreaterThan(220);
+      const smallTargets = await page
+        .locator(".okr-tree-view button:visible")
+        .evaluateAll((nodes) =>
+          nodes
+            .filter((node) => {
+              const r = node.getBoundingClientRect();
+              return r.width < 44 || r.height < 44;
+            })
+            .map((node) => node.textContent),
+        );
+      expect(smallTargets).toEqual([]);
+      const rootBox = await card(page, vision.title, locale).boundingBox(),
+        leafBox = await card(page, action.title, locale).boundingBox();
+      expect(leafBox!.x - rootBox!.x).toBeLessThan(40);
+      expect(leafBox!.y).toBeGreaterThan(rootBox!.y);
+      await page.screenshot({
+        path: info.outputPath("okr-tree-" + locale + "-" + theme + "-320.png"),
+        fullPage: true,
+      });
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/okr?tab=tree");
+  await expect(card(page, action.title, "en")).toBeVisible();
+  await noOverflow(page);
+  await page.screenshot({
+    path: info.outputPath("okr-tree-en-dark-desktop.png"),
+    fullPage: true,
+  });
+  await api("PUT", "/preferences", { locale: "fr", theme: "light" });
+});
+test("tree: real touch interaction, responsive widths and session teardown", async ({
+  browser,
+  page,
+}) => {
+  const touch = await browser.newContext({
+    baseURL: process.env.LIFE_E2E_URL ?? "http://127.0.0.1:18106",
+    viewport: { width: 320, height: 812 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await touch.addCookies(cookies);
+  const mobile = await touch.newPage();
+  await mobile.goto("/okr?tab=tree");
+  const toggle = card(mobile, vision.title).locator(".okr-tree-toggle");
+  await toggle.tap();
+  await expect(card(mobile, action.title)).toHaveCount(0);
+  await toggle.tap();
+  await card(mobile, action.title)
+    .getByRole("button", { name: "Ouvrir " + action.title })
+    .tap();
+  await expect(
+    mobile.getByRole("dialog", { name: action.title }),
+  ).toBeVisible();
+  await mobile
+    .getByRole("dialog")
+    .getByRole("button", { name: "Fermer", exact: true })
+    .tap();
+  await noOverflow(mobile);
+  await touch.close();
+  for (const width of [390, 768, 800, 1024, 1280, 1360]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/okr?tab=tree");
+    await expect(card(page, action.title)).toBeVisible();
+    await noOverflow(page);
+  }
+  await api("PUT", "/applications/okr", { enabled: false });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /désactivée/ })).toBeVisible();
+  await expect(page.locator(".okr-tree-node")).toHaveCount(0);
+  await api("PUT", "/applications/okr", { enabled: true });
+  await page.reload();
+  await expect(card(page, action.title)).toBeVisible();
+});
+
+test("tree: wide branches remain reachable beyond the first twenty objectives", async ({
+  page,
+}) => {
+  for (let i = 1; i <= 21; i++)
+    await create("Étape supplémentaire " + i, "quarterly", annual);
+  await page.goto("/okr?tab=tree");
+  const children = card(page, annual.title)
+    .locator("..")
+    .locator(":scope > .okr-tree-children");
+  await expect(children.locator(":scope > .okr-tree-branch")).toHaveCount(20);
+  await children
+    .getByRole("button", {
+      name: "Afficher la suite (3 restants)",
+      exact: true,
+    })
+    .focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    children
+      .locator(":scope > .okr-tree-branch")
+      .nth(20)
+      .locator(".okr-title-button")
+      .first(),
+  ).toBeFocused();
+  await expect(card(page, "Étape supplémentaire 21")).toBeVisible();
+  await expect(children.locator(":scope > .okr-tree-branch")).toHaveCount(23);
+  await page.getByRole("searchbox").fill("Étape supplémentaire 21");
+  await expect(page.locator(".okr-tree-node")).toHaveCount(4);
+  await expect(card(page, "Étape supplémentaire 21")).toBeVisible();
+});

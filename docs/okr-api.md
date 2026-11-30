@@ -24,6 +24,23 @@ Préfixe `/api/v1/okr`. Session commune, propriétaire authentifié et applicati
 
 Les [règles progressives et dates d’un mois](okr.md) sont validées côté serveur. Une clôture exige tous les résultats clés atteints ; un objectif terminé doit être rouvert avant édition. La réouverture est un déplacement vers `in_progress` ou `backlog`. Les lectures ne distribuent pas de récompenses. Les événements et récompenses sont transactionnels avec la mutation.
 
+## Reconstituer l’arbre des objectifs
+
+La vue `/okr?tab=tree` utilise les deux lectures existantes : `GET /api/v1/okr/objectives?archived=false` et `GET /api/v1/okr/objectives?archived=true`. Pour chaque objectif actif, suivez `parent_id` et conservez ses ancêtres, même archivés. Regroupez les enfants par identifiant de parent ; un `parent_id` nul définit une racine à son propre horizon. Les archives qui ne sont ancêtres d’aucun résultat actif ne sont pas affichées dans l’arbre.
+
+Le lien reste facultatif, au même propriétaire, domaine et horizon immédiatement supérieur. Il exprime une contribution, pas une dépendance bloquante. `progress` reste la valeur calculée par le serveur pour les résultats clés de cet objectif, sans cumul des enfants. Les filtres de recherche et le dépliage sont des états de présentation transitoires, sans endpoint de préférence supplémentaire.
+
+Exemple de lectures indépendantes de l’interface, après connexion :
+
+```bash
+curl --fail-with-body -b cookies.txt \
+  'https://life.thibault-leveau.com/api/v1/okr/objectives?archived=false'
+curl --fail-with-body -b cookies.txt \
+  'https://life.thibault-leveau.com/api/v1/okr/objectives?archived=true'
+```
+
+Pour modifier un rattachement, utilisez `PUT /objectives/{id}` avec la définition complète, le nouveau `parent_id` et la dernière `expected_version`. Les contrôles existants refusent notamment un parent d’un autre propriétaire, d’un autre domaine, du mauvais horizon ou archivé pour un nouveau lien. Aucune nouvelle table ni migration ; les [sauvegardes OKR](sauvegardes.md#migration-0011-okr) conservent déjà ces liens.
+
 ## Exemple autonome
 
 Après connexion par l’[API de session](api.md#session-et-protections), utilisez le fichier de cookies et le jeton CSRF retourné. Les variables ci-dessous désignent uniquement vos paramètres locaux ; ne publiez pas les cookies ou jetons.

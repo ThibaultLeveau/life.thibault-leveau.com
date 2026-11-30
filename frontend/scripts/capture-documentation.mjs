@@ -30,7 +30,7 @@ try {
       else await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       if (prepare) await prepare();
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `${root}/${locale}/${name}.png`, animations: 'disabled', fullPage: name.endsWith('settings') });
+      await page.screenshot({ path: `${root}/${locale}/${name}.png`, animations: 'disabled', fullPage: name.endsWith('settings') || name.startsWith('okr-tree') });
       console.log(`${locale}/${name}.png`);
     };
     await capture('general-login', '/tasks');
@@ -94,6 +94,14 @@ try {
         parent = goal.id;
       }
       goal = await api('PUT', `/okr/objectives/${goal.id}/move`, { expected_version: goal.version, status: 'in_progress', position: 0 });
+      await api('POST', '/okr/objectives', {
+        title: t('Renforcer ma mobilité', 'Improve my mobility'), horizon: 'quarterly', domain: 'personal',
+        parent_id: goal.parent_id, why: t('Bouger avec aisance', 'Move with ease'),
+        outcome: t('Une routine courte et régulière', 'A short, consistent routine'),
+        first_action: t('Choisir trois mouvements', 'Choose three movements'),
+        start_date: today, due_date: day(20),
+        key_results: [{ title: t('Séances de mobilité', 'Mobility sessions'), start: 0, target: 12, current: 4 }],
+      });
       const rice = (await api('GET', '/recipes/ingredients?q=riz%20basmati')).items[0];
       const tomato = (await api('GET', '/recipes/ingredients?q=tomate')).items[0];
       const oil = (await api('GET', '/recipes/ingredients?q=huile')).items[0];
@@ -136,6 +144,7 @@ try {
     await capture('okr-horizons', '/okr');
     await capture('okr-editor', `/okr?edit=${data.goal.id}`);
     await capture('okr-board', '/okr?tab=quarter');
+    await capture('okr-tree', '/okr?tab=tree');
     await capture('recipes-detail', `/recipes?tab=recipes&id=${data.recipe.id}`);
     await capture('recipes-list', `/recipes?tab=lists&id=${data.list.id}`);
     await capture('recipes-template', `/recipes?tab=templates&id=${data.template.id}`);
@@ -148,6 +157,8 @@ try {
       await page.getByRole('button', { name: t('Ouvrir la navigation', 'Open navigation'), exact: true }).click();
     });
     await capture('tracking-calendar-mobile', '/tracking?tab=calendar');
+    await page.setViewportSize({ width: 320, height: 844 });
+    await capture('okr-tree-mobile', '/okr?tab=tree');
     await page.setViewportSize({ width: 1360, height: 920 });
     await capture('technical-api', '/api/docs');
     await context.close();
