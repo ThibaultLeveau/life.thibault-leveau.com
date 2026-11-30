@@ -14,6 +14,7 @@ import { Empty, LoadState } from "./components/common";
 import { ObjectiveCard } from "./components/ObjectiveCard";
 import { ObjectiveDetail } from "./components/ObjectiveDetail";
 import { ObjectiveEditor } from "./components/ObjectiveEditor";
+import { ObjectiveTree } from "./components/ObjectiveTree";
 import { Retrospective } from "./components/Retrospective";
 import { quarterLabel, tr } from "./i18n";
 import {
@@ -28,6 +29,7 @@ import {
 import "./styles.css";
 const tabs = [
   ["horizons", "flag"],
+  ["tree", "route"],
   ["quarter", "board"],
   ["achievements", "check"],
   ["archives", "archive"],
@@ -263,7 +265,9 @@ export function Page() {
               )}
             </div>
             {!view.edit &&
-              (view.tab === "horizons" || view.tab === "quarter") && (
+              (view.tab === "horizons" ||
+                view.tab === "quarter" ||
+                view.tab === "tree") && (
                 <button
                   className="primary-button"
                   onClick={() => {
@@ -301,7 +305,11 @@ export function Page() {
                     accepted(o);
                     setHorizon(o.horizon);
                     choose(
-                      o.horizon === "quarterly" ? "quarter" : "horizons",
+                      view.tab === "tree"
+                        ? "tree"
+                        : o.horizon === "quarterly"
+                          ? "quarter"
+                          : "horizons",
                       null,
                       true,
                     );
@@ -312,6 +320,16 @@ export function Page() {
               )
             ) : (
               <>
+                {view.tab === "tree" && (
+                  <ObjectiveTree
+                    objectives={all}
+                    today={settings.today}
+                    domain={domain}
+                    onDomainChange={setDomain}
+                    onOpen={open}
+                    onCreate={() => choose("tree", "new")}
+                  />
+                )}
                 {view.tab === "horizons" && (
                   <>
                     <section className="okr-hero">

@@ -23,6 +23,24 @@ L’objectif trimestriel représente une avancée **réalisable en un mois maxim
 
 *Horizons : relier son cap à long terme aux objectifs plus proches.*
 
+## Voir les liens dans l’arbre des objectifs
+
+Ouvrez **Arbre des objectifs** dans le menu, ou directement `/okr?tab=tree`. Les quatre horizons se lisent de la vision à long terme vers les actions trimestrielles. Chaque branche représente le rattachement **Au service de quel objectif ?**, modifiable dans l’éditeur. Il s’agit d’une contribution au parent : aucun blocage de démarrage ni calcul automatique de progression entre objectifs n’est ajouté.
+
+Sur grand écran, les cartes s’alignent dans quatre colonnes reliées. Quand la largeur disponible diminue, elles s’empilent en branches à faible indentation, lisibles dès **320 px**, sans zoom ni déplacement horizontal. Le titre complet, le statut, la progression propre à l’objectif et l’échéance éventuelle restent lisibles. La progression ne cumule pas celle des enfants.
+
+![Arbre des objectifs : les actions trimestrielles sont reliées à leur vision à long terme.](assets/screenshots/fr/okr-tree.png){ loading=lazy }
+
+- Ouvrez le titre d’une carte pour consulter ses détails, mettre à jour ses résultats ou modifier son rattachement. Après enregistrement depuis l’arbre, vous revenez à cette vue.
+- Repliez une branche avec **objectifs liés**, ou utilisez **Tout replier / Tout déplier**. Les boutons fonctionnent au clavier et au toucher ; le nombre indique les enfants directs de la sélection.
+- Recherchez dans les titres, sans distinction de casse ou d’accent, et filtrez par domaine. Les parents restent affichés pour situer les résultats. Une recherche déplie les branches correspondantes ; **Effacer les filtres** retrouve la vue complète.
+- Un objectif sans parent apparaît comme une racine à son horizon. Un parent archivé reste visible avec une mention explicite si un descendant actif en dépend. Les archives sans descendant actif restent dans **Archives**.
+- Chaque liste de racines ou d’enfants affiche d’abord 20 cartes ; **Afficher la suite** donne accès aux suivantes. La recherche porte sur tous les objectifs actifs chargés, y compris ceux encore repliés ou au-delà de ces 20 cartes.
+
+Le compteur exclut les archives et les parents affichés seulement pour le contexte de recherche ; replier une branche ne le modifie pas. Recherche, filtre et dépliage restent temporaires. Les liens, données et contrôles de propriétaire utilisent la même [API OKR](okr-api.md#reconstituer-larbre-des-objectifs) que les autres vues, sans nouveau stockage ni migration.
+
+![Sur mobile à 320 px, les mêmes liens deviennent des branches verticales lisibles et repliables.](assets/screenshots/fr/okr-tree-mobile.png){ loading=lazy }
+
 ## Mesurer avec les résultats clés
 
 Ajoutez jusqu’à 12 résultats clés par objectif : titre, départ, cible, valeur actuelle et unité facultative. Une cible doit être différente du départ. Une cible plus basse suit une réduction, par exemple de 10 à 2 heures. Un résultat binaire s’exprime avec départ 0 et cible 1.

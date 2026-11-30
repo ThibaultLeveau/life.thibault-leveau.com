@@ -24,6 +24,23 @@ Output adds ID, version, backlog/in_progress/done status, position, planned/actu
 
 The server validates [progressively required details and one-month plans](okr.md). Completion requires every result to meet its target. Reopen done objectives before editing by moving to in_progress/backlog. Reads never award rewards; events/rewards share the mutation transaction.
 
+## Reconstruct the objective tree
+
+The `/okr?tab=tree` view uses the existing reads: `GET /api/v1/okr/objectives?archived=false` and `GET /api/v1/okr/objectives?archived=true`. Follow each active objective’s `parent_id` and keep its ancestors, including archived parents. Group children by parent ID; a null `parent_id` defines a root at its own horizon. Archives that are not ancestors of any active result are omitted.
+
+Links remain optional and must use the same owner, area and immediately longer horizon. They express contribution, not a blocking dependency. `progress` remains the server-calculated progress of that objective’s key results, without aggregating children. Search filters and expanded branches are temporary presentation state, with no additional preference endpoint.
+
+Independent reads after signing in:
+
+```bash
+curl --fail-with-body -b cookies.txt \
+  'https://life.thibault-leveau.com/api/v1/okr/objectives?archived=false'
+curl --fail-with-body -b cookies.txt \
+  'https://life.thibault-leveau.com/api/v1/okr/objectives?archived=true'
+```
+
+To change a link, use `PUT /objectives/{id}` with the complete definition, the new `parent_id` and the latest `expected_version`. Existing checks reject a parent belonging to another owner, area or horizon, or an archived parent for a new link. No new table or migration is needed; existing OKR backups already preserve these links.
+
 ## Standalone example {#exemple-autonome}
 
 Sign in with the [session API](api.md#session-et-protections), retaining cookies and CSRF privately. These examples create actual data:
