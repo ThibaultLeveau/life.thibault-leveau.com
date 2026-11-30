@@ -355,6 +355,10 @@ After review, CI and merge, deploy validated main with `scripts/deploy.sh`, its 
 
 After review, checks, CI and merge, publish the latest validated `main` with `scripts/deploy.sh` and its normal backup. No new secret, service, dependency or migration. Verify all three image SHAs, schema revision, probes, `/ai`, `/tasks`, OpenAPI and FR/EN guides over HTTPS. On a synthetic account: workspace/section context, period and pagination, completion/recurrence/undo, editing, archiving/restoration, conflicts, activation, bounded/expandable cards and mobile/keyboard. Record backup, commit and results in issue #112. A simulated provider does not prove a real provider request.
 
+## Compact OKR views
+
+Deploy validated `main` with `scripts/deploy.sh` and its usual backup. No additional migration, dependency or configuration. Verify all three image revisions, probes, `/okr`, `/okr?tab=tree`, `/okr?tab=quarter` and the FR/EN OKR guides/API over HTTPS. Use a synthetic account to check home list/kanban switching, filters, local horizontal board/tree scrolling, detail opening and API moves at 320 px. Record backup, commit and results in issue #119.
+
 ## Wealth integrations
 
 Deploy validated main using `scripts/deploy.sh` with the usual backup; revision remains `0021_wealth`. Verify the running SHA, health probes, HTTPS Wealth/settings/FR-EN guides, eight metrics, 60 quests and the shared badge on a synthetic account. Test API and Life AI confirmation without duplicate XP, saved Tracking snapshots, usage days and disable/re-enable preservation. No new service, dependency or secret.

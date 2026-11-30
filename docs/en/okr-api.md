@@ -24,6 +24,10 @@ Output adds ID, version, backlog/in_progress/done status, position, planned/actu
 
 The server validates [progressively required details and one-month plans](okr.md). Completion requires every result to meet its target. Reopen done objectives before editing by moving to in_progress/backlog. Reads never award rewards; events/rewards share the mutation transaction.
 
+## Home list and kanban
+
+Both layouts use `GET /api/v1/okr/objectives?archived=false`. The kanban groups responses by `status` for the selected horizon and area. Status and order changes use `PUT /api/v1/okr/objectives/{id}/move` with `expected_version`, `status` and `position`, just like the quarterly board. Position applies to the entire horizon/status even when filters hide some objectives. Layout and scrolling are temporary presentation state; no persistent preference or new endpoint.
+
 ## Reconstruct the objective tree
 
 The `/okr?tab=tree` view uses the existing reads: `GET /api/v1/okr/objectives?archived=false` and `GET /api/v1/okr/objectives?archived=true`. Follow each active objective’s `parent_id` and keep its ancestors, including archived parents. Group children by parent ID; a null `parent_id` defines a root at its own horizon. Archives that are not ancestors of any active result are omitted.

@@ -11,7 +11,9 @@ export function ObjectiveCard({
   onOpen,
   onMove,
   onDrag,
+  onDragEnd,
   onDrop,
+  compact = false,
   up,
   down,
 }: {
@@ -23,13 +25,15 @@ export function ObjectiveCard({
   onOpen: () => void;
   onMove: (status: Status, position?: number) => void;
   onDrag?: (id: string) => void;
+  onDragEnd?: () => void;
   onDrop?: () => void;
+  compact?: boolean;
   up?: number;
   down?: number;
 }) {
   return (
     <article
-      className={`okr-card ${o.status === "done" ? "is-done" : ""}`}
+      className={`okr-card ${o.status === "done" ? "is-done" : ""} ${compact ? "is-compact" : ""}`}
       onDragOver={
         onDrop
           ? (e) => {
@@ -50,11 +54,12 @@ export function ObjectiveCard({
     >
       <div className="okr-card-meta">
         <span className={`okr-domain is-${o.domain}`}>{tr(o.domain)}</span>
-        <span>{tr(o.horizon)}</span>
+        {!compact && <span>{tr(o.horizon)}</span>}
         {onDrag && !o.archived_at && (
           <button
             className="icon-button okr-grip"
             draggable={!busy}
+            onDragEnd={onDragEnd}
             aria-label={tr("drag", { title: o.title })}
             onDragStart={(e) => {
               e.dataTransfer.effectAllowed = "move";
@@ -72,22 +77,22 @@ export function ObjectiveCard({
           onClick={onOpen}
           aria-label={tr("card_open", { title: o.title })}
         >
-          {o.title}
+          <span>{o.title}</span>
         </button>
       </h3>
-      {parent && (
+      {!compact && parent && (
         <p className="okr-parent">
           <Icon name="arrow" size={14} />
           {parent.title}
         </p>
       )}
-      {o.first_action && o.status !== "done" && (
+      {!compact && o.first_action && o.status !== "done" && (
         <p className="okr-next-step">{o.first_action}</p>
       )}
       {o.key_results.length ? (
         <Progress value={o.progress} />
       ) : (
-        <p className="okr-small muted">{tr("no_results")}</p>
+        !compact && <p className="okr-small muted">{tr("no_results")}</p>
       )}
       <div className="okr-card-foot">
         {o.due_date && (

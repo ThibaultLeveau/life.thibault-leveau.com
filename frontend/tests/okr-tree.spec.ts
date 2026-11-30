@@ -175,17 +175,18 @@ test("tree: exact links, archived context, keyboard disclosure and detail focus"
       .locator("..")
       .locator(":scope > .okr-tree-children > .okr-tree-branch > article"),
   ).toHaveCount(2);
-  await expect(card(page, archivedParent.title)).toContainText(
-    "Parent archivé",
-  );
+  await expect(
+    card(page, archivedParent.title).locator(".okr-title-button"),
+  ).toHaveAccessibleDescription(/Parent archivé/);
   await expect(
     page
       .locator(".okr-tree-roots > .okr-tree-branch > article")
       .filter({ hasText: standalone.title }),
   ).toHaveCount(1);
-  await expect(
-    card(page, action.title).getByRole("progressbar"),
-  ).toHaveAttribute("aria-valuenow", "37.5");
+  await expect(card(page, action.title)).toHaveText(action.title);
+  await expect(card(page, action.title).getByRole("progressbar")).toHaveCount(
+    0,
+  );
   const before = await api("GET", "/okr/objectives");
   const collapse = card(page, direction.title).locator(".okr-tree-toggle");
   await collapse.focus();
@@ -227,9 +228,9 @@ test("tree: accent-insensitive search preserves ancestors, filters and no-result
     .getByRole("searchbox", { name: "Rechercher un objectif" })
     .fill("REGULIERE");
   await expect(page.locator(".okr-tree-node")).toHaveCount(4);
-  await expect(card(page, vision.title)).toContainText(
-    "Parent conservé pour contexte",
-  );
+  await expect(
+    card(page, vision.title).locator(".okr-title-button"),
+  ).toHaveAccessibleDescription(/Parent conservé pour contexte/);
   await expect(card(page, action.title)).toBeVisible();
   await expect(page.locator(".okr-tree-summary")).toContainText("1 objectif");
   await page.getByRole("searchbox").fill("introuvable");
@@ -246,9 +247,16 @@ test("tree: accent-insensitive search preserves ancestors, filters and no-result
   await expect(card(page, archivedChild.title)).toBeVisible();
   await page.getByRole("searchbox").fill("Mieux dormir");
   await expect(page.locator(".okr-tree-node")).toHaveCount(3);
-  await expect(card(page, archivedParent.title)).toContainText(
-    "Parent archivé",
-  );
+  await expect(
+    card(page, archivedParent.title).locator(".okr-title-button"),
+  ).toHaveAccessibleDescription(/Parent archivé/);
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.getByRole("searchbox").fill(standalone.title);
+  await expect(card(page, standalone.title)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  expect(
+    await page.locator(".okr-tree-scroll").evaluate((el) => el.scrollLeft),
+  ).toBeGreaterThan(300);
 });
 test("tree: edit stays in tree, draft protection, browser navigation and request recovery", async ({
   page,
@@ -333,7 +341,13 @@ test("tree: FR/EN, light/dark/system, 320 px touch targets and reduced motion", 
         .evaluateAll((nodes) =>
           nodes.map((node) => node.getBoundingClientRect().width),
         );
-      expect(Math.min(...cards)).toBeGreaterThan(220);
+      expect(Math.max(...cards)).toBeLessThanOrEqual(190);
+      const heights = await page
+        .locator(".okr-tree-node")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getBoundingClientRect().height),
+        );
+      expect(Math.max(...heights)).toBeLessThanOrEqual(60);
       const smallTargets = await page
         .locator(".okr-tree-view button:visible")
         .evaluateAll((nodes) =>
@@ -347,8 +361,25 @@ test("tree: FR/EN, light/dark/system, 320 px touch targets and reduced motion", 
       expect(smallTargets).toEqual([]);
       const rootBox = await card(page, vision.title, locale).boundingBox(),
         leafBox = await card(page, action.title, locale).boundingBox();
-      expect(leafBox!.x - rootBox!.x).toBeLessThan(40);
-      expect(leafBox!.y).toBeGreaterThan(rootBox!.y);
+      expect(leafBox!.x - rootBox!.x).toBeGreaterThan(600);
+      const canvas = page.getByRole("region", {
+        name: locale === "fr" ? "Carte des objectifs" : "Objective map",
+        exact: true,
+      });
+      expect(
+        await canvas.evaluate((el) => el.scrollWidth > el.clientWidth),
+      ).toBeTruthy();
+      await canvas.focus();
+      await page.keyboard.press("ArrowRight");
+      await expect
+        .poll(() => canvas.evaluate((el) => el.scrollLeft))
+        .toBeGreaterThan(0);
+      await card(page, longTitle, locale).getByRole("button").click();
+      await expect(page.getByRole("dialog", { name: longTitle })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await canvas.evaluate((el) => {
+        el.scrollLeft = 0;
+      });
       await page.screenshot({
         path: info.outputPath("okr-tree-" + locale + "-" + theme + "-320.png"),
         fullPage: true,
@@ -378,6 +409,28 @@ test("tree: real touch interaction, responsive widths and session teardown", asy
   await touch.addCookies(cookies);
   const mobile = await touch.newPage();
   await mobile.goto("/okr?tab=tree");
+  const canvas = mobile.locator(".okr-tree-scroll");
+  await expect(canvas).toBeVisible();
+  const box = (await canvas.boundingBox())!;
+  const client = await touch.newCDPSession(mobile);
+  const y = box.y + 80;
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: 270, y }],
+  });
+  for (const x of [230, 190, 150, 110, 70])
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x, y }],
+    });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect
+    .poll(() => canvas.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+  await client.detach();
   const toggle = card(mobile, vision.title).locator(".okr-tree-toggle");
   await toggle.tap();
   await expect(card(mobile, action.title)).toHaveCount(0);
@@ -393,6 +446,31 @@ test("tree: real touch interaction, responsive widths and session teardown", asy
     .getByRole("button", { name: "Fermer", exact: true })
     .tap();
   await noOverflow(mobile);
+  await mobile.goto("/okr");
+  await mobile.getByRole("button", { name: "Kanban", exact: true }).tap();
+  const board = mobile.locator(".okr-board");
+  await board.scrollIntoViewIfNeeded();
+  const boardBox = (await board.boundingBox())!;
+  const boardClient = await touch.newCDPSession(mobile);
+  const boardY = Math.max(80, boardBox.y + 60);
+  await boardClient.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: 270, y: boardY }],
+  });
+  for (const x of [230, 190, 150, 110, 70])
+    await boardClient.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x, y: boardY }],
+    });
+  await boardClient.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect
+    .poll(() => board.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+  await noOverflow(mobile);
+  await boardClient.detach();
   await touch.close();
   for (const width of [390, 768, 800, 1024, 1280, 1360]) {
     await page.setViewportSize({ width, height: 900 });
@@ -438,4 +516,134 @@ test("tree: wide branches remain reachable beyond the first twenty objectives", 
   await page.getByRole("searchbox").fill("Étape supplémentaire 21");
   await expect(page.locator(".okr-tree-node")).toHaveCount(4);
   await expect(card(page, "Étape supplémentaire 21")).toBeVisible();
+});
+
+test("home: compact list, horizontal kanban, filters and API moves on all horizons", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto("/okr");
+  await expect(
+    page.getByRole("button", { name: "Liste", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".okr-list-row")).toHaveCount(2);
+  const rows = await page
+    .locator(".okr-list-row")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().height),
+    );
+  expect(Math.max(...rows)).toBeLessThanOrEqual(90);
+  const open = page.getByRole("button", {
+    name: "Ouvrir " + vision.title,
+    exact: true,
+  });
+  await expect(open).toHaveAccessibleDescription("Personnel · À préparer");
+  await open.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: vision.title })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await page.getByRole("button", { name: "Kanban", exact: true }).click();
+  const board = page.getByRole("region", { name: "Kanban", exact: true });
+  expect(
+    await board.evaluate((el) => el.scrollWidth > el.clientWidth),
+  ).toBeTruthy();
+  const before = await api("GET", "/okr/objectives");
+  await page
+    .getByRole("combobox", { name: "Domaine", exact: true })
+    .selectOption("professional");
+  await expect(page.locator(".okr-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Liste", exact: true }).click();
+  await expect(page.locator(".okr-list-row")).toHaveCount(1);
+  await expect(page.locator(".okr-list-row")).toContainText(longTitle);
+  expect(await api("GET", "/okr/objectives")).toEqual(before);
+  await page
+    .getByRole("combobox", { name: "Domaine", exact: true })
+    .selectOption("all");
+  await page.getByRole("button", { name: "Kanban", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Déplacer " + vision.title, exact: true })
+    .selectOption("in_progress");
+  await expect(board.locator(".is-in_progress > .okr-card")).toContainText(
+    vision.title,
+  );
+  expect((await api("GET", "/okr/objectives/" + vision.id)).status).toBe(
+    "in_progress",
+  );
+  await board.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => board.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+  // Native arrow scrolling advances in small steps through the entire board.
+  for (let i = 0; i < 18; i++)
+    await page.keyboard.press("ArrowRight", { delay: 50 });
+  await expect
+    .poll(() => board.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(400);
+  await expect(
+    board.getByRole("region", { name: "Terminé", exact: true }),
+  ).toBeInViewport();
+  await noOverflow(page);
+  await page
+    .getByRole("group", { name: "Horizon", exact: true })
+    .getByRole("button", { name: /Annuel/ })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Kanban", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    board.getByRole("button", { name: "Ouvrir " + standalone.title }),
+  ).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Domaine", exact: true })
+    .selectOption("professional");
+  await expect(
+    page.getByRole("heading", { name: "Aucun objectif dans cette sélection" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Liste", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("home: list and board in both languages, themes and mobile/desktop sizes", async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  for (const locale of ["fr", "en"]) {
+    for (const theme of ["light", "dark", "system"]) {
+      await api("PUT", "/preferences", { locale, theme });
+      await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+      for (const width of [320, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/okr");
+        await expect(page.locator(".okr-list-row")).toHaveCount(2);
+        await noOverflow(page);
+        await page.screenshot({
+          path: info.outputPath(`home-list-${locale}-${theme}-${width}.png`),
+        });
+        await page.getByRole("button", { name: "Kanban", exact: true }).click();
+        await expect(page.locator(".okr-column")).toHaveCount(3);
+        const targets = await page
+          .locator(".okr-home button:visible, .okr-home select:visible")
+          .evaluateAll((nodes) =>
+            nodes
+              .filter((node) => {
+                const box = node.getBoundingClientRect();
+                return box.width < 44 || box.height < 44;
+              })
+              .map(
+                (node) => node.getAttribute("aria-label") ?? node.textContent,
+              ),
+          );
+        expect(targets).toEqual([]);
+        await noOverflow(page);
+        await page.screenshot({
+          path: info.outputPath(`home-kanban-${locale}-${theme}-${width}.png`),
+        });
+      }
+    }
+  }
+  await api("PUT", "/preferences", { locale: "fr", theme: "light" });
 });

@@ -1,24 +1,17 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "../../../shared/ui/Icon";
-import { dateLabel, number, tr } from "../i18n";
+import { number, tr } from "../i18n";
 import { objectiveTree } from "../tree";
 import { horizons, type Domain, type Objective } from "../types";
-import { Empty, Progress } from "./common";
+import { Empty } from "./common";
 
 const pageSize = 20;
-const laneDescriptions = {
-  ten_year: "tree_lane_ten_year",
-  three_year: "tree_lane_three_year",
-  annual: "tree_lane_annual",
-  quarterly: "tree_lane_quarterly",
-} as const;
 type Tree = ReturnType<typeof objectiveTree>;
 type BranchProps = {
   tree: Tree;
   collapsed: Set<string>;
   onToggle: (id: string) => void;
   onOpen: (id: string) => void;
-  today: string;
 };
 
 function BranchList({
@@ -70,11 +63,12 @@ function TreeBranch({
   root,
   ...props
 }: BranchProps & { objective: Objective; root: boolean }) {
-  const { tree, collapsed, onToggle, onOpen, today } = props;
+  const { tree, collapsed, onToggle, onOpen } = props;
   const children = tree.children.get(o.id) ?? [];
   const expanded = !collapsed.has(o.id);
   const childrenId = useId();
   const titleId = useId();
+  const contextId = useId();
   const level = horizons.indexOf(o.horizon);
   return (
     <li
@@ -93,65 +87,17 @@ function TreeBranch({
         }
         aria-labelledby={titleId}
       >
-        <div className="okr-tree-node-meta">
-          <span className="okr-tree-horizon">{tr(o.horizon)}</span>
-          {root && (
-            <span className={"okr-domain is-" + o.domain}>{tr(o.domain)}</span>
-          )}
-        </div>
         <h3 id={titleId}>
           <button
             className="okr-title-button"
             onClick={() => onOpen(o.id)}
             aria-label={tr("card_open", { title: o.title })}
+            aria-describedby={contextId}
+            title={o.title}
           >
-            {o.title}
+            <span>{o.title}</span>
           </button>
         </h3>
-        {o.archived_at ? (
-          <p className="okr-tree-context">
-            <Icon name="archive" size={14} />
-            {tr("tree_archived")}
-          </p>
-        ) : (
-          <>
-            <span className={"okr-tree-status is-" + o.status}>
-              <Icon
-                name={
-                  o.status === "done"
-                    ? "check"
-                    : o.status === "in_progress"
-                      ? "activity"
-                      : "flag"
-                }
-                size={14}
-              />
-              {tr(o.status)}
-            </span>
-            {o.key_results.length || o.status === "done" ? (
-              <Progress
-                value={o.progress}
-                label={tr("tree_progress", { title: o.title })}
-              />
-            ) : (
-              <p className="okr-tree-unmeasured">{tr("no_results")}</p>
-            )}
-            {o.due_date && (
-              <p
-                className={
-                  "okr-tree-date " +
-                  (o.due_date < today && o.status !== "done" ? "is-late" : "")
-                }
-              >
-                <Icon name="calendar" size={14} />
-                {tr("due", { date: dateLabel(o.due_date) })}
-              </p>
-            )}
-            {!tree.matches.has(o.id) && (
-              <p className="okr-tree-context">{tr("tree_context")}</p>
-            )}
-          </>
-        )}
         {children.length > 0 && (
           <button
             className="okr-tree-toggle"
@@ -164,10 +110,17 @@ function TreeBranch({
             onClick={() => onToggle(o.id)}
           >
             <Icon name="chevron" size={16} />
-            {tr("tree_children", { count: children.length })}
           </button>
         )}
       </article>
+      <span id={contextId} className="sr-only">
+        {tr(o.horizon)} · {tr(o.domain)} · {tr(o.status)}
+        {o.archived_at
+          ? ` · ${tr("tree_archived")}`
+          : !tree.matches.has(o.id)
+            ? ` · ${tr("tree_context")}`
+            : ""}
+      </span>
       {children.length > 0 && expanded && (
         <BranchList id={childrenId} objectives={children} {...props} />
       )}
@@ -177,22 +130,34 @@ function TreeBranch({
 
 export function ObjectiveTree({
   objectives,
-  today,
   domain,
   onDomainChange,
   onOpen,
   onCreate,
 }: {
   objectives: Objective[];
-  today: string;
   domain: Domain | "all";
   onDomainChange: (domain: Domain | "all") => void;
   onOpen: (id: string) => void;
   onCreate: () => void;
 }) {
+  const scrollHint = useId();
+  const viewport = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [collapsed, setCollapsed] = useState(new Set<string>());
   const tree = objectiveTree(objectives, domain, query);
+  const firstRoot = tree.roots[0];
+  useEffect(() => {
+    const scroll = viewport.current;
+    const map = scroll?.querySelector<HTMLElement>(".okr-tree-map");
+    const node = scroll?.querySelector<HTMLElement>(".okr-tree-node");
+    // A standalone annual/quarterly root must be visible without a blind swipe.
+    if (scroll && map && node)
+      scroll.scrollLeft =
+        node.getBoundingClientRect().left -
+        map.getBoundingClientRect().left -
+        parseFloat(getComputedStyle(map).paddingLeft);
+  }, [firstRoot?.id, firstRoot?.horizon]);
   const hasObjectives = objectives.some((o) => !o.archived_at);
   const filtered = query.trim().length > 0 || domain !== "all";
   const hasCollapsed = [...tree.children.keys()].some((id) =>
@@ -273,44 +238,45 @@ export function ObjectiveTree({
             )}
           </div>
           {tree.roots.length ? (
-            <div className="okr-tree-map">
-              <div className="okr-tree-guide">
-                <Icon name="route" size={20} />
-                <p>
-                  {tr("tree_guide")}
-                  <span>
-                    {tr(
-                      query.trim() ? "tree_search_context" : "tree_guide_hint",
-                    )}
-                  </span>
-                </p>
-              </div>
-              <div className="okr-tree-lanes" aria-hidden="true">
-                {horizons.map((h) => (
-                  <div key={h}>
-                    <strong>{tr(h)}</strong>
-                    <span>{tr(laneDescriptions[h])}</span>
+            <>
+              <p id={scrollHint} className="okr-scroll-hint">
+                {tr("tree_scroll_hint")}
+              </p>
+              <div
+                ref={viewport}
+                className="okr-tree-scroll"
+                role="region"
+                aria-label={tr("tree_canvas")}
+                aria-describedby={scrollHint}
+                tabIndex={0}
+              >
+                <div className="okr-tree-map">
+                  <div className="okr-tree-lanes" aria-hidden="true">
+                    {horizons.map((h) => (
+                      <div key={h}>
+                        <strong>{tr(h)}</strong>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                  <BranchList
+                    key={domain + ":" + query.trim()}
+                    root
+                    objectives={tree.roots}
+                    tree={tree}
+                    collapsed={collapsed}
+                    onOpen={onOpen}
+                    onToggle={(id) =>
+                      setCollapsed((previous) => {
+                        const next = new Set(previous);
+                        if (next.has(id)) next.delete(id);
+                        else next.add(id);
+                        return next;
+                      })
+                    }
+                  />
+                </div>
               </div>
-              <BranchList
-                key={domain + ":" + query.trim()}
-                root
-                objectives={tree.roots}
-                tree={tree}
-                collapsed={collapsed}
-                today={today}
-                onOpen={onOpen}
-                onToggle={(id) =>
-                  setCollapsed((previous) => {
-                    const next = new Set(previous);
-                    if (next.has(id)) next.delete(id);
-                    else next.add(id);
-                    return next;
-                  })
-                }
-              />
-            </div>
+            </>
           ) : (
             <Empty title={tr("no_match")}>{tr("tree_no_match")}</Empty>
           )}
