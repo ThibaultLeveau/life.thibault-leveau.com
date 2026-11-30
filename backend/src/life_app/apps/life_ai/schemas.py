@@ -46,6 +46,33 @@ class ConversationPage(BaseModel):
     total: int
 
 
+class AnswerBlock(Input):
+    """One passage bound to receipts from exactly one application, or plain prose."""
+
+    text: str = Field(min_length=1, max_length=12000)
+    application_id: str | None
+    snippet_ids: list[UUID] = Field(max_length=12)
+
+    @model_validator(mode="after")
+    def linked_context(self):
+        if bool(self.snippet_ids) != bool(self.application_id):
+            raise ValueError("An application passage must reference its receipts")
+        return self
+
+
+class AnswerInput(Input):
+    blocks: list[AnswerBlock] = Field(min_length=1, max_length=16)
+
+    @model_validator(mode="after")
+    def bounded_unique(self):
+        ids = [id for block in self.blocks for id in block.snippet_ids]
+        if len(set(ids)) != len(ids):
+            raise ValueError("A receipt may appear only once in the answer")
+        if sum(len(block.text) for block in self.blocks) > 24000:
+            raise ValueError("The answer is too long")
+        return self
+
+
 class MessageOutput(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
@@ -53,6 +80,7 @@ class MessageOutput(BaseModel):
     content: str
     status: Literal["complete", "running", "interrupted", "failed"]
     snippets: list[Snippet]
+    answer_blocks: list[AnswerBlock] | None = None
     sources: list[SourceOutput] = Field(default_factory=list)
     run_id: UUID | None
     created_at: datetime

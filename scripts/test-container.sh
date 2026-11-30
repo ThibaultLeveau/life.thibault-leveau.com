@@ -126,7 +126,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from life_app.core.config import get_settings
 from life_app.core.database import utcnow
-from life_app.apps.life_ai import models as m, sources
+from life_app.apps.life_ai import models as m, sources, answers
 from life_app.apps.life_ai.transcription_models import TranscriptionSettings
 from life_app.platform.auth.models import LoginSession, User
 
@@ -167,6 +167,14 @@ with Session(engine) as db, db.begin():
         db.add(m.Operation(user_id=user.id, run_id=run.id, step=step,
             application_id='tasks', action='synthetic', arguments={'example': True},
             argument_hash=str(step) * 64, status=status, result={'saved': status == 'complete'}))
+    card_id = str(uuid4())
+    reply.snippets = [{'id': card_id, 'application_id': 'tasks', 'kind': 'list_tasks',
+        'schema_version': 1, 'phase': 'result',
+        'data': {'title': 'Synthetic restoration card', 'read_only': True,
+                 'entity': {'items': [], 'total': 0}}}]
+    linked = answers.validate({'blocks': [{'text': reply.content,
+        'application_id': 'tasks', 'snippet_ids': [card_id]}]}, reply.snippets)
+    reply.answer_blocks = [block.model_dump(mode='json') for block in linked.blocks]
     db.add(m.RunEvent(run_id=run.id, sequence=1, data={'type': 'status', 'text': 'Synthetic'}))
 engine.dispose()
 PY

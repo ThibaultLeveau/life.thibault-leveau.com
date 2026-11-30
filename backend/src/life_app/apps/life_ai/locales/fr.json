@@ -58,5 +58,6 @@
   "source_expired": "Cette source non envoyée a expiré après 24 heures. Importez-la à nouveau.",
   "source_import_cancelled": "L’import a été annulé ou votre session a changé.",
   "source_removed": "Le contenu de cette source a été supprimé.",
-  "source_active_document": "Ce PDF contient des éléments actifs ou des fichiers embarqués non pris en charge."
+  "source_active_document": "Ce PDF contient des éléments actifs ou des fichiers embarqués non pris en charge.",
+  "answer_unlinked": "La réponse n’a pas pu être reliée à ses résultats. Les consultations et les actions enregistrées restent accessibles. Vous pouvez réessayer."
 }

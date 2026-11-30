@@ -594,5 +594,6 @@
   "assistant_view_tasks": "View tasks",
   "assistant_edit_task": "Edit task",
   "assistant_no_sections": "No sections in this result.",
-  "assistant_manage_spaces": "Manage workspaces and sections"
+  "assistant_manage_spaces": "Manage workspaces and sections",
+  "assistant_updated_since_answer": "Updated since this answer"
 }

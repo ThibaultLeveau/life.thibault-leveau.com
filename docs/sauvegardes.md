@@ -248,3 +248,7 @@ La migration additive `0021_wealth` ajoute quatre tables et le trigger d’immut
 ## Cartes Tâches dans Life AI
 
 Aucune migration ni nouveau stockage. Le dump existant conserve tâches, événements, conversations et reçus. Les métadonnées et filtres supplémentaires sont des champs de réponse et, éventuellement, du JSON de reçu ; une ancienne image peut ignorer ces champs. Après restauration, les cartes relisent les versions et activations restaurées. Les brouillons, sélections et expansions ne sont pas restaurés. Ne rejouer aucune écriture depuis un reçu.
+
+## Migration 0022 : associations des réponses Life AI
+
+La colonne nullable `assistant_messages.answer_blocks` conserve les passages de réponse et les identifiants de leurs reçus. Les anciens contenus et snippets restent inchangés, avec `NULL` pour les associations historiques inconnues. Le serveur vérifie propriétaire/exécution, application, unicité et bornes avant publication. Le dump PostgreSQL existant inclut cette colonne ; une restauration doit conserver exactement contenu, blocs et snippets. Le downgrade refuse toute association enregistrée. Les anciennes écritures restent compatibles pendant la migration additive, mais ne produisent pas de blocs ; une ancienne image peut refuser la nouvelle révision. Restaurer une sauvegarde compatible si un retour complet est nécessaire. Aucun nouvel accès ni secret.

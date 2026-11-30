@@ -1,5 +1,10 @@
 # Déploiement
 
+## Publication des réponses liées aux cartes
+
+La migration additive `0022_answer_blocks` ajoute les associations texte–reçus à `assistant_messages`. Suivre le déploiement standard avec sauvegarde avant migration ; aucun nouveau secret ni service. Après publication, contrôler la révision exécutée, la présence de `answer_blocks` dans OpenAPI et une réponse synthétique dont les cartes restent attachées à leur passage après rechargement. Vérifier également une consultation auxiliaire, un résultat vide et une résolution. Les anciens messages gardent leurs lectures dans Consultations. La procédure de [sauvegarde/restauration](sauvegardes.md#migration-0022-associations-des-reponses-life-ai) couvre la nouvelle colonne et interdit un downgrade perdant des associations.
+
+
 ## Livraison de l’assistant IA
 
 Après validation, revue, CI et fusion, publier le `main` propre avec `scripts/deploy.sh`. La sauvegarde précède la migration additive `0015_assistant`. Configurer `LIFE_ASSISTANT_ENCRYPTION_KEYS` dans `.env.production` protégé et sauvegarder ce trousseau séparément avant de permettre l’enregistrement de tokens. Le délai `LIFE_ASSISTANT_TIMEOUT_SECONDS` vaut 600 secondes par défaut. Les dépendances HTTP/chiffrement rejoignent l’image existante ; aucun nouveau service, volume, DNS ou proxy. Vérifier les sorties HTTPS vers les trois fournisseurs et la diffusion progressive derrière Caddy.

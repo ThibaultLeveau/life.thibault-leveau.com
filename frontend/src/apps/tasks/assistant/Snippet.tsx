@@ -84,6 +84,7 @@ export function Snippet({ snippet }: AssistantSnippetProps) {
     return (
       <TaskResults
         initial={items.filter(isTask) as unknown as Task[]}
+        initialTotal={typeof value.total === "number" ? value.total : undefined}
         query={value.query as TaskQuery | undefined}
         offset={
           value.query && typeof value.offset === "number" ? value.offset : 0

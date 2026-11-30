@@ -4,7 +4,7 @@ import json
 from uuid import uuid4
 
 import pytest
-from test_assistant import ScriptedSession, admitted, conversation, events
+from test_assistant import ScriptedSession, admitted, conversation, events, presentation
 from test_assistant import client as client
 
 from life_app.apps.life_ai.runtime import Runtime
@@ -75,6 +75,8 @@ def test_workspace_then_ten_specialists_use_real_receipts(app, client, separate_
                         )
                     ]
                 )
+            if presented := presentation(tools, "Terminé."):
+                return presented
             yield "Terminé."
             return Response(text="Terminé.")
 
@@ -179,6 +181,8 @@ def test_text_reads_interactive_tasks_then_completes_once(app, client):
                         )
                     ]
                 )
+            if presented := presentation(tools, "Voici le résultat."):
+                return presented
             yield "Voici le résultat."
             return Response(text="Voici le résultat.")
 

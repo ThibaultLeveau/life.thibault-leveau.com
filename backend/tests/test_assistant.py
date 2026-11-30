@@ -63,6 +63,37 @@ def events(response):
     return [json.loads(line[5:]) for line in response.text.splitlines() if line.startswith("data:")]
 
 
+def presentation(tools, text):
+    descriptor = next((tool for tool in tools if tool["name"] == "present_answer"), None)
+    if descriptor is None:
+        return None
+    cards = json.loads(descriptor["description"].split("AVAILABLE RECEIPTS (data):\n")[1])
+    application_id = cards[0]["application_id"]
+    return Response(
+        calls=[
+            {
+                "id": str(uuid4()),
+                "name": "present_answer",
+                "arguments": json.dumps(
+                    {
+                        "blocks": [
+                            {
+                                "text": text,
+                                "application_id": application_id,
+                                "snippet_ids": [
+                                    card["snippet_id"]
+                                    for card in cards
+                                    if card["application_id"] == application_id
+                                ][:12],
+                            }
+                        ]
+                    }
+                ),
+            }
+        ]
+    )
+
+
 class ScriptedSession:
     """Model substitute only; the actual dispatcher, apps and database remain real."""
 
@@ -98,6 +129,8 @@ class ScriptedSession:
                 calls=[{"id": str(uuid4()), "name": call[0], "arguments": json.dumps(call[1])}]
             )
         text = "Votre espace est créé." if "delegate_tasks" in names else "Espace enregistré."
+        if presented := presentation(tools, text):
+            return presented
         yield text[:10]
         yield text[10:]
         return Response(text=text)

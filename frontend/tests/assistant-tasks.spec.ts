@@ -269,8 +269,10 @@ async function setup(page: Page, locale = "fr", theme = "light", count = 23) {
       },
     },
   };
-  data.seed("conversation-1", [card]);
-  return { ...data, tasks, workspaces, sections, writes, state, card };
+  const seed = (id: string, snippets: Snippet[], linked = [snippets[0].id]) =>
+    data.seed(id, snippets, linked);
+  seed("conversation-1", [card]);
+  return { ...data, seed, tasks, workspaces, sections, writes, state, card };
 }
 
 for (const locale of ["fr", "en"])
@@ -875,3 +877,73 @@ test("l’agrandissement suit le contenu chargé, les actions et le redimensionn
     card.getByRole("button", { name: "Modifier la tâche" }),
   ).toBeVisible();
 });
+
+for (const locale of ["fr", "en"])
+  test(`texte lié à la liste exacte malgré les réglages Sport ${locale}`, async ({
+    page,
+  }) => {
+    const data = await setup(page, locale, "dark", 1);
+    data.card.data = {
+      title: locale === "fr" ? "Tâches du jour" : "Today's tasks",
+      read_only: true,
+      entity: {
+        items: data.tasks,
+        total: 1,
+        offset: 0,
+        limit: 20,
+        query: { due: "today", today: "2026-11-30", completed: false },
+      },
+    };
+    const sport: Snippet = {
+      id: "sport-settings",
+      application_id: "sport",
+      kind: "get_settings",
+      schema_version: 1,
+      phase: "result",
+      data: {
+        title: "Sport settings",
+        read_only: true,
+        entity: { rest_seconds: 90 },
+      },
+    };
+    data.seed("conversation-1", [data.card, sport], [data.card.id]);
+    const message = data.conversations.get("conversation-1")!.messages[1];
+    const text =
+      locale === "fr"
+        ? "Il reste une tâche pour cette date."
+        : "One task remains for this date.";
+    message.content = text;
+    message.answer_blocks![0].text = text;
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto("/ai?conversation=conversation-1");
+    const linked = page.locator(".assistant-answer-block");
+    await expect(linked).toContainText(text);
+    await expect(linked.locator(".assistant-snippet")).toHaveCount(1);
+    await expect(linked).toContainText("Lire dix pages");
+    await expect(
+      page.getByRole("heading", { name: "Sport settings" }),
+    ).toHaveCount(0);
+    await page.reload();
+    await expect(linked).toContainText("Lire dix pages");
+    await linked
+      .getByRole("button", {
+        name:
+          locale === "fr"
+            ? "Terminer « Lire dix pages »"
+            : "Complete “Lire dix pages”",
+        exact: true,
+      })
+      .click();
+    await expect(linked.locator(".tasks-assistant-list > li")).toHaveCount(0);
+    await expect(linked).toContainText(
+      locale === "fr"
+        ? "Actualisée depuis cette réponse"
+        : "Updated since this answer",
+    );
+    await expect(linked.locator(".assistant-card-expand")).toHaveCount(0);
+    await page.locator(".assistant-consultations > summary").click();
+    await expect(
+      page.getByRole("heading", { name: "Sport settings" }),
+    ).toBeVisible();
+    await expect(linked).not.toContainText("Sport settings");
+  });

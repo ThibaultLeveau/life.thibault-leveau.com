@@ -262,3 +262,7 @@ Les neuf tables `assistant_*` gardent leurs noms, clés, contraintes, dates et d
 ## État actuel dans les cartes Tâches
 
 Les filtres `TaskPage.query` et le contexte de présentation (`workspace_name`, `section_name`, `status_name`, `parent_archived`) sont calculés à la lecture. Ils ne deviennent pas de nouvelles colonnes ou préférences. Le JSON d’un reçu IA peut conserver cet instantané ; les cartes interactives relisent les données actuelles sans modifier le reçu. Les clics ajoutent les événements et gains métier ordinaires ; résolution, récurrence, réouverture, archivage et restauration gardent leurs invariants. Les brouillons, sélections, pagination et agrandissement sont transitoires en mémoire React, jamais dans le stockage navigateur.
+
+## Migration 0022 : associations des réponses Life AI
+
+La colonne nullable `assistant_messages.answer_blocks` conserve les passages de réponse et les identifiants de leurs reçus. Les anciens contenus et snippets restent inchangés, avec `NULL` pour les associations historiques inconnues. Le serveur vérifie propriétaire/exécution, application, unicité et bornes avant publication. Le dump PostgreSQL existant inclut cette colonne ; une restauration doit conserver exactement contenu, blocs et snippets. Le downgrade refuse toute association enregistrée. Les anciennes écritures restent compatibles pendant la migration additive, mais ne produisent pas de blocs ; une ancienne image peut refuser la nouvelle révision. Restaurer une sauvegarde compatible si un retour complet est nécessaire. Aucun nouvel accès ni secret.

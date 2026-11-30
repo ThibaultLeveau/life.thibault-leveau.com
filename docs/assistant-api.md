@@ -36,7 +36,7 @@ Omettre `api_token` conserve la valeur existante ; `null` la supprime ; une cha�
 
 Les sources, dates et identifiants des souvenirs sont attribués côté serveur. Les messages portent `role`, `content`, `status`, `snippets`, `run_id` et leur date. Les états de réponse sont `running`, `complete`, `interrupted`, `failed`. Les conversations supprimées entraînent la suppression de leurs messages, exécutions, événements et opérations ; l’option d’oubli contrôle séparément les souvenirs.
 
-Les snippets de version 1 conservent le résultat complet de chaque opération dans `data.entity`, son indicateur booléen `data.read_only` et, pour les aperçus, les arguments validés. Les lectures, y compris les découvertes et les capacités LifeOS, restent dans les messages ; la dernière lecture non vide est visible (ou la dernière si toutes sont vides) et le regroupement des autres est une présentation frontend. Une confirmation remplace le snippet de même identifiant à sa position. Aucun changement de schéma SQL ni de contrat de confirmation : les limites de pagination des API métier restent applicables. Les quantités décimales API conservent leur précision ; seul leur affichage est formaté.
+Les snippets version 1 conservent les résultats complets dans `data.entity`, `data.read_only` et les arguments validés des aperçus. Les cartes de réponse sont celles de `answer_blocks` ; toutes les autres lectures restent dans Consultations. La confirmation remplace le même identifiant de snippet. Le contrat commun des snippets et les routes de confirmation restent inchangés ; les limites de pagination métier et la précision des quantités décimales restent applicables.
 
 ## Streaming et idempotence
 
@@ -146,3 +146,22 @@ Chaque appel `delegate_<application>` instancie un spécialiste neuf, y compris 
 `tasks.get_context` correspond à `GET /tasks/context`. `tasks.list_tasks` expose aussi `ids`, `include_archived`, `due_start`, `due_end` et `include_overdue` ; sa sortie conserve `query` pour le rafraîchissement et la pagination. `list_agenda` reproduit les préférences À venir ; une demande de période indépendante utilise `list_tasks`. Voir les [contrats et exemples](api.md#structure-et-recherches-taches-pour-life-ai).
 
 Les snippets restent en version 1 ; le renderer métier relit les objets par l’API Tâches. Les clics humains appellent directement ces routes avec session/CSRF et versions, sans appel modèle ni nouvelle opération IA. L’événement métier et sa progression sont enregistrés par le service Tâches ; le reçu de conversation original reste intact. Les anciennes cartes sans `query` rechargent seulement leurs références. Les aperçus n’offrent pas d’actions métier : ils utilisent toujours `POST /operations/{id}/confirm`. Les archives et lots au clic possèdent leur dialogue de confirmation.
+
+## Association texte–cartes
+
+`MessageOutput.answer_blocks` est nullable pour les anciens messages et le texte sans reçu. Une réponse liée contient de 1 à 16 blocs `{text, application_id, snippet_ids}` : texte non vide de 12 000 caractères maximum par bloc, 24 000 au total, 12 références maximum par bloc. `content` est exactement la concaténation des textes séparés par deux sauts de ligne. Un passage général utilise `application_id: null` et `snippet_ids: []`. Un passage lié déclare une application et référence uniquement ses reçus du même message, une seule fois chacun. Les identifiants d’entités métier ne sont pas des identifiants de snippets.
+
+L’outil interne `present_answer` n’exécute aucune opération métier et n’est pas une capacité HTTP récursive. Le serveur valide les références et enregistre contenu/blocs dans une transaction autorisée. Un appel mélangé avec une délégation est refusé avant toute exécution. Une réponse textuelle non liée reçoit au plus deux tentatives de correction sans outils métier ; une liaison invalide répétée termine le tour avec `assistant.answer_unlinked`. Les mutations déjà réussies et leurs aperçus restent consultables. La justesse sémantique du texte demeure une limite du modèle.
+
+Les événements SSE `message` transportent le texte et `answer_blocks` ensemble ; ne pas déduire une carte depuis l’ordre des snippets ou un `delta`. Les brouillons du coordinateur sont retenus jusqu’à validation. Les événements de progression et les reçus restent transmis pendant le traitement. Les GET d’historique, le rejeu et les confirmations conservent ces associations. Sans association valide, afficher les lectures uniquement dans Consultations, jamais une carte de remplacement.
+
+```json
+{
+  "content": "Voici la liste demandée.",
+  "answer_blocks": [{
+    "text": "Voici la liste demandée.",
+    "application_id": "tasks",
+    "snippet_ids": ["11111111-1111-4111-8111-111111111111"]
+  }]
+}
+```

@@ -1,5 +1,10 @@
 # Deployment
 
+## Publishing answers linked to cards
+
+Additive migration `0022_answer_blocks` adds text-to-receipt bindings to `assistant_messages`. Follow standard deployment with a backup before migration; no new secret or service. After publication check the running revision, `answer_blocks` in OpenAPI and a synthetic answer whose cards remain attached to its passage after reload. Also verify an auxiliary consultation, an empty result and completion. Older messages keep their reads under Consultations. The [backup/restore procedure](sauvegardes.md#migration-0022-life-ai-answer-bindings) covers the new column and prevents a downgrade losing bindings.
+
+
 ## AI assistant delivery
 
 After validation, review, CI and merge, publish clean `main` using `scripts/deploy.sh`. Backup precedes additive migration `0015_assistant`. Configure `LIFE_ASSISTANT_ENCRYPTION_KEYS` in protected `.env.production` and back up this keyring independently before saving provider tokens. `LIFE_ASSISTANT_TIMEOUT_SECONDS` defaults to 600 seconds. HTTP/encryption dependencies join the existing image; no new service, volume, DNS or proxy is introduced. Verify outbound HTTPS to all three providers and progressive streaming through Caddy.

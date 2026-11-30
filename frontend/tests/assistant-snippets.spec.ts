@@ -90,7 +90,7 @@ const cards: Snippet[] = [
   }),
 ];
 
-test("la dernière consultation et toutes les confirmations restent visibles et l’historique conserve les détails", async ({
+test("la consultation explicitement liée et toutes les confirmations restent visibles et l’historique conserve les détails", async ({
   page,
 }) => {
   const data = await fixture(page);
@@ -109,7 +109,7 @@ test("la dernière consultation et toutes les confirmations restent visibles et 
       },
     ),
   );
-  data.seed("conversation-1", [...reads, ...previews]);
+  data.seed("conversation-1", [...reads, ...previews], [reads[0].id]);
   await page.goto("/ai?conversation=conversation-1");
   await expect(
     page.getByRole("button", { name: "Confirmer ce changement" }),
@@ -380,4 +380,86 @@ test("les champs personnels conservent leurs libellés par objet et leurs valeur
   await expect(details.getByText("Personnel", { exact: true })).toBeVisible();
   await expect(details.getByText("007", { exact: true })).toBeVisible();
   await expect(details.getByText("2026-11-18", { exact: true })).toBeVisible();
+});
+
+for (const mode of [
+  "legacy",
+  "unknown",
+  "wrong-app",
+  "duplicate",
+  "mismatched-text",
+]) {
+  test(`aucune carte de remplacement pour une réponse ${mode}`, async ({
+    page,
+  }) => {
+    const data = await fixture(page);
+    const reads = cards.map((item) => ({
+      ...item,
+      data: { ...(item.data as object), read_only: true },
+    }));
+    data.seed("conversation-1", reads);
+    const message = data.conversations.get("conversation-1")!.messages[1];
+    if (mode !== "legacy")
+      message.answer_blocks = [
+        {
+          text:
+            mode === "mismatched-text" ? "A different answer" : message.content,
+          application_id:
+            mode === "wrong-app" ? "other" : reads[0].application_id,
+          snippet_ids:
+            mode === "unknown"
+              ? ["absent"]
+              : mode === "duplicate"
+                ? [reads[0].id, reads[0].id]
+                : [reads[0].id],
+        },
+      ];
+    await page.goto("/ai?conversation=conversation-1");
+    await expect(page.locator(".assistant-message-text").last()).toContainText(
+      "Voici une proposition",
+    );
+    await expect(page.locator(".assistant-snippet")).toHaveCount(0);
+    await expect(page.locator(".assistant-consultations > summary")).toHaveText(
+      "6 consultations",
+    );
+    await page.locator(".assistant-consultations > summary").click();
+    await expect(page.locator(".assistant-snippet")).toHaveCount(6);
+  });
+}
+
+test("plusieurs sujets conservent leurs propres passages et cartes", async ({
+  page,
+}) => {
+  const data = await fixture(page);
+  const reads = cards.map((item) => ({
+    ...item,
+    data: { ...(item.data as object), read_only: true },
+  }));
+  data.seed("conversation-1", reads);
+  const message = data.conversations.get("conversation-1")!.messages[1];
+  message.answer_blocks = [
+    {
+      text: "Les résultats Sport.",
+      application_id: reads[1].application_id,
+      snippet_ids: [reads[1].id],
+    },
+    {
+      text: "Les résultats Tâches.",
+      application_id: reads[0].application_id,
+      snippet_ids: [reads[0].id],
+    },
+  ];
+  message.content = message.answer_blocks
+    .map((block) => block.text)
+    .join("\n\n");
+  await page.goto("/ai?conversation=conversation-1");
+  const blocks = page.locator(".assistant-answer-block");
+  await expect(blocks).toHaveCount(2);
+  await expect(blocks.nth(0)).toContainText("Les résultats Sport.");
+  await expect(blocks.nth(0).locator(".assistant-snippet")).toHaveCount(1);
+  await expect(blocks.nth(1)).toContainText("Les résultats Tâches.");
+  await expect(blocks.nth(1).locator(".assistant-snippet")).toHaveCount(1);
+  await expect(page.locator(".assistant-consultations > summary")).toHaveText(
+    "4 consultations",
+  );
 });

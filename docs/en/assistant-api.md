@@ -36,7 +36,7 @@ Omitting `api_token` preserves it; `null` deletes it; a string must contain 10�
 
 Memory sources, dates and identifiers are assigned by the server. Messages contain `role`, `content`, `status`, `snippets`, `run_id` and creation time. Reply states are `running`, `complete`, `interrupted`, `failed`. Deleting a conversation cascades to its messages, runs, events and operations; the forgetting option separately controls memories.
 
-Version 1 snippets retain each operation’s complete result in `data.entity`, the boolean `data.read_only` flag and, for previews, validated arguments. Reads, including discovery and LifeOS capabilities, remain in messages; the latest non-empty read is visible (or the latest if all are empty) and grouping other reads is a frontend presentation. Confirmation replaces the same snippet ID in place. There is no SQL migration or confirmation contract change; business API pagination limits still apply. Decimal API quantities retain their precision; only their display is formatted.
+Version 1 snippets retain complete results in `data.entity`, `data.read_only` and validated preview arguments. Answer cards are those referenced in `answer_blocks`; other reads stay under Consultations. Confirmation replaces the same snippet identifier. The shared snippet contract and confirmation routes are unchanged; business pagination limits and decimal precision still apply.
 
 ## Streaming and idempotency
 
@@ -146,3 +146,22 @@ Every `delegate_<application>` call creates a fresh specialist, including repeat
 `tasks.get_context` maps to `GET /tasks/context`. `tasks.list_tasks` also exposes `ids`, `include_archived`, `due_start`, `due_end` and `include_overdue`; its output retains `query` for refresh and pagination. `list_agenda` reproduces saved Upcoming preferences; an independent period request uses `list_tasks`. See [contracts and examples](api.md#tasks-structure-and-searches-for-life-ai).
 
 Snippets remain version 1; the domain renderer fetches objects through the Tasks API. Human clicks call those routes with session/CSRF and versions, without a model request or a new AI operation. The Tasks service records business events and progression; the original conversation receipt remains unchanged. Old cards without `query` refresh only their references. Previews have no business actions: they still use `POST /operations/{id}/confirm`. Click-based archives and batches have their own confirmation dialog.
+
+## Text-to-card bindings
+
+`MessageOutput.answer_blocks` is nullable for older messages and text without receipts. A linked answer contains 1–16 `{text, application_id, snippet_ids}` blocks: nonempty text up to 12,000 characters per block, 24,000 overall, and at most 12 references per block. `content` is exactly the texts joined with two newlines. A general passage uses `application_id: null` and `snippet_ids: []`. A linked passage declares one application and references only its receipts in the same message, each at most once. Business entity IDs are not snippet IDs.
+
+The internal `present_answer` tool performs no business operation and is not a recursive HTTP capability. The server validates references and saves content/blocks in one authorized transaction. A call mixed with a delegation is rejected before any execution. Unbound prose receives at most two repair attempts without business tools; repeated invalid bindings end the run with `assistant.answer_unlinked`. Already completed mutations and previews remain available. Semantic accuracy remains a model limitation.
+
+SSE `message` events carry text and `answer_blocks` together; do not infer a card from snippet order or a `delta`. Coordinator drafts are held until validation. Progress events and receipts continue during processing. History GETs, replay and confirmation preserve bindings. Without a valid binding, show reads only under Consultations, never select a replacement card.
+
+```json
+{
+  "content": "Voici la liste demandée.",
+  "answer_blocks": [{
+    "text": "Voici la liste demandée.",
+    "application_id": "tasks",
+    "snippet_ids": ["11111111-1111-4111-8111-111111111111"]
+  }]
+}
+```

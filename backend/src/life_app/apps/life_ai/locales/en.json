@@ -58,5 +58,6 @@
   "source_expired": "This unsent source expired after 24 hours. Import it again.",
   "source_import_cancelled": "The import was cancelled or your session changed.",
   "source_removed": "This source’s content has been removed.",
-  "source_active_document": "This PDF contains unsupported active content or embedded files."
+  "source_active_document": "This PDF contains unsupported active content or embedded files.",
+  "answer_unlinked": "The answer could not be linked to its results. Consultations and saved actions remain available. You can try again."
 }
