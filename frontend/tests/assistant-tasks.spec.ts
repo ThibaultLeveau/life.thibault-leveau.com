@@ -182,6 +182,10 @@ async function setup(page: Page, locale = "fr", theme = "light", count = 23) {
         rows = rows.filter((t) => !t.completed_at);
       if (url.searchParams.get("due") === "today")
         rows = rows.filter((t) => t.due_date === url.searchParams.get("today"));
+      if (url.searchParams.get("due") === "overdue")
+        rows = rows.filter(
+          (t) => !!t.due_date && t.due_date < url.searchParams.get("today")!,
+        );
       const offset = Number(url.searchParams.get("offset") || 0),
         limit = Number(url.searchParams.get("limit") || 20);
       return json({
@@ -582,9 +586,7 @@ test("création et duplication depuis un reçu unique restent visibles", async (
   await page.locator(".tasks-assistant-actions > summary").first().click();
   await page.getByRole("button", { name: "Dupliquer", exact: true }).click();
   await expect(page.locator(".tasks-assistant-list > li")).toHaveCount(3);
-  await expect(page.locator(".tasks-assistant-pagination")).toContainText(
-    "1–3 sur 3",
-  );
+  await expect(page.locator(".tasks-assistant-pagination")).toHaveCount(0);
   expect(data.writes.filter((w) => w.path === "/tasks")).toHaveLength(1);
   expect(data.writes.find((w) => w.path === "/tasks")?.body.status_id).toBe(
     status.id,
@@ -686,9 +688,7 @@ test("résoudre la dernière tâche d’une page revient à la page précédente
   await page
     .getByRole("button", { name: "Terminer « Tâche 21 »", exact: true })
     .click();
-  await expect(page.locator(".tasks-assistant-pagination")).toContainText(
-    "1–20 sur 20",
-  );
+  await expect(page.locator(".tasks-assistant-pagination")).toHaveCount(0);
   await expect(
     page.getByRole("button", {
       name: "Terminer « Lire dix pages »",
@@ -718,9 +718,7 @@ test("un ancien reçu paginé sans requête conserve ses références", async ({
       exact: true,
     }),
   ).toBeEnabled();
-  await expect(page.locator(".tasks-assistant-pagination")).toContainText(
-    "1–1 sur 1",
-  );
+  await expect(page.locator(".tasks-assistant-pagination")).toHaveCount(0);
 });
 
 test("archiver le dernier espace d’une page conserve une navigation utile", async ({
@@ -748,4 +746,132 @@ test("archiver le dernier espace d’une page conserve une navigation utile", as
   await expect(page.locator(".tasks-assistant-space").first()).toContainText(
     "Personnel",
   );
+});
+
+for (const locale of ["fr", "en"])
+  for (const count of [0, 1])
+    test(`carte compacte ${locale} ${count} tâche sur mobile sans commandes superflues`, async ({
+      page,
+    }, info) => {
+      await setup(page, locale, "dark", count);
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.goto("/ai?conversation=conversation-1");
+      const card = page.locator(".assistant-snippet");
+      await expect(card.locator(".tasks-assistant-results")).toHaveAttribute(
+        "aria-busy",
+        "false",
+      );
+      await expect(card.locator(".tasks-assistant-list > li")).toHaveCount(
+        count,
+      );
+      await expect(card.locator(".tasks-assistant-pagination")).toHaveCount(0);
+      await expect(card.locator(".assistant-card-expand")).toHaveCount(0);
+      await expect(card.locator("footer")).toHaveCount(0);
+      expect((await card.boundingBox())!.height).toBeLessThan(
+        count ? 230 : 160,
+      );
+      await expect(
+        card.getByRole("link", {
+          name: locale === "fr" ? "Ouvrir Tâches" : "Open Tasks",
+        }),
+      ).toHaveAttribute("href", "/tasks");
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await card.screenshot({
+        path: info.outputPath(`compact-${locale}-${count}.png`),
+      });
+    });
+
+test("une recherche des retards vide ne masque pas la tâche du jour et conserve ses propres filtres", async ({
+  page,
+}) => {
+  const data = await setup(page, "en", "dark", 1);
+  data.seed("conversation-1", [
+    data.card,
+    {
+      ...data.card,
+      id: "overdue-view",
+      data: {
+        title: "Search tasks",
+        read_only: true,
+        entity: {
+          items: [],
+          total: 0,
+          offset: 0,
+          limit: 100,
+          query: { due: "overdue", today: "2026-11-30", completed: false },
+        },
+      },
+    },
+  ]);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/ai?conversation=conversation-1");
+  const card = page.locator(".assistant-snippet");
+  await expect(card).toHaveCount(1);
+  const complete = card.getByRole("button", {
+    name: "Complete “Lire dix pages”",
+    exact: true,
+  });
+  await expect(complete).toBeEnabled();
+  await expect(card).toContainText("Today");
+  await expect(card.locator(".assistant-card-expand")).toHaveCount(0);
+  await page.locator(".assistant-consultations > summary").click();
+  const check = page.locator(".assistant-consultations .assistant-snippet");
+  await expect(check).toContainText("Overdue");
+  await expect(check).toContainText("No tasks match this view.");
+  await expect(
+    check.locator(".tasks-assistant-pagination, .assistant-card-expand"),
+  ).toHaveCount(0);
+  await complete.click();
+  await expect(
+    card.getByRole("button", { name: "Reopen “Lire dix pages”", exact: true }),
+  ).toBeEnabled();
+  expect(data.writes.filter((w) => w.path.endsWith("/complete"))).toHaveLength(
+    1,
+  );
+});
+
+test("l’agrandissement suit le contenu chargé, les actions et le redimensionnement", async ({
+  page,
+}) => {
+  const data = await setup(page, "fr", "light", 1);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/ai?conversation=conversation-1");
+  const card = page.locator(".assistant-snippet");
+  const toggle = card.locator(".assistant-card-expand");
+  await expect(card.locator(".tasks-assistant-results")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  await expect(toggle).toHaveCount(0);
+  data.tasks.push(
+    ...Array.from({ length: 3 }, (_, i) => ({
+      ...task(i + 1),
+      title: `Une tâche avec un titre très long qui occupe plusieurs lignes sur un petit écran ${i}`,
+    })),
+  );
+  await card.getByRole("button", { name: "Actualiser les données" }).click();
+  await expect(card.locator(".tasks-assistant-list > li")).toHaveCount(4);
+  await expect(toggle).toHaveCount(0);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expect(toggle).toBeVisible();
+  const body = card.locator(".assistant-snippet-body");
+  expect((await body.boundingBox())!.height).toBeLessThanOrEqual(360);
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  expect((await body.boundingBox())!.height).toBeGreaterThan(360);
+  await toggle.click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(toggle).toHaveCount(0);
+  data.tasks.splice(1);
+  await card.getByRole("button", { name: "Actualiser les données" }).click();
+  await expect(card.locator(".tasks-assistant-list > li")).toHaveCount(1);
+  await card.locator(".tasks-assistant-actions > summary").click();
+  await expect(
+    card.getByRole("button", { name: "Modifier la tâche" }),
+  ).toBeVisible();
 });

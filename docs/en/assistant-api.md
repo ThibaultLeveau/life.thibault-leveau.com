@@ -36,7 +36,7 @@ Omitting `api_token` preserves it; `null` deletes it; a string must contain 10�
 
 Memory sources, dates and identifiers are assigned by the server. Messages contain `role`, `content`, `status`, `snippets`, `run_id` and creation time. Reply states are `running`, `complete`, `interrupted`, `failed`. Deleting a conversation cascades to its messages, runs, events and operations; the forgetting option separately controls memories.
 
-Version 1 snippets retain each operation’s complete result in `data.entity`, the boolean `data.read_only` flag and, for previews, validated arguments. Reads, including discovery and LifeOS capabilities, remain in messages; the latest read is visible and grouping earlier reads is a frontend presentation. Confirmation replaces the same snippet ID in place. There is no SQL migration or confirmation contract change; business API pagination limits still apply. Decimal API quantities retain their precision; only their display is formatted.
+Version 1 snippets retain each operation’s complete result in `data.entity`, the boolean `data.read_only` flag and, for previews, validated arguments. Reads, including discovery and LifeOS capabilities, remain in messages; the latest non-empty read is visible (or the latest if all are empty) and grouping other reads is a frontend presentation. Confirmation replaces the same snippet ID in place. There is no SQL migration or confirmation contract change; business API pagination limits still apply. Decimal API quantities retain their precision; only their display is formatted.
 
 ## Streaming and idempotency
 
