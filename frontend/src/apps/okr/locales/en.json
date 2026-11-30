@@ -183,5 +183,10 @@
   "tree_more_other": "Show more ({{count}} remaining)",
   "tree_no_match": "Try another title or clear the filters to find your objectives.",
   "tree_empty_title": "Give your future a starting point",
-  "tree_empty_body": "Create an objective, then connect nearer-term steps using “Which objective does this support?”. Your tree will take shape here."
+  "tree_empty_body": "Create an objective, then connect nearer-term steps using “Which objective does this support?”. Your tree will take shape here.",
+  "view": "Objective view",
+  "list_view": "List",
+  "kanban_view": "Kanban",
+  "tree_canvas": "Objective map",
+  "tree_scroll_hint": "Scroll horizontally to explore the horizons. Open a title to see the details."
 }

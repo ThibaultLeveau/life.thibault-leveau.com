@@ -358,3 +358,7 @@ Après revue, CI et fusion, publier le main validé via `scripts/deploy.sh` avec
 ## Livraison de l’intégration Tâches / Life AI
 
 Après revue, contrôles, CI et fusion, publier le dernier `main` validé avec `scripts/deploy.sh` et sa sauvegarde habituelle. Aucun nouveau secret, service, dépendance ou migration. Vérifier les SHA des trois images, la révision, les sondes, `/ai`, `/tasks`, OpenAPI et guides FR/EN en HTTPS. Sur compte synthétique : contexte espaces/sections, période avec pagination, résolution/récurrence/annulation, édition, archivage/restauration, conflits, activation, cartes bornées/extensibles et mobile/clavier. Consigner sauvegarde, commit et résultats dans l’issue #112. Une simulation de fournisseur ne prouve pas un appel à un fournisseur réel.
+
+## Livraison des vues OKR compactes
+
+Publier le `main` validé avec `scripts/deploy.sh` et la sauvegarde habituelle. Aucune migration, dépendance ou configuration supplémentaire. Vérifier le SHA des trois images, les sondes et `/okr`, `/okr?tab=tree`, `/okr?tab=quarter` ainsi que les guides/API OKR FR/EN en HTTPS. Sur un compte synthétique, contrôler liste/kanban d’accueil, filtres, défilement horizontal local du kanban et de l’arbre, ouverture des détails et déplacement via API à 320 px. Consigner sauvegarde, commit et résultats dans l’issue #119.

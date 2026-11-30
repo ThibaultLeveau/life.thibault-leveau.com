@@ -23,7 +23,9 @@ try {
       timezoneId: 'Europe/Paris', viewport: { width: 1360, height: 920 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await mkdir(`${root}/${locale}`, { recursive: true });
+    const onlyOkr = process.env.LIFE_DOCS_ONLY === 'okr';
     const capture = async (name, route, prepare) => {
+      if (onlyOkr && !name.startsWith('okr-')) return;
       if (route) {
         const response = await page.goto(route, { waitUntil: 'networkidle' });
         if (!response?.ok()) throw new Error(`Capture ${name}: HTTP ${response?.status()}`);
@@ -104,6 +106,13 @@ try {
         start_date: today, due_date: day(20),
         key_results: [{ title: t('Séances de mobilité', 'Mobility sessions'), start: 0, target: 12, current: 4 }],
       });
+      for (const [title, domain, status] of [
+        [t('Une activité qui me ressemble', 'Work that feels like me'), 'professional', 'in_progress'],
+        [t('Garder du temps pour mes proches', 'Make time for loved ones'), 'personal', 'done'],
+      ]) {
+        const vision = await api('POST', '/okr/objectives', { title, domain, horizon: 'ten_year' });
+        await api('PUT', `/okr/objectives/${vision.id}/move`, { expected_version: vision.version, status, position: 0 });
+      }
       const rice = (await api('GET', '/recipes/ingredients?q=riz%20basmati')).items[0];
       const tomato = (await api('GET', '/recipes/ingredients?q=tomate')).items[0];
       const oil = (await api('GET', '/recipes/ingredients?q=huile')).items[0];
@@ -118,9 +127,9 @@ try {
       data = { space, tasks, tracker, program, goal, recipe, list, template };
       await writeFile(statePath, JSON.stringify(data));
     }
-    await captureAssistantTasks({ page, api, root, locale, today, endDate: day(7) });
+    if (!onlyOkr) await captureAssistantTasks({ page, api, root, locale, today, endDate: day(7) });
     if (process.env.LIFE_DOCS_ONLY === 'assistant-tasks') { await context.close(); continue; }
-    await captureWealth({api, page, capture, t, today});
+    if (!onlyOkr) await captureWealth({api, page, capture, t, today});
     await capture('general-library', '/applications');
     await capture('general-home', '/');
     await capture('life-ai', '/ai');
@@ -164,6 +173,10 @@ try {
     await capture('tracking-calendar-mobile', '/tracking?tab=calendar');
     await page.setViewportSize({ width: 320, height: 844 });
     await capture('okr-tree-mobile', '/okr?tab=tree');
+    await capture('okr-list-mobile', '/okr');
+    await capture('okr-kanban-mobile', null, async () => {
+      await page.getByRole('button', { name: 'Kanban', exact: true }).click();
+    });
     await page.setViewportSize({ width: 1360, height: 920 });
     await capture('technical-api', '/api/docs');
     await context.close();

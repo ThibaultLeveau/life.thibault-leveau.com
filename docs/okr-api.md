@@ -24,6 +24,10 @@ Préfixe `/api/v1/okr`. Session commune, propriétaire authentifié et applicati
 
 Les [règles progressives et dates d’un mois](okr.md) sont validées côté serveur. Une clôture exige tous les résultats clés atteints ; un objectif terminé doit être rouvert avant édition. La réouverture est un déplacement vers `in_progress` ou `backlog`. Les lectures ne distribuent pas de récompenses. Les événements et récompenses sont transactionnels avec la mutation.
 
+## Liste et kanban de l’accueil
+
+Les vues Liste et Kanban de chaque horizon utilisent `GET /api/v1/okr/objectives?archived=false`. Le kanban regroupe les réponses par `status` pour l’horizon et le domaine sélectionnés. Les changements de statut et d’ordre passent par `PUT /api/v1/okr/objectives/{id}/move` avec `expected_version`, `status` et `position`, comme dans le tableau trimestriel. La position s’applique à l’horizon et au statut complets, même si un filtre masque certains objectifs. Le choix Liste/Kanban et le défilement sont transitoires ; aucune préférence persistante ni nouvelle route.
+
 ## Reconstituer l’arbre des objectifs
 
 La vue `/okr?tab=tree` utilise les deux lectures existantes : `GET /api/v1/okr/objectives?archived=false` et `GET /api/v1/okr/objectives?archived=true`. Pour chaque objectif actif, suivez `parent_id` et conservez ses ancêtres, même archivés. Regroupez les enfants par identifiant de parent ; un `parent_id` nul définit une racine à son propre horizon. Les archives qui ne sont ancêtres d’aucun résultat actif ne sont pas affichées dans l’arbre.

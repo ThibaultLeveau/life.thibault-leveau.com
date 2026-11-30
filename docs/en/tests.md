@@ -113,6 +113,8 @@ Progression tests cover scales/levels/quests, concurrency/owners/calendars/DST/v
 
 HTTP tests cover progressive detail, parents, month boundaries/leap dates, rising/falling results, order/concurrency, quarter closure timezone, snapshots/reopen/unique rewards, owner/activation/archives/SQL/migration/loss refusal. Common tests cover routes/manifests/providers/translations/quests. Browser tests cover guided API/UI flow, board/retrospective/Tracking, drafts/errors/mobile/keyboard. Shared navigation includes OKR. Restore compares three tables and immutable events. Publication tests use an isolated account.
 
+`okr-tree.spec.ts` covers hierarchy, archived context, search, paginated branches, drafts and focus restoration. It also checks 188 × 58 px nodes, local horizontal keyboard/touch scrolling, the compact home list and kanban, preserved filters, API moves and 320 px/desktop layouts in FR/EN and light/dark/system themes. `LIFE_DOCS_ONLY=okr make docs-screenshots` regenerates only OKR screenshots using disposable accounts.
+
 ## Recipes and shopping {#recettes-et-courses}
 
 HTTP tests cover bilingual/private ingredients, decimals/servings/unit combination, partial purchases, templates/copies/archive/conflicts/metrics/XP/SQL/migration guard. Browser flows cover UI/API, network failures, drafts, desktop/mobile shopping. Shared navigation covers language/theme parity. Restore compares six tables/immutable journal; smoke covers public routes, private API rejection, guides and OpenAPI.

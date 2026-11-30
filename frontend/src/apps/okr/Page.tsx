@@ -11,6 +11,8 @@ import { ErrorMessage } from "../../shared/ui/Dialog";
 import { Icon, type IconName } from "../../shared/ui/Icon";
 import { okrApi } from "./api";
 import { Empty, LoadState } from "./components/common";
+import { ObjectiveBoard } from "./components/ObjectiveBoard";
+import { ObjectiveList } from "./components/ObjectiveList";
 import { ObjectiveCard } from "./components/ObjectiveCard";
 import { ObjectiveDetail } from "./components/ObjectiveDetail";
 import { ObjectiveEditor } from "./components/ObjectiveEditor";
@@ -20,7 +22,6 @@ import { quarterLabel, tr } from "./i18n";
 import {
   horizons,
   resultProgress,
-  statuses,
   type Domain,
   type Horizon,
   type Objective,
@@ -47,6 +48,7 @@ export function Page() {
   const [view, setView] = useState(readView),
     [mobile, setMobile] = useState(false),
     [revision, setRevision] = useState(0),
+    [layout, setLayout] = useState<"list" | "kanban">("list"),
     [horizon, setHorizon] = useState<Horizon>("ten_year"),
     [domain, setDomain] = useState<Domain | "all">("all"),
     [quarter, setQuarter] = useState(""),
@@ -54,7 +56,6 @@ export function Page() {
     [notice, setNotice] = useState("");
   const dirty = useRef(false),
     pending = useRef(false),
-    drag = useRef<string | null>(null),
     heading = useRef<HTMLHeadingElement>(null),
     index = useRef(0),
     restoring = useRef(false);
@@ -198,6 +199,9 @@ export function Page() {
     for (let y = year - 1; y <= year + 1; y++)
       for (let q = 1; q <= 4; q++) quarterOptions.add(`${y}-Q${q}`);
   }
+  const horizonObjectives = active.filter(
+    (o) => o.horizon === horizon && filter(o),
+  );
   const board = active.filter(
     (o) =>
       o.horizon === "quarterly" &&
@@ -253,7 +257,9 @@ export function Page() {
           open={mobile}
           onOpenChange={setMobile}
         />
-        <div className="okr-content">
+        <div
+          className={`okr-content ${!view.edit ? (view.tab === "horizons" ? "okr-home" : view.tab === "tree" ? "okr-tree-page" : "") : ""}`}
+        >
           <header className="okr-page-heading">
             <div>
               <p className="eyebrow">{tr("eyebrow")}</p>
@@ -276,7 +282,7 @@ export function Page() {
                   }}
                 >
                   <Icon name="plus" />
-                  {tr("new_objective")}
+                  <span>{tr("new_objective")}</span>
                 </button>
               )}
           </header>
@@ -323,7 +329,6 @@ export function Page() {
                 {view.tab === "tree" && (
                   <ObjectiveTree
                     objectives={all}
-                    today={settings.today}
                     domain={domain}
                     onDomainChange={setDomain}
                     onOpen={open}
@@ -396,8 +401,23 @@ export function Page() {
                         </button>
                       ))}
                     </div>
-                    <div className="okr-toolbar">
-                      <p>{tr(`guide_${horizon}`)}</p>
+                    <div className="okr-toolbar okr-home-toolbar">
+                      <div
+                        className="okr-view-switch"
+                        role="group"
+                        aria-label={tr("view")}
+                      >
+                        {(["list", "kanban"] as const).map((value) => (
+                          <button
+                            key={value}
+                            aria-pressed={layout === value}
+                            onClick={() => setLayout(value)}
+                          >
+                            <Icon name={value === "list" ? "list" : "board"} />
+                            {tr(value === "list" ? "list_view" : "kanban_view")}
+                          </button>
+                        ))}
+                      </div>
                       <label>
                         {tr("domain")}
                         <select
@@ -414,13 +434,27 @@ export function Page() {
                         </select>
                       </label>
                     </div>
-                    {active.filter((o) => o.horizon === horizon && filter(o))
-                      .length ? (
-                      <div className="okr-grid">
-                        {active
-                          .filter((o) => o.horizon === horizon && filter(o))
-                          .map(card)}
-                      </div>
+                    <p className="okr-horizon-guide">
+                      {tr(`guide_${horizon}`)}
+                    </p>
+                    {horizonObjectives.length ? (
+                      layout === "list" ? (
+                        <ObjectiveList
+                          objectives={horizonObjectives}
+                          onOpen={open}
+                        />
+                      ) : (
+                        <ObjectiveBoard
+                          objectives={horizonObjectives}
+                          all={all}
+                          horizon={horizon}
+                          today={settings.today}
+                          busy={action.busy || resource.loading}
+                          compact
+                          onOpen={open}
+                          onMove={move}
+                        />
+                      )
                     ) : (
                       <Empty
                         title={
@@ -477,82 +511,16 @@ export function Page() {
                         </select>
                       </label>
                     </div>
-                    <div className="okr-board">
-                      {statuses.map((status) => {
-                        const column = board.filter((o) => o.status === status);
-                        const fullColumn = active.filter(
-                          (o) =>
-                            o.horizon === "quarterly" && o.status === status,
-                        );
-                        const indexOf = (neighbor?: Objective) =>
-                          neighbor
-                            ? fullColumn.findIndex((o) => o.id === neighbor.id)
-                            : undefined;
-                        function drop(before?: Objective) {
-                          const o = active.find((o) => o.id === drag.current);
-                          drag.current = null;
-                          if (
-                            o &&
-                            o.id !== before?.id &&
-                            !action.busy &&
-                            !resource.loading
-                          ) {
-                            const remaining = fullColumn.filter(
-                              (item) => item.id !== o.id,
-                            );
-                            const position = before
-                              ? remaining.findIndex(
-                                  (item) => item.id === before.id,
-                                )
-                              : remaining.length;
-                            move(o, status, position);
-                          }
-                        }
-                        return (
-                          <section
-                            key={status}
-                            className={`okr-column is-${status}`}
-                            aria-label={tr(status)}
-                            onDragOver={(e) => e.preventDefault()}
-                            onDrop={(e) => {
-                              e.preventDefault();
-                              drop();
-                            }}
-                          >
-                            <header>
-                              <h2>
-                                <span />
-                                {tr(status)}
-                              </h2>
-                              <span>{column.length}</span>
-                            </header>
-                            {column.map((o, i) => (
-                              <ObjectiveCard
-                                key={o.id}
-                                objective={o}
-                                parent={all.find((p) => p.id === o.parent_id)}
-                                today={settings.today}
-                                quarter={shownQuarter}
-                                busy={action.busy || resource.loading}
-                                onOpen={() => open(o.id)}
-                                onMove={(target, pos) => move(o, target, pos)}
-                                onDrag={(id) => {
-                                  drag.current = id;
-                                }}
-                                onDrop={() => drop(o)}
-                                up={indexOf(column[i - 1])}
-                                down={indexOf(column[i + 1])}
-                              />
-                            ))}
-                            {!column.length && (
-                              <p className="okr-column-empty">
-                                {tr("empty_column")}
-                              </p>
-                            )}
-                          </section>
-                        );
-                      })}
-                    </div>
+                    <ObjectiveBoard
+                      objectives={board}
+                      all={all}
+                      horizon="quarterly"
+                      today={settings.today}
+                      quarter={shownQuarter}
+                      busy={action.busy || resource.loading}
+                      onOpen={open}
+                      onMove={move}
+                    />
                   </>
                 )}
                 {view.tab === "achievements" && (
