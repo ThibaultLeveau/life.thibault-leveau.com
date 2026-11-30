@@ -8,7 +8,7 @@ Users configure provider, model and token in settings; never invent credentials,
 
 On a synthetic account, check FR/EN Home/history, token save/masking/removal, sourced memory then correction/forgetting/disable, reads and writes in every application, preview/confirmation/conflict, conversation archive/restore, interruption and reload without duplicated writes. Check mid-turn application disablement and session expiry, direct applications, themes, keyboard, reduced motion and 320 px mobile. Test [restoration and rotation](sauvegardes.md#migration-0015-assistant) on a disposable database.
 
-Compare the running image SHA and Alembic revision; verify probes, `/`, `/settings`, `/applications`, all five application routes, OpenAPI, `/documentation/assistant/`, `/documentation/en/assistant/` and both API references over HTTPS. Record backup, SHA, revision and results in issue #85; never report an unexecuted check as successful.
+Compare the running image SHA and Alembic revision; verify probes, `/`, `/settings`, `/applications`, every business application's routes, OpenAPI, `/documentation/assistant/`, `/documentation/en/assistant/` and both API references over HTTPS. Record backup, SHA, revision and results in issue #85; never report an unexecuted check as successful.
 
 ### Provider outbound HTTPS {#sortie-https-des-fournisseurs}
 

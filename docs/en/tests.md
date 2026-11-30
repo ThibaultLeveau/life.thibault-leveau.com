@@ -142,7 +142,7 @@ Existing Sport scenarios explicitly open compact menus and options while retaini
 
 ## AI assistant
 
-The `test_assistant*.py` suites cover private routes, memory and history, atomic receipts, confirmations and adapters for all five applications. Contract tests compare capabilities against HTTP routes; domain tests verify ownership, versions, archives, history and that adapters do not commit. The `lifeos` specialist also exposes shared library, preferences, progression and integration operations.
+The `test_assistant*.py` suites and domain integration tests cover private routes, memory and history, atomic receipts, confirmations and adapters for all six business applications, including Wealth. Contract tests compare capabilities against HTTP routes; domain tests verify ownership, versions, archives, history and that adapters do not commit. The `lifeos` specialist also exposes shared library, preferences, progression and integration operations.
 
 `test_assistant_memory.py` checks explicit FR/EN refusals, sensitivity guards independent of the model flag and stopping after automatic correction. `test_assistant_compaction.py` checks complete-message batches, split oversized messages, the last message actually covered and preservation after interruption.
 

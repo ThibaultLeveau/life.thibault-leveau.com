@@ -164,7 +164,7 @@ Les anciens parcours Sport ouvrent explicitement les menus et options compacts ;
 
 ## Assistant IA
 
-Les suites `test_assistant*.py` couvrent les routes privées, la mémoire et l’historique, les reçus atomiques, les confirmations et les adaptations des cinq applications. Les tests de contrats comparent les capacités aux routes HTTP et les tests métier vérifient isolation, versions, archives, historique et absence de commit dans les adaptateurs. Le spécialiste `lifeos` expose aussi les opérations communes de bibliothèque, préférences, progression et intégrations.
+Les suites `test_assistant*.py` et les tests d’intégration métier couvrent les routes privées, la mémoire et l’historique, les reçus atomiques, les confirmations et les adaptations des six applications métier, dont Patrimoine. Les tests de contrats comparent les capacités aux routes HTTP et les tests métier vérifient isolation, versions, archives, historique et absence de commit dans les adaptateurs. Le spécialiste `lifeos` expose aussi les opérations communes de bibliothèque, préférences, progression et intégrations.
 
 Les régressions `test_assistant_memory.py` contrôlent les refus explicites FR/EN, les gardes sensibles indépendants du booléen modèle et l’arrêt après correction automatique. `test_assistant_compaction.py` vérifie les groupes de messages entiers, les grands messages découpés, le dernier message réellement couvert et la conservation après interruption.
 
