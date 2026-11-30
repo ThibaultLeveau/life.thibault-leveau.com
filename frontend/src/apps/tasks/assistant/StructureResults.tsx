@@ -48,6 +48,12 @@ export function StructureResults({
     return () => window.removeEventListener("life-data-changed", refresh);
   }, []);
   const data = resource.data;
+  useEffect(() => {
+    if (data && !resource.loading && offset > 0 && offset >= data.total)
+      setOffset(
+        Math.max(0, Math.ceil(data.total / data.limit) - 1) * data.limit,
+      );
+  }, [data, resource.loading, offset]);
   const locked = action.busy || resource.loading;
   if (tasks)
     return (

@@ -108,10 +108,12 @@ async function setup(page: Page, locale = "fr", theme = "light", count = 23) {
           ? w.id === id
           : !!w.archived_at === (url.searchParams.get("archived") === "true"),
       );
+      const offset = Number(url.searchParams.get("offset") || 0);
+      const items = list.slice(offset, offset + 20);
       return json({
-        workspaces: list,
+        workspaces: items,
         sections: sections.filter((s) =>
-          list.some((w) => w.id === s.workspace_id),
+          items.some((w) => w.id === s.workspace_id),
         ),
         statuses: state.completedStatusFirst
           ? [
@@ -126,7 +128,7 @@ async function setup(page: Page, locale = "fr", theme = "light", count = 23) {
           : [status],
         labels: [],
         total: list.length,
-        offset: 0,
+        offset,
         limit: 20,
       });
     }
@@ -651,9 +653,9 @@ test("renommer un espace archivé conserve son parent archivé", async ({
     .getByRole("button", { name: "Modifier l’espace", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("combobox", { name: "Espace parent", exact: true })).toHaveValue(
-    space.id,
-  );
+  await expect(
+    dialog.getByRole("combobox", { name: "Espace parent", exact: true }),
+  ).toHaveValue(space.id);
   await dialog.getByLabel("Nom", { exact: true }).fill("Projet conservé");
   await dialog
     .getByRole("button", { name: "Enregistrer", exact: true })
@@ -718,5 +720,32 @@ test("un ancien reçu paginé sans requête conserve ses références", async ({
   ).toBeEnabled();
   await expect(page.locator(".tasks-assistant-pagination")).toContainText(
     "1–1 sur 1",
+  );
+});
+
+test("archiver le dernier espace d’une page conserve une navigation utile", async ({
+  page,
+}) => {
+  const data = await setup(page, "fr", "light", 1);
+  for (let i = 1; i <= 20; i++)
+    data.workspaces.push({ ...space, id: `space-${i}`, name: `Espace ${i}` });
+  data.seed("conversation-1", [
+    {
+      ...data.card,
+      kind: "get_context",
+      data: { title: "Espaces", read_only: true, entity: {} },
+    },
+  ]);
+  await page.goto("/ai?conversation=conversation-1");
+  await page.getByRole("button", { name: "Suivant", exact: true }).click();
+  await expect(page.locator(".tasks-assistant-space")).toHaveCount(1);
+  await page.getByRole("button", { name: "Archiver", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Confirmer", exact: true })
+    .click();
+  await expect(page.locator(".tasks-assistant-space")).toHaveCount(20);
+  await expect(page.locator(".tasks-assistant-space").first()).toContainText(
+    "Personnel",
   );
 });
