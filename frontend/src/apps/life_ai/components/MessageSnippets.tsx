@@ -3,7 +3,7 @@ import { tr } from "../i18n";
 import { Icon } from "../../../shared/ui/Icon";
 import type { ApplicationModule } from "../../../platform/applications/definition";
 import type { Snippet } from "../types";
-import { record } from "../../../platform/assistant/snippets";
+import { entities, record } from "../../../platform/assistant/snippets";
 import { SnippetHost } from "./SnippetHost";
 export function MessageSnippets({
   snippets,
@@ -29,9 +29,11 @@ export function MessageSnippets({
       item.schema_version === 1 &&
       record(item.data).read_only === true,
   );
-  // Keep the latest useful read visible, even when no mutation was requested.
-  // Earlier discovery calls remain available without taking over the conversation.
-  const latestRead = consultations.at(-1);
+  // A later empty check must not hide an earlier result used in the answer.
+  // Keep all reads available, including empty checks, with their original filters.
+  const latestRead =
+    [...consultations].reverse().find((item) => entities(item).length > 0) ??
+    consultations.at(-1);
   const earlierReads = consultations.filter((item) => item !== latestRead);
   const changes = snippets.filter((item) => !consultations.includes(item));
   const extraPreview = changes.some(
