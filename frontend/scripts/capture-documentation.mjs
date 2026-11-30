@@ -1,6 +1,7 @@
 // Real screenshots of synthetic accounts. Run via scripts/capture-documentation.sh.
 import { captureWealth } from './capture-wealth.mjs';
 import { chromium, expect } from '@playwright/test';
+import { captureAssistantTasks } from './capture-assistant-tasks.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const baseURL = process.env.LIFE_DOCS_URL;
@@ -34,7 +35,7 @@ try {
       await page.screenshot({ path: `${root}/${locale}/${name}.png`, animations: 'disabled', fullPage: name.endsWith('settings') || name.startsWith('okr-tree') || name === 'wealth-overview' });
       console.log(`${locale}/${name}.png`);
     };
-    await capture('general-login', '/tasks');
+    if (process.env.LIFE_DOCS_ONLY !== 'assistant-tasks') await capture('general-login', '/tasks');
     const login = await context.request.post('/api/v1/auth/session', { data: {
       username: `documentation-${locale}`, password: 'synthetic-documentation-password' } });
     if (!login.ok()) throw new Error('Synthetic login failed');
@@ -117,6 +118,8 @@ try {
       data = { space, tasks, tracker, program, goal, recipe, list, template };
       await writeFile(statePath, JSON.stringify(data));
     }
+    await captureAssistantTasks({ page, api, root, locale, today, endDate: day(7) });
+    if (process.env.LIFE_DOCS_ONLY === 'assistant-tasks') { await context.close(); continue; }
     await captureWealth({api, page, capture, t, today});
     await capture('general-library', '/applications');
     await capture('general-home', '/');

@@ -163,3 +163,9 @@ Migration and atomic credential rotation run on real PostgreSQL. Container accep
 ## Wealth scenarios
 
 `backend/tests/test_wealth.py` covers cents, month-end schedules, interest, corrections, atomicity, idempotency, ownership, activation, constraints and downgrade. `frontend/tests/wealth.spec.ts` covers bulk entry, inline types, estimates/corrections, removal/restoration, drafts/errors/conflicts and FR/EN/themes at 320 px. Shared suites check navigation and documentation; container tests compare all four restored tables and check triggers. Wealth screenshots use only the documentation generator’s fictional accounts.
+
+## Tasks / Life AI integration
+
+`test_assistant_task_views.py` checks paginated metadata, owners, activation, period filters and effective archives. `assistant-tasks.spec.ts` covers FR/EN cards, light/dark/system themes and 320/1440 px, completion without duplicate writes, recurrence/undo, conflicts, drafts, editing, archiving/restoration, structure, pagination and errors. Browser fixtures substitute network responses; HTTP tests use real PostgreSQL.
+
+`LIFE_DOCS_ONLY=assistant-tasks make docs-screenshots` regenerates only the six affected captures. Tasks data comes from the real API on a disposable database. `capture-assistant-tasks.mjs` presents a synthetic conversation receipt without a model request; captures prove rendering, not provider response quality. Supply a local `LD_LIBRARY_PATH` only when Chromium libraries are not installed on the host.

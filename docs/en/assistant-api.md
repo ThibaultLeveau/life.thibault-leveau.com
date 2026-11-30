@@ -36,7 +36,7 @@ Omitting `api_token` preserves it; `null` deletes it; a string must contain 10�
 
 Memory sources, dates and identifiers are assigned by the server. Messages contain `role`, `content`, `status`, `snippets`, `run_id` and creation time. Reply states are `running`, `complete`, `interrupted`, `failed`. Deleting a conversation cascades to its messages, runs, events and operations; the forgetting option separately controls memories.
 
-Version 1 snippets retain each operation’s complete result in `data.entity`, the boolean `data.read_only` flag and, for previews, validated arguments. Reads, including discovery and LifeOS capabilities, remain in messages; their collapsed grouping is a frontend presentation. Confirmation replaces the same snippet ID in place. There is no SQL migration or confirmation contract change; business API pagination limits still apply. Decimal API quantities retain their precision; only their display is formatted.
+Version 1 snippets retain each operation’s complete result in `data.entity`, the boolean `data.read_only` flag and, for previews, validated arguments. Reads, including discovery and LifeOS capabilities, remain in messages; the latest read is visible and grouping earlier reads is a frontend presentation. Confirmation replaces the same snippet ID in place. There is no SQL migration or confirmation contract change; business API pagination limits still apply. Decimal API quantities retain their precision; only their display is formatted.
 
 ## Streaming and idempotency
 
@@ -140,3 +140,9 @@ print(transcript.json()["text"])  # Review before sending to chat.
 The `tasks.import_tasks` capability maps to `POST /tasks/import`, with arguments `{ "payload": { "tasks": [<TaskCreate>, …] } }`. It always requires a preview and confirmation, even with `propose=false`. The preview contains every task and destination and persists no creations. Confirmation rechecks ownership, activation and a fingerprint of destination metadata (workspaces, sections, statuses, labels), then atomically runs the same services as the API. Changed destination metadata returns 409. The receipt prevents duplicate creation on repeated or concurrent confirmation.
 
 Every `delegate_<application>` call creates a fresh specialist, including repeated calls for the same application. Dependencies use only identifiers from confirmed results; simulated preview identifiers are not passed as created objects. Configurable global budgets are shared; local limits are 24 exchanges per specialist and 16 for the coordinator. See [Configuration](configuration.md).
+
+## Interactive Tasks cards
+
+`tasks.get_context` maps to `GET /tasks/context`. `tasks.list_tasks` also exposes `ids`, `include_archived`, `due_start`, `due_end` and `include_overdue`; its output retains `query` for refresh and pagination. `list_agenda` reproduces saved Upcoming preferences; an independent period request uses `list_tasks`. See [contracts and examples](api.md#tasks-structure-and-searches-for-life-ai).
+
+Snippets remain version 1; the domain renderer fetches objects through the Tasks API. Human clicks call those routes with session/CSRF and versions, without a model request or a new AI operation. The Tasks service records business events and progression; the original conversation receipt remains unchanged. Old cards without `query` refresh only their references. Previews have no business actions: they still use `POST /operations/{id}/confirm`. Click-based archives and batches have their own confirmation dialog.

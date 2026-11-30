@@ -244,3 +244,7 @@ Une ancienne image expose le chat sans contrôle Life AI. Le downgrade refuse to
 ## Patrimoine
 
 La migration additive `0021_wealth` ajoute quatre tables et le trigger d’immutabilité des relevés, sans modifier les anciennes tables. Le dump PostgreSQL existant inclut automatiquement types, comptes/dettes retirés, échéanciers, versions, reçus et corrections. Conserver l’image et sa sauvegarde avant migration. Tester une restauration sur une base isolée : comparer intégralement les quatre tables, consulter les anciens relevés, vérifier le refus de réécriture et désactiver/réactiver sans perte. Le downgrade refuse toute donnée Patrimoine, même un simple réglage de types. Une ancienne image n’annule pas cette migration et peut refuser sa révision ; ne pas la redémarrer après publication sans restauration explicite et coordonnée d’une sauvegarde compatible. Les écritures des anciennes applications restent compatibles pendant la migration additive.
+
+## Cartes Tâches dans Life AI
+
+Aucune migration ni nouveau stockage. Le dump existant conserve tâches, événements, conversations et reçus. Les métadonnées et filtres supplémentaires sont des champs de réponse et, éventuellement, du JSON de reçu ; une ancienne image peut ignorer ces champs. Après restauration, les cartes relisent les versions et activations restaurées. Les brouillons, sélections et expansions ne sont pas restaurés. Ne rejouer aucune écriture depuis un reçu.

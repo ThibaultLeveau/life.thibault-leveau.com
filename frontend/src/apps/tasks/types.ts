@@ -33,6 +33,10 @@ export interface Label {
   color: string;
 }
 export interface Task {
+  workspace_name?: string;
+  section_name?: string | null;
+  status_name?: string;
+  parent_archived?: boolean;
   id: string;
   workspace_id: string;
   section_id: string | null;
@@ -160,3 +164,36 @@ export type TaskImportItem = Pick<Task, "title" | "workspace_id"> &
       | "label_ids"
     >
   > & { status_id?: string | null };
+
+export interface TaskQuery {
+  ids?: string[];
+  include_archived?: boolean;
+  workspace_id?: string | null;
+  section_id?: string | null;
+  status_id?: string | null;
+  priority?: number | null;
+  label_id?: string | null;
+  search?: string;
+  completed?: boolean | null;
+  archived?: boolean;
+  due?: ViewSettings["due"];
+  today?: string | null;
+  due_start?: string | null;
+  due_end?: string | null;
+  include_overdue?: boolean;
+  sort?: ViewSettings["sort"];
+}
+export interface TaskResultPage extends Page<Task> {
+  query?: TaskQuery | null;
+}
+export interface TaskContext {
+  workspace_id?: string | null;
+  archived?: boolean;
+  workspaces: Workspace[];
+  sections: Section[];
+  statuses: Status[];
+  labels: Label[];
+  total: number;
+  offset: number;
+  limit: number;
+}

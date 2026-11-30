@@ -251,6 +251,20 @@ def import_precondition(context, payload):
 provider = ActionProvider(
     actions=(
         action(
+            "get_context",
+            "Lire en un appel les espaces paginés, sections, statuts et étiquettes avec leurs "
+            "identifiants. Commencer ici pour créer, organiser ou retrouver une destination ; "
+            "workspace_id cible un espace précis / Read workspace structure efficiently.",
+            "GET",
+            "/tasks/context",
+            lambda c, p: svc.task_context(c.db, c.user, **p.model_dump()),
+            s.TaskContext,
+            workspace_id=(UUID | None, None),
+            archived=(bool, False),
+            offset=(int, Field(0, ge=0)),
+            limit=(int, Field(20, ge=1, le=50)),
+        ),
+        action(
             "parse_schedule",
             "Analyser dates/récurrences FR/EN sans écriture / Parse schedule.",
             "POST",
@@ -292,7 +306,8 @@ provider = ActionProvider(
         ),
         action(
             "list_agenda",
-            "Tâches à venir paginées / List upcoming tasks; pass the local today date.",
+            "Reproduire la vue À venir avec ses préférences enregistrées ; utiliser list_tasks "
+            "pour une demande de dates indépendante / Saved upcoming view; pass local today.",
             "GET",
             "/agenda/tasks",
             lambda c, p: svc.agenda_tasks(c.db, c.user, p.today or date.today(), p.offset, p.limit),
@@ -353,7 +368,9 @@ provider = ActionProvider(
         ),
         action(
             "archive_workspace",
-            "Archiver ou restaurer un espace / Archive or restore workspace.",
+            "Supprimer de façon réversible (archiver) ou restaurer un espace. "
+            "Archiver les sous-espaces actifs d’abord ; restaurer le parent d’abord "
+            "/ Archive or restore workspace.",
             "PATCH",
             "/workspaces/{workspace_id}",
             lambda c, p: patch_workspace(
@@ -411,7 +428,8 @@ provider = ActionProvider(
         ),
         action(
             "archive_section",
-            "Archiver ou restaurer une section / Archive or restore section.",
+            "Supprimer de façon réversible (archiver) ou restaurer une section "
+            "et masquer ses tâches sans effacer leurs données / Archive or restore section.",
             "PATCH",
             "/workspaces/{workspace_id}/sections/{section_id}",
             lambda c, p: svc.update_section(
@@ -549,11 +567,16 @@ provider = ActionProvider(
         ),
         action(
             "list_tasks",
-            "Rechercher les tâches avec filtres et pagination / Search tasks.",
+            "Afficher une liste interactive de tâches. Pour aujourd’hui : due=today, "
+            "completed=false, today=date locale du contexte ; pour une période explicite, "
+            "due_start et due_end inclusifs, include_overdue optionnel. N’altère aucune "
+            "préférence. Lire query/total et paginer si nécessaire / Search interactive tasks.",
             "GET",
             "/tasks",
             lambda c, p: svc.list_tasks(c.db, c.user, **p.model_dump()),
             s.TaskPage,
+            ids=(list[UUID], Field(default_factory=list, max_length=200)),
+            include_archived=(bool, False),
             workspace_id=(UUID | None, None),
             section_id=(UUID | None, None),
             status_id=(UUID | None, None),
@@ -564,6 +587,9 @@ provider = ActionProvider(
             archived=(bool, False),
             due=(Literal["all", "overdue", "today", "upcoming", "none"], "all"),
             today=(date | None, None),
+            due_start=(date | None, None),
+            due_end=(date | None, None),
+            include_overdue=(bool, False),
             sort=(Literal["manual", "priority", "due_date"], "manual"),
             offset=(int, Field(0, ge=0)),
             limit=(int, Field(100, ge=1, le=200)),
@@ -637,7 +663,8 @@ provider = ActionProvider(
         ),
         action(
             "archive_task",
-            "Archiver ou restaurer une tâche / Archive or restore task.",
+            "Supprimer de façon réversible (archiver) ou restaurer une tâche ; "
+            "préserver historique et dates / Archive or restore task.",
             "PATCH",
             "/tasks/{task_id}",
             lambda c, p: task_change(
@@ -705,6 +732,7 @@ provider = ActionProvider(
 
 provider = provider.with_labels(
     {
+        "get_context": ("Espaces et sections", "Workspaces and sections"),
         "parse_schedule": ("Comprendre une échéance", "Interpret a due date"),
         "preview_schedule": ("Aperçu des prochaines occurrences", "Preview upcoming occurrences"),
         "get_agenda_settings": ("Réglages À venir", "Upcoming view settings"),

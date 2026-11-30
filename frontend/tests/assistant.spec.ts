@@ -1506,7 +1506,7 @@ test("un aperçu d’import compact permet de consulter les dix tâches complèt
     page.getByRole("button", { name: "Confirmer ce changement" }),
   ).toBeVisible();
   const targetText = page
-    .locator(".assistant-snippet > p")
+    .locator(".assistant-snippet-body > p")
     .filter({ hasText: "Éléments concernés" });
   const targetToggle = targetText.getByRole("button", {
     name: "Lire le texte complet",

@@ -257,3 +257,7 @@ The nine `assistant_*` tables retain names, keys, constraints, dates and data. T
 ## Wealth
 
 `wealth_portfolios` stores the owner version; `wealth_types` stores personal types/categories; `wealth_items` stores account/debt identities, confirmed BIGINT cent balances, dates, JSONB schedules and logical removal; `wealth_reports` stores immutable JSONB snapshots, dates, revisions, notes and idempotency key/hash. Composite foreign keys prohibit cross-owner type references. SQL checks enforce names, kinds/categories, money bounds, nonnegative debt, minimum schedule structure and unique receipts. A trigger rejects report UPDATE/DELETE. Writes use the existing owner lock and global version. Corrections append revisions; charts select the latest per date. Removing types/items preserves snapshots. GET has no side effects, including virtual default types before the first write. [API](wealth-api.md).
+
+## Current state in Tasks cards
+
+`TaskPage.query` filters and presentation context (`workspace_name`, `section_name`, `status_name`, `parent_archived`) are computed on read, with no new columns or preferences. An AI receipt JSON may retain this snapshot; interactive cards fetch current data without modifying the receipt. Clicks record ordinary business events and rewards; completion, recurrence, reopening, archiving and restoration keep their invariants. Drafts, selection, pagination and expansion are transient React state, never browser storage.

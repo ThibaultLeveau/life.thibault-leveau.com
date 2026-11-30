@@ -252,10 +252,46 @@ class TaskOutput(Schema):
     updated_at: datetime
     completed_at: datetime | None
     archived_at: datetime | None
+    workspace_name: str = ""
+    section_name: str | None = None
+    status_name: str = ""
+    parent_archived: bool = False
+
+
+class TaskQuery(Schema):
+    ids: list[UUID] = Field(default_factory=list, max_length=200)
+    include_archived: bool = False
+    workspace_id: UUID | None = None
+    section_id: UUID | None = None
+    status_id: UUID | None = None
+    priority: int | None = Field(None, ge=1, le=4)
+    label_id: UUID | None = None
+    search: str = Field("", max_length=500)
+    completed: bool | None = None
+    archived: bool = False
+    due: Literal["all", "overdue", "today", "upcoming", "none"] = "all"
+    today: date | None = None
+    due_start: date | None = None
+    due_end: date | None = None
+    include_overdue: bool = False
+    sort: Literal["manual", "priority", "due_date"] = "manual"
 
 
 class TaskPage(Schema):
     items: list[TaskOutput]
+    total: int
+    offset: int
+    limit: int
+    query: TaskQuery | None = None
+
+
+class TaskContext(Schema):
+    workspace_id: UUID | None = None
+    archived: bool = False
+    workspaces: list[WorkspaceOutput]
+    sections: list[SectionOutput]
+    statuses: list[StatusOutput]
+    labels: list[LabelOutput]
     total: int
     offset: int
     limit: int

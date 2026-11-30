@@ -473,3 +473,30 @@ One transaction covers tasks, labels, events and progression: any error rolls ba
 ## Wealth API
 
 Accounts, debts, types, atomic reports, projections and corrections are available under `/api/v1/wealth`. See [contracts and examples](wealth-api.md).
+
+## Tasks structure and searches for Life AI
+
+`GET /api/v1/tasks/context` accepts optional `workspace_id`, `archived=false`, `offset=0` and `limit=20` (1–50). Output includes `workspaces`, `sections`, `statuses`, `labels`, `total`, `offset`, `limit`, and `workspace_id`/`archived` to preserve scope. Archived sections are included for restoration. Without an ID, `archived` selects active or archived workspaces; an explicit `workspace_id` also allows an archived workspace. Metadata is limited to workspaces on the page, with owner and Tasks activation checks: 401 without session, 403 disabled, 404 foreign/missing workspace, 422 invalid bounds. No task or preference is changed.
+
+`GET /tasks` now returns `query`, the resolved search filters, alongside `{items,total,offset,limit}`. Its `today` is an explicit date. Reuse those filters with a new `offset` to preserve scope. Supply `due_start` and `due_end` together in chronological order; boundaries are inclusive, otherwise 422. `include_overdue=true` adds open tasks before `today` to the period. Filters remain combinable; use `due=all` for an explicit period. `/agenda/tasks` also exposes resolved filters without changing saved preferences.
+
+`ids=UUID1&ids=UUID2` restricts the search to these tasks (maximum 200 UUIDs). `include_archived=true` includes active and effectively archived records, taking precedence over `archived`. Batch reads remain owner-scoped; foreign IDs are omitted. An empty ID list applies no filter. Task outputs add `workspace_name`, `section_name`, `status_name` and `parent_archived`, derived from current structure without modifying the task or its version.
+
+Example using an `httpx` client already authenticated with session cookies and `X-CSRF-Token`:
+
+```python
+context = client.get("/api/v1/tasks/context", params={"limit": 20})
+context.raise_for_status()
+page = client.get("/api/v1/tasks", params={
+    "due": "today", "today": "2026-11-30", "completed": False, "limit": 20,
+})
+page.raise_for_status()
+if page.json()["items"]:
+    task = page.json()["items"][0]
+    done = client.post(f"/api/v1/tasks/{task['id']}/complete", json={
+        "expected_version": task["version"],
+    })
+    done.raise_for_status()  # Recurrence may leave the task open with its next date.
+```
+
+Adapt the date to the desired local day. New reads have no business side effects; mutations, CSRF, 409 conflicts and history retain their existing contracts. Cards use 20 per page; the API still allows up to 200 tasks per page.

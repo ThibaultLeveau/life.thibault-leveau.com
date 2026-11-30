@@ -185,3 +185,9 @@ Les migrations et la rotation atomique des credentials sont vérifiées sur Post
 ## Parcours Patrimoine
 
 `backend/tests/test_wealth.py` couvre centimes, échéances de fin de mois, intérêts, corrections, atomicité, idempotence, propriétaires, activation, contraintes et downgrade. `frontend/tests/wealth.spec.ts` vérifie saisie groupée, types dans le formulaire, estimation/correction, retrait/réintégration, brouillons/erreurs/conflits et FR/EN/thèmes à 320 px. Les parcours partagés vérifient navigation et documentation ; le test de conteneur compare les quatre tables après restauration et contrôle les triggers. Les captures Patrimoine utilisent uniquement les comptes fictifs du générateur documentaire.
+
+## Intégration Tâches / Life AI
+
+`test_assistant_task_views.py` vérifie les métadonnées paginées, propriétaires, activation, périodes/filtres et archives effectives. `assistant-tasks.spec.ts` couvre les cartes en FR/EN, thèmes clair/sombre/système et 320/1440 px, résolution sans double écriture, récurrence/annulation, conflits, brouillons, édition, archivage/restauration, structure, pagination et erreurs. Les fixtures remplacent le réseau, les tests HTTP utilisent PostgreSQL réel.
+
+`LD_LIBRARY_PATH=… LIFE_DOCS_ONLY=assistant-tasks make docs-screenshots` régénère uniquement les six captures concernées ; omettre `LD_LIBRARY_PATH` si les bibliothèques Chromium sont installées sur l’hôte. Les données Tâches viennent de l’API réelle sur base jetable. `capture-assistant-tasks.mjs` présente un reçu de conversation synthétique sans appel LLM ; ces captures prouvent le rendu, pas la qualité d’une réponse fournisseur.

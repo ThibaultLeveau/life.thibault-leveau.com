@@ -2,6 +2,7 @@ import {
   Component,
   Suspense,
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactNode,
@@ -54,6 +55,8 @@ export function SnippetHost({
   onBusy?: (id: string, busy: boolean) => void;
 }) {
   const { items } = useApplications();
+  const [expanded, setExpanded] = useState(false);
+  const contentId = useId();
   const [snippet, setSnippet] = useState(initial);
   const [syncError, setSyncError] = useState(false);
   const alive = useRef(true);
@@ -130,64 +133,84 @@ export function SnippetHost({
         <p className="muted">{tr("assistant_snippet_unknown")}</p>
       ) : (
         <>
-          {text(data.summary) && <p className="muted">{text(data.summary)}</p>}
-          {(data.effect === "archive" || data.effect === "restore") && (
-            <p className="muted small-text">
-              {tr(
-                data.effect === "archive"
-                  ? "assistant_effect_archive"
-                  : "assistant_effect_restore",
+          <div
+            id={contentId}
+            className={`assistant-snippet-body ${expanded ? "is-expanded" : ""}`}
+            role="region"
+            aria-label={text(data.title) || app.name}
+            tabIndex={0}
+          >
+            {text(data.summary) && (
+              <p className="muted">{text(data.summary)}</p>
+            )}
+            {(data.effect === "archive" || data.effect === "restore") && (
+              <p className="muted small-text">
+                {tr(
+                  data.effect === "archive"
+                    ? "assistant_effect_archive"
+                    : "assistant_effect_restore",
+                )}
+              </p>
+            )}
+            {!!targets.length && hasEntity(data.entity) && (
+              <p className="muted small-text">
+                <SnippetText>
+                  {tr("assistant_targets", { names: targets.join(" · ") })}
+                </SnippetText>
+              </p>
+            )}
+            {!!targets.length && !hasEntity(data.entity) && (
+              <SnippetSummary icon={app.icon as IconName}>
+                {targets.map((target, index) => (
+                  <SnippetLine key={index} title={target} />
+                ))}
+              </SnippetSummary>
+            )}
+            {(!targets.length || hasEntity(data.entity)) &&
+              snippet.application_id === "lifeos" && (
+                <LifeOSSnippet snippet={snippet} />
               )}
-            </p>
-          )}
-          {!!targets.length && hasEntity(data.entity) && (
-            <p className="muted small-text">
-              <SnippetText>
-                {tr("assistant_targets", { names: targets.join(" · ") })}
-              </SnippetText>
-            </p>
-          )}
-          {!!targets.length && !hasEntity(data.entity) && (
-            <SnippetSummary icon={app.icon as IconName}>
-              {targets.map((target, index) => (
-                <SnippetLine key={index} title={target} />
-              ))}
-            </SnippetSummary>
-          )}
-          {(!targets.length || hasEntity(data.entity)) &&
-            snippet.application_id === "lifeos" && (
-              <LifeOSSnippet snippet={snippet} />
+            {(!targets.length || hasEntity(data.entity)) &&
+              module?.AssistantSnippet && (
+                <SnippetBoundary>
+                  <Suspense
+                    fallback={<p role="status">{tr("assistant_loading")}</p>}
+                  >
+                    <module.AssistantSnippet snippet={snippet} />
+                  </Suspense>
+                </SnippetBoundary>
+              )}
+            {!!changes.length && (
+              <dl className="assistant-snippet-changes">
+                {changes.map((change, index) => (
+                  <div key={index}>
+                    <dt>{text(change.field)}</dt>
+                    <dd>
+                      <span>
+                        <small>{tr("assistant_snippet_before")}</small>
+                        {text(change.before) || "—"}
+                      </span>
+                      <Icon name="arrow" size={14} />
+                      <span>
+                        <small>{tr("assistant_snippet_after")}</small>
+                        {text(change.after) || "—"}
+                      </span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             )}
-          {(!targets.length || hasEntity(data.entity)) &&
-            module?.AssistantSnippet && (
-              <SnippetBoundary>
-                <Suspense
-                  fallback={<p role="status">{tr("assistant_loading")}</p>}
-                >
-                  <module.AssistantSnippet snippet={snippet} />
-                </Suspense>
-              </SnippetBoundary>
-            )}
-          {!!changes.length && (
-            <dl className="assistant-snippet-changes">
-              {changes.map((change, index) => (
-                <div key={index}>
-                  <dt>{text(change.field)}</dt>
-                  <dd>
-                    <span>
-                      <small>{tr("assistant_snippet_before")}</small>
-                      {text(change.before) || "—"}
-                    </span>
-                    <Icon name="arrow" size={14} />
-                    <span>
-                      <small>{tr("assistant_snippet_after")}</small>
-                      {text(change.after) || "—"}
-                    </span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          </div>
+          <button
+            type="button"
+            className="text-button assistant-card-expand"
+            aria-expanded={expanded}
+            aria-controls={contentId}
+            onClick={() => setExpanded(!expanded)}
+          >
+            <Icon name={expanded ? "up" : "down"} size={16} />
+            {tr(expanded ? "assistant_card_collapse" : "assistant_card_expand")}
+          </button>
           <footer>
             {snippet.phase === "preview" && snippet.operation_id && (
               <button

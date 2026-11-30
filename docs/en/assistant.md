@@ -24,11 +24,40 @@ Life loads the relevant application's tools and reads objects before changing th
 
 Explicitly requested simple changes may be saved directly. Suggestions, bulk changes and destructive actions show a **preview requiring confirmation**. Cards bring small application views into the conversation: the affected object, useful values, a result or an application link. A preview is not a saved change. Confirmation rechecks permissions and versions; if the object changed, request a new preview.
 
+## Manage Tasks in Life AI
+
+Use text to control workspaces, subspaces, sections and tasks. **Delete** means **archive**, with restoration and preservation of dates, recurrences and history.
+
+| Request | Result |
+| --- | --- |
+| “What are my tasks for today?” | A date-filtered list with clickable completion |
+| “Show tasks from 1 to 7 December, including overdue tasks” | An explicit period without changing Upcoming preferences |
+| “Create a Home workspace, a Maintenance section and these tasks” | Creations and a bulk import with confirmation preview |
+| “Move this task, set high priority and add a label” | Changes to the actual inspected records |
+| “Complete this task” or “Undo its latest completion” | The same lifecycle and progression as Tasks |
+| “Delete this section”, then “Restore it” | Reversible archiving without losing history |
+
+Life AI can also manage descriptions, colours, hierarchy, order, statuses, labels, dates/recurrences, view preferences, duplication and history through existing capabilities. It looks up references; ambiguous targets need clarification. Text-requested batches and archives remain proposals requiring confirmation.
+
+The latest consultation appears directly beneath the answer. In a task card, the circle completes or reopens a task. **Undo completion** compensates the last completion; for recurrence, the card shows the next due date. If the task no longer matches today's filter, it leaves the list, but undo remains available after your click. A later change may prevent undo; the server then reports a conflict.
+
+Click the title to edit the title, description, priority, section, status, labels and schedule with recurrence. The **Actions** menu also supports moving, duplicating, selecting and archiving/restoring. Bulk actions list affected names before confirmation. **Add task** opens the same form; workspace cards offer subspace/section creation, editing and access to tasks. Archive subspaces before their parent; restore the parent before its contents.
+
+![Task card with completion and actions.](../assets/screenshots/en/life-ai-tasks.png)
+![Compact card at 320 px.](../assets/screenshots/en/life-ai-tasks-mobile.png)
+![Workspace and section management inside the conversation.](../assets/screenshots/en/life-ai-spaces.png)
+
+Lists show **20 tasks per page**, with previous/next and a result count. Each card starts with a content area capped at **22 rem**: scroll it or choose **Expand card**, then **Collapse card**. Previews remain inspectable and their confirmation stays outside the scrolling area.
+
+Tasks cards show the **current state**, fetched when opened, after changes and through **Refresh data**. The original chat receipt remains unchanged in the API. An old card without filters only refreshes its referenced tasks; a new search can show other results. Historical searches retain their original dates. Task actions are blocked while reading or after a failed read. A stale version or lost connection never automatically retries a write; check the refreshed state before retrying. Disabling the application or expiring the session removes interactions.
+
+Buttons call the Tasks API directly, without another model request or an artificial message. Life AI sees changes on its next read. Editors protect drafts; Escape closes the dialog, asking first if needed. Colours, languages and keyboard/mobile behaviour follow LifeOS.
+
 ## Consultations and card details
 
-Intermediate reads are grouped under **Consultations**, collapsed beneath the answer by default. Expand it to inspect the consulted objects. Every proposal awaiting confirmation remains visible, even when there are more than three; saved changes remain distinct from reads. Receipts keep their order and confirming a proposal replaces its preview without duplicating the action. A visible card stays on screen after confirmation and retains focus.
+The latest read is visible; earlier reads are grouped under **Consultations**, collapsed beneath the answer by default. Expand it to inspect the consulted objects. Every proposal awaiting confirmation remains visible, even when there are more than three; saved changes remain distinct from reads. Receipts keep their order and confirming a proposal replaces its preview without duplicating the action. A visible card stays on screen after confirmation and retains focus.
 
-Each card offers **View all details**: complete instructions, ingredients, exercises and set values, key results, tracking fields or preferences. The summary stays short; **Read full text** also expands long text directly in the card, without an inner scrollbar. Both controls can be collapsed again. Lists are no longer silently cut to three, five or eight items. Technical references remain available through the API.
+Non-interactive receipt cards offer **View all details**: complete instructions, ingredients, exercises and set values, key results, tracking fields or preferences. The summary stays short; **Read full text** also expands long text directly in the card, inside the card’s bounded content area. Both controls can be collapsed again. Lists are no longer silently cut to three, five or eight items. Technical references remain available through the API.
 
 In a shopping card, the list title stays separate from its items. The summary shows up to five items with their quantity on the same line when space allows; only item rows have a purchase indicator. **View all details** keeps every item in a compact layout: name and quantity, purchase status, quantity in the basket and category. Templates use the same condensed layout, without purchase indicators in the summary. Dates and other receipt information remain available. These cards are snapshots; to check off items, open the application using the card link.
 
@@ -36,7 +65,7 @@ Details cover the actual consulted result. When a search returns a page, the num
 
 Numbers, dates and units follow the account language: for example **350 g** and **1.25 g** in English, **1,25 g** in French. Redundant trailing zeroes disappear while useful small quantities (up to Recipes’ six decimal places) remain visible. Formatting does not change saved values. Model instructions distinguish concise answers from complete proposed record content; review a proposal before confirming it.
 
-These controls support Enter/Space, shared themes and 320 px screens. Expanded details scroll with the conversation.
+These controls support Enter/Space, shared themes and 320 px screens. Expanding the card lets its details scroll with the conversation.
 
 ## Tables in messages
 

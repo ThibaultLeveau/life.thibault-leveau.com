@@ -287,3 +287,7 @@ Dans un espace, choisissez **Importer des tâches**. Collez une tâche par ligne
 **Vérifier l’import** présente la destination, le nombre et toutes les entrées ; **Modifier le lot** permet de corriger avant de confirmer. Un `section_id` JSON explicite remplace la section choisie ; `workspace_id`, s’il est présent, doit correspondre à l’espace affiché. La validation serveur reste l’autorité pour les dates, statuts, étiquettes et références. Une tâche invalide annule tout le lot ; le brouillon reste disponible pour correction. Les titres identiques créent des tâches distinctes. Aucun import ni nouvel envoi n’est relancé automatiquement après erreur réseau : vérifiez la liste avant de réessayer si la réponse a été perdue.
 
 Chaque tâche reçoit son identifiant, ses dates, sa version et son historique habituels. Désactiver/réactiver Tâches et sauvegarder/restaurer préservent ces tâches comme les créations unitaires. Aucun fichier ou stockage navigateur permanent n’est ajouté.
+
+## Tâches dans Life AI
+
+Vous pouvez gérer espaces, sections et tâches par texte ou dans les cartes interactives de [Life AI](assistant.md#gerer-taches-dans-life-ai), avec résolution, récurrences, édition, archivage/restauration et sélection groupée. Les cartes restent compactes et peuvent être agrandies. Les API, dates et historiques sont communs aux deux interfaces.
