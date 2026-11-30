@@ -34,7 +34,7 @@ Toutes les routes de conversation, mémoire, capacités, sources et dictée exig
 
 Omettre `api_token` conserve la valeur existante ; `null` la supprime ; une chaîne doit contenir 10 à 4 096 caractères. Changer de fournisseur efface l’ancien token et le modèle. `model` accepte lettres, chiffres, point, tiret, souligné et deux-points, jusqu’à 120 caractères. Les souvenirs acceptent 1–1 000 caractères et une catégorie de 1–40 caractères ; le compte peut en conserver 500. Les motifs connus de secrets sont refusés, sans constituer une détection exhaustive.
 
-Les sources, dates et identifiants des souvenirs sont attribués côté serveur. Les messages portent `role`, `content`, `status`, `snippets`, `run_id` et leur date. Les états de réponse sont `running`, `complete`, `interrupted`, `failed`. Les conversations supprimées entraînent la suppression de leurs messages, exécutions, événements et opérations ; l’option d’oubli contrôle séparément les souvenirs.
+Les sources, dates et identifiants des souvenirs sont attribués côté serveur. Les messages portent `role`, `content`, `status`, `snippets`, `answer_blocks`, `run_id` et leur date. Les états de réponse sont `running`, `complete`, `interrupted`, `failed`. Les conversations supprimées entraînent la suppression de leurs messages, exécutions, événements et opérations ; l’option d’oubli contrôle séparément les souvenirs.
 
 Les snippets version 1 conservent les résultats complets dans `data.entity`, `data.read_only` et les arguments validés des aperçus. Les cartes de réponse sont celles de `answer_blocks` ; toutes les autres lectures restent dans Consultations. La confirmation remplace le même identifiant de snippet. Le contrat commun des snippets et les routes de confirmation restent inchangés ; les limites de pagination métier et la précision des quantités décimales restent applicables.
 
@@ -165,3 +165,7 @@ Les événements SSE `message` transportent le texte et `answer_blocks` ensemble
   }]
 }
 ```
+
+## Capacités Patrimoine
+
+Le fournisseur `wealth` expose `get_state`, `save_types`, `project_debts`, `get_schedule`, `save_report`, `get_report` et `get_revisions`, avec les [contrats de l’API Patrimoine](wealth-api.md). Les deux écritures exigent toujours confirmation. L’aperçu annule relevé et progression ensemble ; confirmation et répétition d’une action attribuent au plus une activité éligible. Les outils LifeOS communs donnent aussi accès aux métriques, quêtes et réglages de progression Patrimoine.

@@ -4,6 +4,7 @@
   "entry": "Saisir un relevé",
   "history": "Historique",
   "settings": "Types de comptes et dettes",
+  "settings_link": "Réglages",
   "navigation": "Navigation Patrimoine",
   "eyebrow": "UNE VUE CLAIRE SUR DEMAIN",
   "overview_subtitle": "Chaque relevé dessine un peu mieux votre avenir.",
@@ -121,5 +122,15 @@
   "type_property": "Immobilier",
   "type_other": "Autre actif",
   "type_one_off": "Ponctuelle",
-  "type_monthly": "Mensualisée"
+  "type_monthly": "Mensualisée",
+  "snippet_entries": "Comptes et dettes",
+  "snippet_kind": "Famille",
+  "snippet_currency": "Devise",
+  "snippet_today": "Jour de référence",
+  "snippet_balance_date": "Date du solde confirmé",
+  "snippet_payments": "Échéances estimées",
+  "snippet_estimated": "Estimation",
+  "snippet_truncated": "Échéancier partiel",
+  "snippet_revision": "Version du relevé",
+  "snippet_builtin": "Type initial"
 }

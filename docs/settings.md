@@ -28,6 +28,7 @@ La section Général comprend l’encart **Fournisseur IA** partagé avec Recett
 | Suivi | Fuseau horaire des occurrences et du calendrier. |
 | Objectifs OKR | Fuseau horaire des horizons et périodes. |
 | Recettes et courses | Calendrier d’utilisation ; les portions, ingrédients, recettes et listes se règlent sur leurs objets. |
+| Patrimoine | Types de comptes/dettes et jours d’utilisation. |
 
 Chaque section présente aussi les **jours d’utilisation** de l’application : au moins un jour, avec raccourcis tous les jours ou lundi–vendredi. Enregistrez chaque formulaire séparément ; changer de section avec un brouillon demande confirmation. Une écriture en cours doit se terminer avant une navigation interne, un changement de langue ou une déconnexion. Le navigateur avertit avant fermeture/rechargement avec une saisie non enregistrée.
 
@@ -54,6 +55,7 @@ La page compose les API du socle et des applications, sans stockage métier dans
 | Sport | `GET /api/v1/sport/settings`, `PUT /api/v1/sport/settings` |
 | Suivi | `GET /api/v1/tracking/settings`, `PUT /api/v1/tracking/settings` |
 | Objectifs OKR | `GET /api/v1/okr/settings`, `PUT /api/v1/okr/settings` (`expected_version`) |
+| Patrimoine | `GET /api/v1/wealth/state`, `PUT /api/v1/wealth/types` (`expected_version`) |
 
 Les mutations nécessitent session, origine autorisée et jeton CSRF. Les routes métier exigent l’application active et le propriétaire. Voir les [exemples API](api.md), les [données](donnees.md) et la [sauvegarde/restauration](sauvegardes.md). Le dump conserve les réglages ; `0015_assistant` ajoute ceux de l’IA, dont le trousseau de chiffrement doit être sauvegardé séparément.
 
@@ -62,3 +64,7 @@ Les mutations nécessitent session, origine autorisée et jeton CSRF. Les routes
 *Réglages Sport : repos entre séries et jours d’utilisation.*
 
 Life AI n’a pas de calendrier ou de quêtes propres. Sa section désactivée affiche uniquement son état et l’accès à la bibliothèque ; aucune donnée de conversation, mémoire ou dictée n’est chargée.
+
+## Patrimoine
+
+**Patrimoine** propose la gestion des types de comptes/dettes et le calendrier commun des jours d’utilisation. Les types passent par `GET /api/v1/wealth/state` et `PUT /api/v1/wealth/types` avec `expected_version`. Un conflit conserve le brouillon. Les jours passent par l’API versionnée de progression ; fuseau et vacances restent dans Général. Chaque formulaire s’enregistre séparément. [Guide Patrimoine](wealth.md#suivi-quetes-et-reglages).

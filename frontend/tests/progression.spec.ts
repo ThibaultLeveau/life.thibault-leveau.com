@@ -18,7 +18,7 @@ test.beforeAll(async ({ browser }) => {
   expect(login.ok()).toBeTruthy();
   headers = { "X-CSRF-Token": (await login.json()).csrf_token };
   cookies = await auth.cookies();
-  for (const id of ["tasks", "sport", "okr", "recipes", "tracking"])
+  for (const id of ["tasks", "sport", "okr", "recipes", "wealth", "tracking"])
     expect(
       (
         await auth.request.put(`/api/v1/applications/${id}`, {
@@ -233,7 +233,7 @@ test("Parité mobile 320 px et bureau, FR/EN et thèmes ; séries conservées ap
         data: { locale, theme },
       });
       await page.setViewportSize({ width: 320, height: 820 });
-      for (const id of ["tasks", "sport", "okr", "recipes", "tracking"]) {
+      for (const id of ["tasks", "sport", "okr", "recipes", "wealth", "tracking"]) {
         await page.goto(
           `/${id}${id === "tracking" ? "?tab=achievements&application=tracking" : ""}`,
         );
@@ -293,7 +293,7 @@ test("Parité mobile 320 px et bureau, FR/EN et thèmes ; séries conservées ap
     (await auth.request.get("/api/v1/progression/tasks/history")).status(),
   ).toBe(403);
   await page.goto("/tracking?tab=achievements");
-  await expect(page.locator(".progression-app-picker button")).toHaveCount(4);
+  await expect(page.locator(".progression-app-picker button")).toHaveCount(5);
   await expect(
     page
       .locator(".progression-app-picker")

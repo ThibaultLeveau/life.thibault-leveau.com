@@ -126,3 +126,5 @@ Suivre l’[ADR 011](decisions/011-dashboard-life-ai.md) : le Dashboard assemble
 ## Patrimoine disponible
 
 **Patrimoine** (`wealth`, `/wealth`) suit le contrat standard ; aucun changement d’architecture. Les sept capacités API/assistant utilisent les services du module et confirment les écritures. Aucun score n’est attribué aux montants. Le neuvième guide utilisateur FR/EN est déclaré dans `mkdocs.yml`. [Guide](wealth.md).
+
+Patrimoine fournit désormais aussi huit métriques via l’ADR 005 et 60 quêtes via l’ADR 006, badge et calendrier communs. Récompenser les confirmations, jamais les montants ; distinguer dates de relevés et instants réels d’activité. Aucun changement architectural supplémentaire.

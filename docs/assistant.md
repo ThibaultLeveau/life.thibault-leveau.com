@@ -150,3 +150,7 @@ Les anciens liens `/?conversation=…` restent valides et rejoignent `/ai?conver
 Le serveur vérifie que chaque carte référencée appartient au message et à l’application annoncée, sans doublons. Texte et associations sont publiés ensemble ; les brouillons provisoires ne sont pas affichés. Si le fournisseur ne produit pas de liaison valide après correction, Life AI affiche une erreur et conserve les consultations et actions enregistrées, sans choisir une autre carte.
 
 Le texte conserve le contexte au moment de la réponse. Les listes Tâches relisent les données actuelles et signalent lorsqu’elles ont changé depuis le reçu, y compris après une résolution. Cette liaison empêche la substitution automatique d’un widget ; elle ne garantit pas à elle seule l’exactitude de toute phrase générée. Vérifiez le périmètre et les données de la carte pour les décisions importantes.
+
+## Patrimoine dans Life AI
+
+Demandez les relevés confirmés, comptes/dettes, corrections, projections ou échéanciers. Remplacer les types et enregistrer un relevé complet exigent toujours aperçu et confirmation. Les cartes déplient leurs valeurs structurées complètes, avec euros, taux, dates et catégories localisés. Les écritures confirmées suivent versions, idempotence et progression de l’API Patrimoine. [Opérations et limites](wealth.md#life-ai).

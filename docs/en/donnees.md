@@ -265,3 +265,7 @@ The nine `assistant_*` tables retain names, keys, constraints, dates and data. T
 ## Migration 0022: Life AI answer bindings
 
 The nullable `assistant_messages.answer_blocks` column preserves answer passages and receipt IDs. Older content and snippets remain unchanged, with `NULL` for unknown historic bindings. Before publication the server checks owner/run, application, uniqueness and bounds. Existing PostgreSQL dumps include this column; restoration must preserve content, blocks and snippets exactly. Downgrade refuses any saved binding. Older writes remain compatible during the additive migration but produce no blocks; an older image may reject the new revision. Restore a compatible backup when a complete rollback is required. No new access or secret.
+
+## Wealth integrations
+
+No additional table or migration: first report revisions provide activity facts, latest revisions provide balances. `progression_activity`, `progression_rewards` and `progression_imports` retain Wealth facts, rewards and explicit import status under the existing owner/append-only constraints. Usage days remain in progression preferences; Tracking snapshots keep their own provenance. Neither financial amounts nor personal account names are copied into progression facts.

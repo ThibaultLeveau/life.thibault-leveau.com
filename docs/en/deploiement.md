@@ -4,7 +4,6 @@
 
 Additive migration `0022_answer_blocks` adds text-to-receipt bindings to `assistant_messages`. Follow standard deployment with a backup before migration; no new secret or service. After publication check the running revision, `answer_blocks` in OpenAPI and a synthetic answer whose cards remain attached to its passage after reload. Also verify an auxiliary consultation, an empty result and completion. Older messages keep their reads under Consultations. The [backup/restore procedure](sauvegardes.md#migration-0022-life-ai-answer-bindings) covers the new column and prevents a downgrade losing bindings.
 
-
 ## AI assistant delivery
 
 After validation, review, CI and merge, publish clean `main` using `scripts/deploy.sh`. Backup precedes additive migration `0015_assistant`. Configure `LIFE_ASSISTANT_ENCRYPTION_KEYS` in protected `.env.production` and back up this keyring independently before saving provider tokens. `LIFE_ASSISTANT_TIMEOUT_SECONDS` defaults to 600 seconds. HTTP/encryption dependencies join the existing image; no new service, volume, DNS or proxy is introduced. Verify outbound HTTPS to all three providers and progressive streaming through Caddy.
@@ -13,7 +12,7 @@ Users configure provider, model and token in settings; never invent credentials,
 
 On a synthetic account, check FR/EN Home/history, token save/masking/removal, sourced memory then correction/forgetting/disable, reads and writes in every application, preview/confirmation/conflict, conversation archive/restore, interruption and reload without duplicated writes. Check mid-turn application disablement and session expiry, direct applications, themes, keyboard, reduced motion and 320 px mobile. Test [restoration and rotation](sauvegardes.md#migration-0015-assistant) on a disposable database.
 
-Compare the running image SHA and Alembic revision; verify probes, `/`, `/settings`, `/applications`, all five application routes, OpenAPI, `/documentation/assistant/`, `/documentation/en/assistant/` and both API references over HTTPS. Record backup, SHA, revision and results in issue #85; never report an unexecuted check as successful.
+Compare the running image SHA and Alembic revision; verify probes, `/`, `/settings`, `/applications`, every business application's routes, OpenAPI, `/documentation/assistant/`, `/documentation/en/assistant/` and both API references over HTTPS. Record backup, SHA, revision and results in issue #85; never report an unexecuted check as successful.
 
 ### Provider outbound HTTPS {#sortie-https-des-fournisseurs}
 
@@ -302,7 +301,6 @@ Publish the validated main using the same backup/build/migration/deployment scri
 
 Publish validated main through `scripts/deploy.sh` with its normal backup. No SQL migration, dependency, environment variable or Caddy/DNS change. Verify running SHA, probes, `/settings`, `/settings?application=sport`, legacy `?tab=settings` links, OpenAPI and both settings guides over HTTPS. On an isolated synthetic account, verify the account-name menu, each section/API save, drafts, expiry, disable/reactivate, languages/themes and 320 px. Record backup, SHA and evidence in issue #76.
 
-
 ## Sport UX release {#livraison-de-la-finition-sport}
 
 Publish validated main using `scripts/deploy.sh`, with backup before additive migration `0014_sport_ux`. No additional service, secret or dependency. View preferences, explicit context and frozen notes require the [rollback constraints](sauvegardes.md#migration-0014-finition-sport); older images reject this revision.
@@ -324,7 +322,6 @@ On a synthetic account verify file/image import, public-page reading, private UR
 ## Deploying task imports
 
 No migration or new storage. Use the normal backup and deployment procedure. Verify effective budgets: existing explicit `LIFE_ASSISTANT_TIMEOUT_SECONDS=180` settings still take precedence; raise them to 600 for longer requests unless a shorter deadline is intended. Default caps are 96 calls and 200 actions. Check OpenAPI `/tasks/import`, ten-task imports on a synthetic account, complete rollback of invalid batches and assistant preview/confirmation. Existing backups/restores include tasks, events and receipts without a new procedure.
-
 
 ## Deploy free shopping items
 
@@ -363,3 +360,9 @@ After review, checks, CI and merge, publish the latest validated `main` with `sc
 ## Compact OKR views
 
 Deploy validated `main` with `scripts/deploy.sh` and its usual backup. No additional migration, dependency or configuration. Verify all three image revisions, probes, `/okr`, `/okr?tab=tree`, `/okr?tab=quarter` and the FR/EN OKR guides/API over HTTPS. Use a synthetic account to check home list/kanban switching, filters, local horizontal board/tree scrolling, detail opening and API moves at 320 px. Record backup, commit and results in issue #119.
+
+## Wealth integrations
+
+Deploy validated main using `scripts/deploy.sh` with the usual backup; revision remains `0021_wealth`. Verify the running SHA, health probes, HTTPS Wealth/settings/FR-EN guides, eight metrics, 60 quests and the shared badge on a synthetic account. Test API and Life AI confirmation without duplicate XP, saved Tracking snapshots, usage days and disable/re-enable preservation. No new service, dependency or secret.
+
+Historical XP are optional and require the existing `life backfill-progression <username> --dry-run`, followed by the explicit command without `--dry-run` for that named account. The command processes all providers not already imported; review its preview. Reads never import points. Reports remain available to metrics without XP import.

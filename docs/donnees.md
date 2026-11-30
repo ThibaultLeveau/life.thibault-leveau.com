@@ -266,3 +266,7 @@ Les filtres `TaskPage.query` et le contexte de présentation (`workspace_name`, 
 ## Migration 0022 : associations des réponses Life AI
 
 La colonne nullable `assistant_messages.answer_blocks` conserve les passages de réponse et les identifiants de leurs reçus. Les anciens contenus et snippets restent inchangés, avec `NULL` pour les associations historiques inconnues. Le serveur vérifie propriétaire/exécution, application, unicité et bornes avant publication. Le dump PostgreSQL existant inclut cette colonne ; une restauration doit conserver exactement contenu, blocs et snippets. Le downgrade refuse toute association enregistrée. Les anciennes écritures restent compatibles pendant la migration additive, mais ne produisent pas de blocs ; une ancienne image peut refuser la nouvelle révision. Restaurer une sauvegarde compatible si un retour complet est nécessaire. Aucun nouvel accès ni secret.
+
+## Intégrations Patrimoine
+
+Aucune table ni migration supplémentaire : les premières versions de relevés fournissent les faits d’activité, les dernières fournissent les soldes. `progression_activity`, `progression_rewards` et `progression_imports` conservent faits Patrimoine, gains et état de reprise explicite selon les contraintes existantes de propriétaire et d’immutabilité. Les jours restent dans les préférences de progression ; les instantanés Suivi gardent leur provenance. Aucun montant financier ni nom de compte personnel n’est copié dans les faits de progression.

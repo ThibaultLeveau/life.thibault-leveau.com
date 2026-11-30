@@ -4,16 +4,15 @@
 
 La migration additive `0022_answer_blocks` ajoute les associations texte–reçus à `assistant_messages`. Suivre le déploiement standard avec sauvegarde avant migration ; aucun nouveau secret ni service. Après publication, contrôler la révision exécutée, la présence de `answer_blocks` dans OpenAPI et une réponse synthétique dont les cartes restent attachées à leur passage après rechargement. Vérifier également une consultation auxiliaire, un résultat vide et une résolution. Les anciens messages gardent leurs lectures dans Consultations. La procédure de [sauvegarde/restauration](sauvegardes.md#migration-0022-associations-des-reponses-life-ai) couvre la nouvelle colonne et interdit un downgrade perdant des associations.
 
-
 ## Livraison de l’assistant IA
 
 Après validation, revue, CI et fusion, publier le `main` propre avec `scripts/deploy.sh`. La sauvegarde précède la migration additive `0015_assistant`. Configurer `LIFE_ASSISTANT_ENCRYPTION_KEYS` dans `.env.production` protégé et sauvegarder ce trousseau séparément avant de permettre l’enregistrement de tokens. Le délai `LIFE_ASSISTANT_TIMEOUT_SECONDS` vaut 600 secondes par défaut. Les dépendances HTTP/chiffrement rejoignent l’image existante ; aucun nouveau service, volume, DNS ou proxy. Vérifier les sorties HTTPS vers les trois fournisseurs et la diffusion progressive derrière Caddy.
 
 Le compte utilisateur configure son fournisseur, modèle et token via les réglages ; ne pas inventer de token, l’inscrire dans un fichier versionné ou l’exposer dans des journaux. Sans credential réel disponible, vérifier l’interface et les erreurs de configuration, puis consigner explicitement l’absence de validation réseau réelle. Les tests avec fournisseurs simulés ne prouvent pas l’accès au compte fournisseur.
 
-Sur un compte synthétique : vérifier accueil et historique FR/EN, enregistrement/masquage/suppression du token, mémoire sourcée puis correction/oubli/désactivation, lecture et mutation dans chacune des cinq applications, aperçu/confirmation/conflit, archivage/restauration de conversation, interruption et rechargement sans double écriture. Vérifier une désactivation et une expiration de session pendant un tour, les applications directes, thèmes, clavier, animations réduites et mobile 320 px. Tester la [restauration et rotation](sauvegardes.md#migration-0015-assistant) sur une base jetable.
+Sur un compte synthétique : vérifier accueil et historique FR/EN, enregistrement/masquage/suppression du token, mémoire sourcée puis correction/oubli/désactivation, lecture et mutation dans chaque application métier, aperçu/confirmation/conflit, archivage/restauration de conversation, interruption et rechargement sans double écriture. Vérifier une désactivation et une expiration de session pendant un tour, les applications directes, thèmes, clavier, animations réduites et mobile 320 px. Tester la [restauration et rotation](sauvegardes.md#migration-0015-assistant) sur une base jetable.
 
-Comparer le SHA de l’image réellement exécutée et la révision Alembic, contrôler sondes, `/`, `/settings`, `/applications`, routes des cinq applications, OpenAPI, `/documentation/assistant/`, `/documentation/en/assistant/` et les références API FR/EN en HTTPS. Consigner sauvegarde, SHA, révision et résultats dans l’issue #85 ; ne pas qualifier une étape non exécutée de réussie.
+Comparer le SHA de l’image réellement exécutée et la révision Alembic, contrôler sondes, `/`, `/settings`, `/applications`, routes de chaque application métier, OpenAPI, `/documentation/assistant/`, `/documentation/en/assistant/` et les références API FR/EN en HTTPS. Consigner sauvegarde, SHA, révision et résultats dans l’issue #85 ; ne pas qualifier une étape non exécutée de réussie.
 
 ### Sortie HTTPS des fournisseurs
 
@@ -306,7 +305,6 @@ Publier le `main` validé avec la procédure habituelle de sauvegarde, construct
 
 Publier le `main` validé avec `scripts/deploy.sh` et sa sauvegarde habituelle. Aucune migration SQL, dépendance, variable ou modification Caddy/DNS. Vérifier le SHA exécuté, les sondes, `/settings`, `/settings?application=sport`, les anciens liens `?tab=settings`, OpenAPI et les guides réglages FR/EN en HTTPS. Sur compte synthétique : menu du nom, chaque section et sauvegarde API, brouillons, expiration, désactivation/réactivation, langues/thèmes et mobile 320 px. Consigner sauvegarde, SHA et preuves dans l’issue #76.
 
-
 ## Livraison de la finition Sport
 
 Publier le `main` validé avec `scripts/deploy.sh`, sauvegarde puis migration additive `0014_sport_ux`. Aucun service, secret ou dépendance supplémentaire. Les préférences liste/grille, le contexte explicite et les notes figées imposent les [contraintes de retour arrière](sauvegardes.md#migration-0014-finition-sport) ; une ancienne image ne reconnaît pas la nouvelle révision.
@@ -328,7 +326,6 @@ Sur un compte synthétique, vérifier import document/image, récupération d’
 ## Livraison de l’import de tâches
 
 Aucune migration ni nouveau stockage. Publier avec sauvegarde et procédure habituelles. Vérifier les budgets effectifs : les anciennes configurations explicites `LIFE_ASSISTANT_TIMEOUT_SECONDS=180` restent prioritaires ; les passer à 600 pour les demandes longues si aucun délai plus court n’est souhaité. Les plafonds par défaut sont 96 appels et 200 actions. Contrôler OpenAPI `/tasks/import`, import de dix tâches sur un compte synthétique, annulation complète d’un lot invalide et aperçu/confirmation IA. Les sauvegardes/restaurations existantes incluent tâches, événements et reçus sans nouvelle procédure.
-
 
 ## Livraison des articles libres dans les courses
 
@@ -367,3 +364,9 @@ Après revue, contrôles, CI et fusion, publier le dernier `main` validé avec `
 ## Livraison des vues OKR compactes
 
 Publier le `main` validé avec `scripts/deploy.sh` et la sauvegarde habituelle. Aucune migration, dépendance ou configuration supplémentaire. Vérifier le SHA des trois images, les sondes et `/okr`, `/okr?tab=tree`, `/okr?tab=quarter` ainsi que les guides/API OKR FR/EN en HTTPS. Sur un compte synthétique, contrôler liste/kanban d’accueil, filtres, défilement horizontal local du kanban et de l’arbre, ouverture des détails et déplacement via API à 320 px. Consigner sauvegarde, commit et résultats dans l’issue #119.
+
+## Intégrations Patrimoine
+
+Publier le main validé via `scripts/deploy.sh` avec sauvegarde habituelle ; la révision reste `0021_wealth`. Vérifier SHA exécuté, sondes, HTTPS Patrimoine/réglages/guides FR-EN, huit métriques, 60 quêtes et badge commun sur un compte synthétique. Tester confirmations API et Life AI sans double XP, instantanés Suivi, jours d’utilisation et conservation après désactivation/réactivation. Aucun service, dépendance ou secret nouveau.
+
+Les XP historiques sont optionnels et passent par `life backfill-progression <username> --dry-run`, puis la commande explicite sans `--dry-run` pour ce compte nommé. Cette commande traite tous les fournisseurs non encore repris ; lire son aperçu. Les lectures n’importent jamais de points. Les relevés restent utilisables comme métriques sans reprise XP.

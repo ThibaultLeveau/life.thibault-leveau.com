@@ -166,7 +166,7 @@ Les anciens parcours Sport ouvrent explicitement les menus et options compacts ;
 
 ## Assistant IA
 
-Les suites `test_assistant*.py` couvrent les routes privées, la mémoire et l’historique, les reçus atomiques, les confirmations et les adaptations des cinq applications. Les tests de contrats comparent les capacités aux routes HTTP et les tests métier vérifient isolation, versions, archives, historique et absence de commit dans les adaptateurs. Le spécialiste `lifeos` expose aussi les opérations communes de bibliothèque, préférences, progression et intégrations.
+Les suites `test_assistant*.py` et les tests d’intégration métier couvrent les routes privées, la mémoire et l’historique, les reçus atomiques, les confirmations et les adaptations des six applications métier, dont Patrimoine. Les tests de contrats comparent les capacités aux routes HTTP et les tests métier vérifient isolation, versions, archives, historique et absence de commit dans les adaptateurs. Le spécialiste `lifeos` expose aussi les opérations communes de bibliothèque, préférences, progression et intégrations.
 
 Les régressions `test_assistant_memory.py` contrôlent les refus explicites FR/EN, les gardes sensibles indépendants du booléen modèle et l’arrêt après correction automatique. `test_assistant_compaction.py` vérifie les groupes de messages entiers, les grands messages découpés, le dernier message réellement couvert et la conservation après interruption.
 
@@ -197,3 +197,11 @@ Les migrations et la rotation atomique des credentials sont vérifiées sur Post
 Les régressions des cartes vérifient aussi zéro/une tâche à 320 px sans compteur ni agrandissement, une recherche utile suivie d’une vérification vide, la mesure du débordement après lecture/redimensionnement, le retour depuis une dernière page courte et les filtres distincts des consultations.
 
 `test_assistant_answers.py` vérifie les associations exactes malgré des consultations ultérieures, résultats vides, applications incompatibles, références étrangères/absentes/dupliquées, publication atomique, brouillons masqués, correction bornée, refus des appels mixtes, rejeu et migration sans perte. Les parcours `assistant-snippets` et `assistant-tasks` couvrent plusieurs passages, historique sans lien, données malformées, FR/EN mobile 320 px et actualisation après résolution. Les six captures Life AI/Tâches incluent maintenant le passage et sa carte.
+
+### Audit des fournisseurs Patrimoine
+
+`test_wealth_integrations.py` vérifie premières confirmations, idempotence concurrente, relevés vides, corrections immuables, fuseaux de confirmation, soldes, isolation, source désactivée, instantanés Suivi, jours d’utilisation et reprise explicite. Les tests Life AI vérifient l’annulation des aperçus et la confirmation sans double XP. Les parcours navigateur couvrent badge, mur de quêtes, choix de source, réglages et cartes Patrimoine en FR/EN, tous thèmes et 320/1440 px.
+
+Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Patrimoine dans les comparaisons de navigation, dimensions du badge, footer, préférences, documentation, déconnexion et calendrier, au même titre que les autres applications.
+
+`LIFE_DOCS_ONLY=wealth make docs-screenshots` régénère seulement les captures Patrimoine. La capture Life AI utilise les données réelles de l’API Patrimoine et un reçu de conversation simulé, sans appel fournisseur payant. Ces captures prouvent le rendu, pas la qualité de réponse du modèle. La recette conteneur compare les tables Patrimoine/progression et les instantanés Suivi restaurés.

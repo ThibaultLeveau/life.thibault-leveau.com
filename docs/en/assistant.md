@@ -150,3 +150,7 @@ Old `/?conversation=…` links still work and open `/ai?conversation=…`. Brows
 The server checks that every referenced card belongs to the message and declared application, without duplicates. Text and bindings are published together; provisional drafts are not displayed. If the provider cannot produce valid bindings after correction, Life AI shows an error and preserves consultations and saved actions without choosing a different card.
 
 Prose retains the context at the time of the answer. Task lists fetch current data and indicate changes since the receipt, including after completion. This binding prevents automatic widget substitution; it does not by itself guarantee the accuracy of every generated sentence. Check the card's scope and data for important decisions.
+
+## Wealth in Life AI
+
+Ask to read confirmed reports, accounts/debts, revisions, projections or schedules. Replacing types and saving a complete report always require preview and confirmation. Cards expand their complete structured values, including localized euros, rates, dates and categories. Confirmed writes use the same version checks, idempotency and progression as the Wealth API. [Operations and limits](wealth.md#life-ai).

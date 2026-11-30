@@ -104,7 +104,7 @@ test("chaque application ouvre sa section et les anciennes URL restent utilisabl
     const link = sidebar.getByRole(
       ["tasks", "recipes", "life_ai"].includes(id) ? "link" : "button",
       {
-        name: id === "wealth" ? "Types de comptes et dettes" : "Réglages",
+        name: "Réglages",
         exact: true,
       },
     );

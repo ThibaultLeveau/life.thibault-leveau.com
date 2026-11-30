@@ -34,7 +34,7 @@ All conversation, memory, capability, source and dictation routes now require **
 
 Omitting `api_token` preserves it; `null` deletes it; a string must contain 10–4,096 characters. Changing provider clears the previous token and model. `model` accepts letters, digits, dot, dash, underscore and colon, up to 120 characters. Memories accept 1–1,000 characters and a 1–40-character category; an account can retain 500 memories. Known secret patterns are rejected, but this is not exhaustive secret detection.
 
-Memory sources, dates and identifiers are assigned by the server. Messages contain `role`, `content`, `status`, `snippets`, `run_id` and creation time. Reply states are `running`, `complete`, `interrupted`, `failed`. Deleting a conversation cascades to its messages, runs, events and operations; the forgetting option separately controls memories.
+Memory sources, dates and identifiers are assigned by the server. Messages contain `role`, `content`, `status`, `snippets`, `answer_blocks`, `run_id` and creation time. Reply states are `running`, `complete`, `interrupted`, `failed`. Deleting a conversation cascades to its messages, runs, events and operations; the forgetting option separately controls memories.
 
 Version 1 snippets retain complete results in `data.entity`, `data.read_only` and validated preview arguments. Answer cards are those referenced in `answer_blocks`; other reads stay under Consultations. Confirmation replaces the same snippet identifier. The shared snippet contract and confirmation routes are unchanged; business pagination limits and decimal precision still apply.
 
@@ -157,11 +157,15 @@ SSE `message` events carry text and `answer_blocks` together; do not infer a car
 
 ```json
 {
-  "content": "Voici la liste demandée.",
+  "content": "Here is the requested list.",
   "answer_blocks": [{
-    "text": "Voici la liste demandée.",
+    "text": "Here is the requested list.",
     "application_id": "tasks",
     "snippet_ids": ["11111111-1111-4111-8111-111111111111"]
   }]
 }
 ```
+
+## Wealth capabilities
+
+The `wealth` provider exposes `get_state`, `save_types`, `project_debts`, `get_schedule`, `save_report`, `get_report` and `get_revisions`. Each maps to its [Wealth API contract](wealth-api.md). Both writes always require confirmation. Preview rolls back report and progression together; confirmed actions and retries award eligible activity at most once. The shared LifeOS tools also expose Wealth metrics, quests and progression settings.

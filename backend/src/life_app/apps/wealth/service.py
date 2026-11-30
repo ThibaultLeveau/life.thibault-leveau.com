@@ -12,7 +12,9 @@ from sqlalchemy import func, select
 from life_app.apps.wealth import models as m
 from life_app.apps.wealth import schemas as s
 from life_app.apps.wealth.messages import tr
+from life_app.apps.wealth.progression import provider as progression
 from life_app.core.database import utcnow
+from life_app.platform.progression.service import record
 
 PRESETS = (
     ("current", "account", "cash"),
@@ -358,6 +360,8 @@ def save_report(db, user, payload):
     )
     db.add(row)
     db.flush()
+    if latest != payload.as_of:
+        record(db, user, "wealth", progression, progression.activity(row))
     return report_output(row)
 
 
