@@ -22,6 +22,8 @@ Swagger displays contracts, but browser JavaScript cannot set an arbitrary Cooki
 
 ## Library and activation {#bibliotheque-et-activation}
 
+`GET /api/v1/applications` follows registry order: **Life AI first**, then the other applications. Dashboard and its picker use this order and the returned metadata, filtering `enabled=true`. Picker search is a transient display filter over that catalogue; there is no new endpoint, saved preference or schema change.
+
 | Method/path | Contract |
 | --- | --- |
 | `GET /applications` | Ordered delivered applications and signed-in account state |

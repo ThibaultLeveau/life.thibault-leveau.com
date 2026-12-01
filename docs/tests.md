@@ -207,3 +207,7 @@ Les régressions des cartes vérifient aussi zéro/une tâche à 320 px sans com
 Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Patrimoine dans les comparaisons de navigation, dimensions du badge, footer, préférences, documentation, déconnexion et calendrier, au même titre que les autres applications.
 
 `LIFE_DOCS_ONLY=wealth make docs-screenshots` régénère seulement les captures Patrimoine. La capture Life AI utilise les données réelles de l’API Patrimoine et un reçu de conversation simulé, sans appel fournisseur payant. Ces captures prouvent le rendu, pas la qualité de réponse du modèle. La recette conteneur compare les tables Patrimoine/progression et les instantanés Habitudes restaurés.
+
+## Navigation rapide du Dashboard
+
+`frontend/tests/dashboard.spec.ts` couvre le sélecteur avec 66 applications synthétiques : ordre Life AI, noms/descriptions sans accents, sans résultat, clavier/focus, catalogue actualisé, désactivation, brouillon et expiration. La matrice FR/EN, clair/sombre/système, 1440/320 px contrôle la rangée et le dialogue. `LIFE_DOCS_ONLY=dashboard make docs-screenshots` régénère les captures réelles de l’accueil, du sélecteur (bureau/mobile) et de la bibliothèque sur une base jetable. Les claviers virtuels physiques iOS/Android ne sont pas simulés par ces captures.

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import type { Application } from "../src/platform/applications/types";
 import type { Task, Workspace } from "../src/apps/tasks/types";
 
 const credentials = {
@@ -305,7 +306,9 @@ test("erreurs de lecture et écriture sans fausse activation", async ({
   await expect(page.getByRole("alert")).toContainText("Connexion interrompue");
   await expect(toggle).toBeChecked();
   expect(
-    (await (await page.request.get("/api/v1/applications")).json())[0].enabled,
+    (await (await page.request.get("/api/v1/applications")).json()).find(
+      (app: Application) => app.id === "tasks",
+    ).enabled,
   ).toBe(true);
   await page.unroute("**/api/v1/applications/tasks");
 });

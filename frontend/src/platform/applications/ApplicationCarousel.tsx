@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { tr } from "../../shared/i18n";
 import { Icon } from "../../shared/ui/Icon";
-import { ApplicationCard } from "./ApplicationCard";
+import { ApplicationMark } from "../../shared/ui/ApplicationMark";
+import { ApplicationPicker } from "./ApplicationPicker";
 import type { Application } from "./types";
 import "./carousel.css";
 
@@ -9,6 +10,30 @@ export function ApplicationCarousel({ items }: { items: Application[] }) {
   const id = useId();
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
+
+  const [picker, setPicker] = useState(false);
+
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (
+        event.key.toLowerCase() !== "k" ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        event.shiftKey ||
+        event.isComposing ||
+        event.repeat ||
+        document.querySelector("dialog[open]") ||
+        (event.target instanceof HTMLElement &&
+          (event.target.isContentEditable ||
+            event.target.closest("input, textarea, select")))
+      )
+        return;
+      event.preventDefault();
+      setPicker(true);
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
 
   function measure() {
     const element = track.current;
@@ -49,9 +74,19 @@ export function ApplicationCarousel({ items }: { items: Application[] }) {
           <h2 id={`${id}-title`}>{tr("dashboard_applications")}</h2>
           <p>{tr("dashboard_applications_hint")}</p>
         </div>
-        <a className="application-collection-library" href="/applications">
-          {tr("manage_my_applications")} <Icon name="arrow" size={16} />
-        </a>
+        <button
+          className="application-picker-trigger"
+          type="button"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+k Meta+k"
+          onClick={() => setPicker(true)}
+        >
+          <Icon name="search" size={18} />
+          <span>{tr("applications_view_all")}</span>
+          <span className="application-picker-shortcut" aria-hidden="true">
+            Ctrl / Cmd K
+          </span>
+        </button>
       </div>
       {items.length ? (
         <>
@@ -69,7 +104,9 @@ export function ApplicationCarousel({ items }: { items: Application[] }) {
               const element = track.current;
               if (!element) return;
               const links = Array.from(
-                element.querySelectorAll<HTMLAnchorElement>(".application-open"),
+                element.querySelectorAll<HTMLAnchorElement>(
+                  ".application-open",
+                ),
               );
               const index = links.indexOf(
                 document.activeElement as HTMLAnchorElement,
@@ -77,8 +114,7 @@ export function ApplicationCarousel({ items }: { items: Application[] }) {
               let next: number;
               if (event.key === "ArrowRight")
                 next = Math.min(index + 1, links.length - 1);
-              else if (event.key === "ArrowLeft")
-                next = Math.max(index - 1, 0);
+              else if (event.key === "ArrowLeft") next = Math.max(index - 1, 0);
               else if (event.key === "Home") next = 0;
               else if (event.key === "End") next = links.length - 1;
               else return;
@@ -88,7 +124,7 @@ export function ApplicationCarousel({ items }: { items: Application[] }) {
             onFocusCapture={(event) => {
               const element = track.current;
               const card = (event.target as HTMLElement).closest(
-                ".application-card",
+                ".application-shortcut",
               );
               if (!element || !card) return;
               const bounds = element.getBoundingClientRect();
@@ -100,33 +136,51 @@ export function ApplicationCarousel({ items }: { items: Application[] }) {
             }}
           >
             {items.map((application) => (
-              <ApplicationCard key={application.id} application={application} />
+              <a
+                key={application.id}
+                className="application-shortcut application-open"
+                href={application.path}
+                aria-label={tr("open_application", { name: application.name })}
+                title={application.name}
+              >
+                <span className="application-shortcut-icon">
+                  <ApplicationMark icon={application.icon} size={48} />
+                </span>
+                <span className="application-shortcut-name">
+                  {application.name}
+                </span>
+              </a>
             ))}
           </div>
           <div className="application-carousel-footer">
-            <span>{tr("application_count", { count: items.length })}</span>
-            <div className="application-carousel-controls">
-              <button
-                type="button"
-                className="icon-button application-carousel-previous"
-                aria-label={tr("applications_previous")}
-                aria-controls={id}
-                disabled={edges.start}
-                onClick={() => scroll(-1)}
-              >
-                <Icon name="chevron" />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={tr("applications_next")}
-                aria-controls={id}
-                disabled={edges.end}
-                onClick={() => scroll(1)}
-              >
-                <Icon name="chevron" />
-              </button>
-            </div>
+            <a className="application-collection-library" href="/applications">
+              <Icon name="grid" size={16} />
+              {tr("manage_my_applications")}
+            </a>
+            {(!edges.start || !edges.end) && (
+              <div className="application-carousel-controls">
+                <button
+                  type="button"
+                  className="icon-button application-carousel-previous"
+                  aria-label={tr("applications_previous")}
+                  aria-controls={id}
+                  disabled={edges.start}
+                  onClick={() => scroll(-1)}
+                >
+                  <Icon name="chevron" />
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={tr("applications_next")}
+                  aria-controls={id}
+                  disabled={edges.end}
+                  onClick={() => scroll(1)}
+                >
+                  <Icon name="chevron" />
+                </button>
+              </div>
+            )}
           </div>
         </>
       ) : (
@@ -137,6 +191,9 @@ export function ApplicationCarousel({ items }: { items: Application[] }) {
             {tr("open_the_library")} <Icon name="arrow" />
           </a>
         </div>
+      )}
+      {picker && (
+        <ApplicationPicker items={items} onClose={() => setPicker(false)} />
       )}
     </section>
   );

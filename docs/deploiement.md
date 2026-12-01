@@ -372,3 +372,7 @@ Publier le `main` validé avec `scripts/deploy.sh` et la sauvegarde habituelle. 
 Publier le main validé via `scripts/deploy.sh` avec sauvegarde habituelle ; la révision reste `0021_wealth`. Vérifier SHA exécuté, sondes, HTTPS Patrimoine/réglages/guides FR-EN, huit métriques, 60 quêtes et badge commun sur un compte synthétique. Tester confirmations API et Life AI sans double XP, instantanés Habitudes, jours d’utilisation et conservation après désactivation/réactivation. Aucun service, dépendance ou secret nouveau.
 
 Les XP historiques sont optionnels et passent par `life backfill-progression <username> --dry-run`, puis la commande explicite sans `--dry-run` pour ce compte nommé. Cette commande traite tous les fournisseurs non encore repris ; lire son aperçu. Les lectures n’importent jamais de points. Les relevés restent utilisables comme métriques sans reprise XP.
+
+## Sélecteur d’applications du Dashboard
+
+Publier `main` validé via `scripts/deploy.sh`, avec sauvegarde habituelle. Aucune migration, dépendance, configuration ou nouveau service. Vérifier les SHA exécutés, sondes et routes HTTPS `/`, `/ai`, `/applications` et guides FR/EN. Sur un compte synthétique, vérifier Life AI en premier dans l’API et l’accueil, recherche, ouverture d’application, Échap/retour du focus et mobile 320 px ; consigner commit, sauvegarde et résultats dans l’issue #123.
