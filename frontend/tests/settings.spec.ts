@@ -73,7 +73,7 @@ test("menu du nom : clavier, clic extérieur, erreurs et lien Réglages", async 
   await expect(page.getByRole("menu")).toHaveCount(0);
   await trigger.click();
   await page
-    .getByRole("heading", { name: "Bibliothèque des applications" })
+    .getByRole("heading", { level: 1 })
     .click();
   await expect(page.getByRole("menu")).toHaveCount(0);
   await page.route("**/api/v1/auth/session", (route) =>
