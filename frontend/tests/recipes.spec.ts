@@ -64,6 +64,11 @@ async function addIngredient(
   unit: string,
   custom = false,
 ) {
+  const panel = page.locator(".recipes-add-panel");
+  if ((await panel.count()) && !(await panel.getAttribute("open"))) {
+    if (!(await panel.evaluate((el) => (el as HTMLDetailsElement).open)))
+      await panel.locator(":scope > summary").click();
+  }
   const picker = page.locator(".recipes-picker");
   await picker.getByRole("searchbox").fill(name);
   if (custom) {
@@ -240,6 +245,7 @@ test("liste, import, cumul exact, achats partiels et fin des courses", async ({
       await expect(row.getByRole("checkbox")).toBeChecked();
     }
   }
+  await expect(page.locator("#recipes-finish")).toBeFocused();
   await page.reload();
   await expect(
     page.getByRole("button", { name: "Terminer les courses", exact: true }),
@@ -252,6 +258,25 @@ test("liste, import, cumul exact, achats partiels et fin des courses", async ({
   ).toBeVisible();
   shopping = await currentList(page);
   expect(shopping.completed_at).toBeTruthy();
+  expect(shopping.archived_at).toBeTruthy();
+  expect(new URL(page.url()).searchParams.get("tab")).toBe("archives");
+  expect(
+    (
+      await (
+        await page.request.get(
+          `/api/v1/recipes/lists?q=${encodeURIComponent(listName)}`,
+        )
+      ).json()
+    ).total,
+  ).toBe(0);
+  await page.getByRole("button", { name: "Retour", exact: true }).click();
+  await expect(
+    page.locator(".recipes-shopping-card").filter({ hasText: listName }),
+  ).toBeVisible();
+  await page
+    .locator(".recipes-shopping-card")
+    .filter({ hasText: listName })
+    .click();
   expect(shopping.items.every((i) => i.checked)).toBe(true);
 });
 
@@ -259,6 +284,7 @@ test("modèle depuis une ancienne liste, copie vierge et modèle manuel", async 
   page,
 }) => {
   await page.goto(`/recipes?tab=lists&id=${shopping.id}`);
+  await page.locator(".recipes-list-actions > summary").click();
   await page
     .getByRole("button", { name: "Enregistrer comme modèle", exact: true })
     .click();
@@ -375,6 +401,7 @@ test("erreur réseau visible, reprise, clavier et désactivation sans perte", as
 
   // A second device wins: reject the stale checkbox, then explicitly discard
   // the local ingredient draft when reloading the current server version.
+  await page.locator(".recipes-add-panel > summary").click();
   const pending = page.locator(".recipes-picker").getByRole("searchbox");
   await pending.fill("Brouillon non enregistré");
   const renamed = await page.request.put(
@@ -402,6 +429,7 @@ test("erreur réseau visible, reprise, clavier et désactivation sans perte", as
       exact: true,
     }),
   ).toBeVisible();
+  await page.locator(".recipes-add-panel > summary").click();
   await expect(pending).toHaveValue("");
   await expect(row.getByRole("checkbox")).toBeChecked();
   shopping = await currentList(page);
@@ -550,12 +578,16 @@ test("import depuis une recette et commandes de liste par API/interface", async 
   await rice.getByLabel("Quantité", { exact: true }).fill("600");
   await rice.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(rice.locator(".recipes-item-edit")).toHaveCount(0);
+  await expect(
+    rice.getByRole("button", { name: "Modifier · Riz basmati", exact: true }),
+  ).toBeFocused();
   expect(
     Number(
       (await currentList(page)).items.find((i) => i.name === "Riz basmati")!
         .quantity,
     ),
   ).toBe(600);
+  await page.locator(".recipes-list-actions > summary").click();
   await page.getByRole("button", { name: "Renommer", exact: true }).click();
   const renamed = shopping.title + " prêt";
   await page
@@ -569,6 +601,7 @@ test("import depuis une recette et commandes de liste par API/interface", async 
   await expect(
     page.getByRole("heading", { name: renamed, exact: true }),
   ).toBeVisible();
+  await page.locator(".recipes-list-actions > summary").click();
   await page.getByRole("button", { name: "Archiver", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Restaurer", exact: true }),
@@ -694,6 +727,7 @@ for (const locale of ["fr", "en"] as const) {
     );
 
     const templateTitle = `Articles libres modèle ${locale} ${stamp}`;
+    await page.locator(".recipes-list-actions > summary").click();
     await page
       .getByRole("button", {
         name: en ? "Save as template" : "Enregistrer comme modèle",
@@ -733,3 +767,133 @@ for (const locale of ["fr", "en"] as const) {
     });
   });
 }
+
+test("archives, brouillons, menu clavier et présentation préparation/archives", async ({
+  page,
+}, info) => {
+  test.setTimeout(150_000);
+  const longName =
+    "Savon pour les mains au parfum de verveine et citron avec recharge familiale";
+  let list: ShoppingList = await (
+    await page.request.post("/api/v1/recipes/lists", {
+      headers,
+      data: {
+        title: `Courses à conserver ${stamp}`,
+        items: [{ name: longName, quantity: "123456.123456", unit: "tbsp" }],
+      },
+    })
+  ).json();
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto(`/recipes?tab=lists&id=${list.id}`);
+  await expect(page.locator(".recipes-list-actions > summary")).toBeVisible();
+  const menu = page.locator(".recipes-list-actions > summary");
+  await menu.focus();
+  await page.keyboard.press("Space");
+  await expect(
+    page.getByRole("button", { name: "Renommer", exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Renommer", exact: true }),
+  ).toHaveCount(0);
+  await noOverflow(page);
+  const row = page.locator(".recipes-shopping-item");
+  await row.locator(".recipes-check-line").click();
+  await expect(row.getByRole("checkbox")).toBeChecked();
+  await page.locator(".recipes-add-panel > summary").click();
+  const draftInput = page.locator(".recipes-picker").getByRole("searchbox");
+  await draftInput.fill("Un ajout encore en brouillon");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page
+    .getByRole("button", { name: "Terminer les courses", exact: true })
+    .click();
+  await expect(draftInput).toHaveValue("Un ajout encore en brouillon");
+  expect((await currentList(page, list.id)).archived_at).toBeNull();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .getByRole("button", { name: "Terminer les courses", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Rouvrir la liste", exact: true }),
+  ).toBeVisible();
+  list = await currentList(page, list.id);
+  expect(list.archived_at).toBeTruthy();
+  await page
+    .getByRole("button", { name: "Rouvrir la liste", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Au magasin", exact: true }),
+  ).toBeVisible();
+  expect((await currentList(page, list.id)).items).toEqual(list.items);
+  await expect(row.getByRole("checkbox")).toBeChecked();
+  list = await currentList(page, list.id);
+  // Long names/quantities in preparation and archived states, including system dark.
+  for (const archived of [false, true]) {
+    if (archived) {
+      list = await (
+        await page.request.put(`/api/v1/recipes/lists/${list.id}/complete`, {
+          headers,
+          data: { expected_version: list.version, completed: true },
+        })
+      ).json();
+    }
+    for (const locale of ["fr", "en"])
+      for (const theme of ["light", "dark", "system"]) {
+        await page.emulateMedia({
+          colorScheme: theme === "system" ? "dark" : "light",
+          reducedMotion: "reduce",
+        });
+        await page.request.put("/api/v1/preferences", {
+          headers,
+          data: { locale, theme },
+        });
+        for (const width of [320, 1280]) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(
+            `/recipes?tab=${archived ? "archives" : "lists"}&id=${list.id}`,
+          );
+          await expect(row).toContainText(longName);
+          await expect(page.locator("html")).toHaveAttribute(
+            "data-theme",
+            theme,
+          );
+          await noOverflow(page);
+          if (archived) {
+            await expect(page.locator(".recipes-archive-banner")).toBeVisible();
+            await expect(row.getByRole("checkbox")).toBeDisabled();
+          } else {
+            const target = await row.getByRole("button").boundingBox();
+            expect(target!.width).toBeGreaterThanOrEqual(44);
+            expect(target!.height).toBeGreaterThanOrEqual(44);
+          }
+          await page.screenshot({
+            path: info.outputPath(
+              `${archived ? "archived" : "preparation"}-${locale}-${theme}-${width}.png`,
+            ),
+          });
+        }
+      }
+  }
+  list = await (
+    await page.request.put(`/api/v1/recipes/lists/${list.id}/complete`, {
+      headers,
+      data: { expected_version: list.version, completed: false },
+    })
+  ).json();
+  await page.request.put("/api/v1/preferences", {
+    headers,
+    data: { locale: "fr", theme: "light" },
+  });
+  await page.goto(`/recipes?tab=lists&id=${list.id}`);
+  await row
+    .getByRole("button", { name: `Modifier · ${longName}`, exact: true })
+    .click();
+  await row
+    .getByRole("button", { name: `Retirer ${longName}`, exact: true })
+    .click();
+  await expect(row).toHaveCount(0);
+  expect((await currentList(page, list.id)).items).toHaveLength(0);
+  await expect(page.locator(".recipes-empty-inline")).toBeVisible();
+  await expect(page.locator("#recipes-add-toggle")).toBeFocused();
+});

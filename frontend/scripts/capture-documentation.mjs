@@ -1,4 +1,5 @@
 // Real screenshots of synthetic accounts. Run via scripts/capture-documentation.sh.
+import { captureShopping } from './capture-shopping.mjs';
 import { captureWealth } from './capture-wealth.mjs';
 import { chromium, expect } from '@playwright/test';
 import { captureAssistantTasks } from './capture-assistant-tasks.mjs';
@@ -75,6 +76,10 @@ try {
       });
       await page.setViewportSize({ width: 1360, height: 920 });
     };
+    if (process.env.LIFE_DOCS_ONLY === 'shopping') {
+      await captureShopping({api, page, capture, t});
+      await context.close(); continue;
+    }
     if (['store', 'dashboard'].includes(process.env.LIFE_DOCS_ONLY)) {
       await api('PUT', '/applications/wealth', { enabled: true });
       await captureStore();
@@ -198,6 +203,7 @@ try {
     await capture('sport-training-mobile', '/sport?tab=training');
     await page.setViewportSize({ width: 390, height: 844 });
     await capture('recipes-shopping-mobile', `/recipes?tab=lists&id=${data.list.id}&shop=1`);
+    if (!process.env.LIFE_DOCS_ONLY) await captureShopping({api, page, capture, t});
     await capture('general-navigation-mobile', '/sport', async () => {
       await page.getByRole('button', { name: t('Ouvrir la navigation', 'Open navigation'), exact: true }).click();
     });

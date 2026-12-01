@@ -372,3 +372,7 @@ Historical XP are optional and require the existing `life backfill-progression <
 ## Dashboard application picker
 
 Publish validated `main` with `scripts/deploy.sh` and its normal backup. There is no migration, dependency, configuration or new service. Verify running SHAs, health probes and HTTPS `/`, `/ai`, `/applications` and FR/EN guides. Using a synthetic account, verify Life AI first in the API and Home, search, opening an application, Escape/focus restoration and 320 px mobile layout; record commit, backup and results in issue #123.
+
+## Shopping lists and archives
+
+After review, checks, CI and merge, prebuild the three images at the validated main SHA, then stop only `web` for the migration window and run `scripts/deploy.sh`. Its normal backup precedes `0023_shopping_archives`; cached builds keep this window short. Do not remove volumes. Verify the three running image SHAs, schema revision, health probes, HTTPS `/recipes`, OpenAPI and FR/EN guides. On a synthetic account: add/check/finish, disappearance from active lists, archived detail, reopen preserving purchases, copy with cleared checks, manual archive/restore and mobile 320 px/keyboard. Record backup, SHA and results in issue #125.

@@ -40,7 +40,7 @@ Errors preserve your input. Concurrent edits return a conflict: reload and apply
 
 ## Calendar, statistics and rewards
 
-The month grid shows goal scores from red through amber to green, independently of the completion check and completed-tracker count. **A fully entered day may score 0/10.** Dashed days have no entry; partial days, rest days and future days have distinct states. Select a day to view or amend entries; arrow keys and Home/End navigate the grid. The year view shows twelve mini-calendars. On mobile, day details appear below the grid. Archived trackers remain available in the filter.
+The month grid shows goal scores from red through amber to green, independently of the completion check and completed-tracker count. **A fully entered day may score 0/10.** Dashed days have no entry; partial days, rest days and future days have distinct states. Select a day to view or amend entries; arrow keys and Home/End navigate the grid. Focus stays on the selected day when crossing into another month. The year view shows twelve mini-calendars. On mobile, day details appear below the grid. Archived trackers remain available in the filter.
 
 Longer periods have a separate section and do not colour every day as complete. Daily scores combine the goals scheduled for that day. With no scored answer, the score is unknown. Missing required answers contribute a provisional zero; optional unanswered goals are excluded. Ten is reserved for goals actually achieved.
 

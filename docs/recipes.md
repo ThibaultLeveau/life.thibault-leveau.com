@@ -38,7 +38,7 @@ Pour compléter les courses, choisissez **Importer une recette**, la recette et 
 
 Chaque import **ajoute** les quantités. Deux imports de 200 g du même ingrédient donnent une ligne de 400 g. La même identité et la même unité s’additionnent ; les unités différentes restent séparées, même g/mg et l/ml. Aucune conversion automatique n’est appliquée, y compris pour les cuillères. Relancer volontairement un import ajoute une seconde portion ; en cas de double envoi de la même version, le serveur refuse le second envoi avec un conflit.
 
-Les commandes de préparation permettent de corriger une quantité, retirer un article, renommer, archiver ou restaurer la liste. Une liste terminée est en lecture seule jusqu’à **Rouvrir la liste**. Les articles retirés restent présents dans l’historique de la liste.
+Le menu **Actions** regroupe renommage, réutilisation, enregistrement comme modèle et archivage. Le crayon à côté d’un article ouvre sa quantité et la commande pour le retirer. Les articles retirés restent dans l’historique. Sur ordinateur, **Ajouter un article** se trouve à côté de la liste ; sur mobile, ce bloc arrive en premier et peut être replié. Le sélecteur préparation/magasin indique le mode courant.
 
 ![Liste de courses : ajouter des articles et importer les quantités d’une recette.](assets/screenshots/fr/recipes-list.png){ loading=lazy }
 
@@ -48,9 +48,11 @@ Les commandes de préparation permettent de corriger une quantité, retirer un a
 
 **Au magasin** ouvre une vue avec de grandes lignes tactiles, groupées par rayon, un compteur et les articles déjà achetés à part. Touchez une ligne pour la cocher ou utilisez Tab puis Espace. **Afficher seulement les articles restants** réduit la liste à ce qu’il reste à prendre. Les achats sont enregistrés immédiatement par API et survivent au rechargement.
 
-L’ajout rapide reste disponible au magasin. Si vous avez déjà pris 200 g et ajoutez 50 g, la ligne redevient à prendre pour **50 g**, en rappelant les 200 g déjà achetés et le total de 250 g. Cocher achète tout le complément ; décocher remet la quantité achetée de cette ligne à zéro. Réduire la quantité totale ne conserve jamais un acheté supérieur au nouveau total.
+Au magasin, ouvrez **Ajouter un article** pour compléter la liste sans changer de mode. Si vous avez déjà pris 200 g et ajoutez 50 g, la ligne redevient à prendre pour **50 g**, en rappelant les 200 g déjà achetés et le total de 250 g. Cocher achète tout le complément ; décocher remet la quantité achetée de cette ligne à zéro. Réduire la quantité totale ne conserve jamais un acheté supérieur au nouveau total.
 
-**Terminer les courses** est disponible quand une liste non vide est entièrement cochée. La date de fin est conservée ; rouvrir ne remet pas automatiquement les achats à zéro. **Réutiliser cette liste** crée une nouvelle sortie de courses avec toutes les cases vierges.
+**Terminer les courses** est disponible quand une liste non vide est entièrement cochée. Cette action archive automatiquement la liste : elle quitte les listes actives et rejoint **Archives → Listes de courses**. Cocher le dernier article seul ne clôture pas la liste. La date de fin, les achats et l’historique sont conservés. Les listes déjà terminées avant cette mise à jour sont également archivées.
+
+Depuis une archive, **Rouvrir la liste** la replace parmi les listes actives pour la corriger, en conservant les quantités achetées. Restaurer une liste terminée par API produit le même résultat. **Réutiliser cette liste** prépare une nouvelle sortie avec toutes les cases vierges ; l’ancienne liste reste archivée. Rouvrir puis terminer à nouveau la même liste ne rapporte pas de points supplémentaires.
 
 Une connexion réseau est nécessaire. Une erreur ne présente jamais un achat comme enregistré ; réessayez dans le contenu concerné. Si un autre appareil a changé la liste, **Recharger cet élément** récupère sa dernière version. Il n’y a pas de mode hors ligne ni de synchronisation en temps réel.
 
@@ -58,9 +60,23 @@ Une connexion réseau est nécessaire. Une erreur ne présente jamais un achat c
 
 *Mode magasin sur mobile : cocher les achats et afficher seulement le reste.*
 
+## Listes et archives sur mobile et ordinateur
+
+Les cartes affichent l’état, le nombre d’articles, la progression du panier et la date. Les archives sont en lecture seule, avec une commande explicite pour rouvrir ou restaurer. Le menu Actions se parcourt au clavier et se ferme avec Échap. Sur mobile, chaque article garde une commande de modification ; le retrait se trouve dans l’éditeur de quantité. Les brouillons sont protégés avant de terminer ou d’archiver une liste.
+
+![Listes actives sur ordinateur.](assets/screenshots/fr/recipes-lists.png){ loading=lazy }
+
+![Préparation et ajout sur mobile.](assets/screenshots/fr/recipes-list-mobile.png){ loading=lazy }
+
+![Mode magasin sur ordinateur.](assets/screenshots/fr/recipes-shopping-desktop.png){ loading=lazy }
+
+![Liste terminée conservée dans les archives.](assets/screenshots/fr/recipes-finished-mobile.png){ loading=lazy }
+
+Autres vues : [listes sur mobile](assets/screenshots/fr/recipes-lists-mobile.png), [archives](assets/screenshots/fr/recipes-archives.png), [détail archivé sur ordinateur](assets/screenshots/fr/recipes-finished.png).
+
 ## Modèles et anciennes listes
 
-Dans **Mes modèles → Nouveau modèle**, composez vos indispensables avec des articles libres, des ingrédients du catalogue et des imports de recettes. Depuis une liste, active ou passée, **Enregistrer comme modèle** crée un modèle indépendant. Depuis un modèle, **Créer une liste** reprend tous ses articles et quantités, sans achats cochés.
+Dans **Mes modèles → Nouveau modèle**, composez vos indispensables avec des articles libres, des ingrédients du catalogue et des imports de recettes. Depuis une liste, active ou passée, **Actions → Enregistrer comme modèle** crée un modèle indépendant. Depuis un modèle, **Créer une liste** reprend tous ses articles et quantités, sans achats cochés.
 
 **Réutiliser cette liste** fonctionne également sur une ancienne liste, y compris archivée. La copie ne modifie jamais sa source et reste indépendante de ses futures modifications. Les modèles ne portent pas de cases achetées ni de date de fin. Le catalogue d’ingrédients reste commun à vos recettes, modèles et listes.
 

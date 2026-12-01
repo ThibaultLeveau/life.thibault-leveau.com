@@ -199,7 +199,10 @@ provider = ActionProvider(
         ),
         ActionDefinition(
             name="archive_list",
-            description="Archive or restore a shopping list or template, preserving its history.",
+            description=(
+                "Archive or restore a list or template, preserving history; "
+                "restoring a completed list reopens it."
+            ),
             input_model=arguments("RecipesListArchive", id=(UUID, ...), payload=(s.Archive, ...)),
             handler=lambda c, a: svc.output(
                 c.db,
@@ -274,7 +277,9 @@ provider = ActionProvider(
         ),
         ActionDefinition(
             name="complete_list",
-            description="Complete a fully purchased shopping list, or reopen a completed list.",
+            description=(
+                "Complete and archive a fully purchased shopping list, or reopen and restore it."
+            ),
             input_model=arguments(
                 "RecipesListComplete", id=(UUID, ...), payload=(s.CompleteList, ...)
             ),

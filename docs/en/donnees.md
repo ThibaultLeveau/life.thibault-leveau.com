@@ -271,3 +271,7 @@ The nullable `assistant_messages.answer_blocks` column preserves answer passages
 ## Wealth integrations
 
 No additional table or migration: first report revisions provide activity facts, latest revisions provide balances. `progression_activity`, `progression_rewards` and `progression_imports` retain Wealth facts, rewards and explicit import status under the existing owner/append-only constraints. Usage days remain in progression preferences; Habit Tracker snapshots keep their own provenance. Neither financial amounts nor personal account names are copied into progression facts.
+
+## Completed shopping archives
+
+Migration `0023_shopping_archives` adds the invariant completed ⇒ archived to `recipes_lists`. Existing completed active lists receive an archive timestamp, a new version and an immutable `archived` snapshot in the account language; their original completion date, items and earlier events remain unchanged. No reward is replayed. Reopening/restoring clears current completion/archive timestamps together and records compensating events, retaining purchases and previous dates in history. Manual archives never imply completion. PostgreSQL backups include all of these fields and events.

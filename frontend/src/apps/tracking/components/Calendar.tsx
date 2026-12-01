@@ -60,13 +60,20 @@ export function CalendarView({
   const focusDay = useRef(false),
     grid = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (focusDay.current) {
-      grid.current
-        ?.querySelector<HTMLButtonElement>(`[data-day="${selected}"]`)
-        ?.focus();
-      focusDay.current = false;
+    if (
+      focusDay.current &&
+      resource.data?.since === since &&
+      resource.data.until === until
+    ) {
+      const target = grid.current?.querySelector<HTMLButtonElement>(
+        `[data-day="${selected}"]`,
+      );
+      if (target) {
+        target.focus();
+        focusDay.current = false;
+      }
     }
-  }, [selected, resource.data]);
+  }, [selected, resource.data, since, until]);
   const selectedDay = resource.data?.days.find((d) => d.date === selected);
   function navigate(n: number) {
     const d = parse(month);

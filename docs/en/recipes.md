@@ -40,7 +40,7 @@ To add recipe ingredients, use **Import a recipe**, choose the recipe and servin
 
 Imports add quantities. Two imports of 200 g combine into one 400 g row. Only the same ingredient identity and unit combine; different units remain separate, including g/mg and l/ml. There is no automatic conversion, including for spoons. Repeating an import deliberately adds another portion; replaying the same stale version is rejected.
 
-You can rename a list, edit quantities, remove items, archive and restore. A completed list stays read-only until reopened. Removed items remain in its history.
+The **Actions** menu groups rename, reuse, save as template and archive. Use the pencil beside an item to edit its quantity or remove it. Removed items remain in history. On desktop, **Add an item** sits beside the list; on mobile it comes first and can be collapsed. The preparation/shop switch keeps the current mode explicit.
 
 ![Shopping list: add items and import recipe quantities.](../assets/screenshots/en/recipes-list.png){ loading=lazy }
 
@@ -50,9 +50,11 @@ You can rename a list, edit quantities, remove items, archive and restore. A com
 
 **At the shop** shows large touch targets grouped by aisle, a basket counter and purchased items separately. Tap a row, or use Tab and Space, to check it. **Show only remaining items** hides purchases. Every change is saved through the API and survives reloads.
 
-Quick additions remain available. If you bought 200 g and add another 50 g, the row asks for the remaining **50 g**, with the previous purchase and 250 g total shown underneath. Checking buys the whole remainder; unchecking resets that row's purchased quantity to zero. Lowering the total caps the purchased quantity at the new total.
+Open **Add an item** for a quick addition without leaving shopping mode. If you bought 200 g and add another 50 g, the row asks for the remaining **50 g**, with the previous purchase and 250 g total shown underneath. Checking buys the whole remainder; unchecking resets that row's purchased quantity to zero. Lowering the total caps the purchased quantity at the new total.
 
-**Complete shopping** becomes available when every item in a non-empty list is checked. Reopening does not clear purchases. **Reuse this list** creates a new list with fresh checkboxes and no completion date.
+**Complete shopping** becomes available when every item in a non-empty list is checked. It automatically archives the list: it leaves active lists and appears under **Archives → Shopping lists**. Checking the last item alone does not close the list. Its completion date, purchases and history are preserved. Previously completed lists are also archived by the update.
+
+From an archived list, **Reopen list** returns it to active lists for corrections, retaining purchased quantities. Restoring a completed list through the API does the same. **Reuse this list** creates a separate shopping trip with unchecked items; the old list stays archived. Reopening and completing the same list again earns no additional points.
 
 A network connection is required. Failed saves are shown as errors, not successful purchases. If another device changes the list, use **Reload this item** to retrieve its latest version. Offline use and live synchronization are not provided.
 
@@ -60,9 +62,23 @@ A network connection is required. Failed saves are shown as errors, not successf
 
 *Mobile shopping mode: check purchases and show only remaining items.*
 
+## Lists and archives on mobile and desktop
+
+Cards show the list status, item count, basket progress and date. Archived lists are read-only and have an explicit reopen/restore action. The Actions disclosure supports keyboard navigation and Escape. On mobile, each item keeps one edit control; removal is inside the quantity editor. Your drafts are protected before finishing or archiving a list.
+
+![Active lists on desktop.](../assets/screenshots/en/recipes-lists.png){ loading=lazy }
+
+![Preparation and item entry on mobile.](../assets/screenshots/en/recipes-list-mobile.png){ loading=lazy }
+
+![Shopping mode on desktop.](../assets/screenshots/en/recipes-shopping-desktop.png){ loading=lazy }
+
+![Completed list kept in archives.](../assets/screenshots/en/recipes-finished-mobile.png){ loading=lazy }
+
+Other views: [mobile lists](../assets/screenshots/en/recipes-lists-mobile.png), [archives](../assets/screenshots/en/recipes-archives.png), [archived detail on desktop](../assets/screenshots/en/recipes-finished.png).
+
 ## Templates and previous lists
 
-Build a template manually from **My templates → New template**, or choose **Save as template** on an existing list. Free items, catalogue ingredients and recipe imports work the same way. **Create a list** copies a template with no checked purchases.
+Build a template manually from **My templates → New template**, or choose **Actions → Save as template** on an existing list. Free items, catalogue ingredients and recipe imports work the same way. **Create a list** copies a template with no checked purchases.
 
 **Reuse this list** also works on previous or archived lists. Copies are independent and never change their source. Templates have no purchase state or completion date. Recipes, templates and lists use the same ingredient identities.
 

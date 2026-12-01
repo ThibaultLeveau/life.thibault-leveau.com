@@ -189,3 +189,7 @@ Shared `navigation.spec.ts` and `progression.spec.ts` suites include Wealth alon
 ## Fast Dashboard navigation
 
 `frontend/tests/dashboard.spec.ts` covers the picker with 66 synthetic applications: Life AI ordering, accent-insensitive name/description search, no results, keyboard/focus, refreshed catalogue, deactivation, drafts and session expiry. The FR/EN, light/dark/system, 1440/320 px matrix covers the row and dialog. `LIFE_DOCS_ONLY=dashboard make docs-screenshots` regenerates real Home, picker (desktop/mobile) and library screenshots using a disposable database. These captures do not simulate physical iOS/Android virtual keyboards.
+
+## Shopping finish and interface
+
+`test_recipes.py` covers atomic completion/archive, reopen/restore, idempotency, stale versions, manual archives and the migration preserving history, purchases and XP. `recipes.spec.ts` exercises real API/UI parity and FR/EN light/dark/system at 320 px and desktop. `LIFE_DOCS_ONLY=shopping make docs-screenshots` regenerates shopping captures on disposable accounts, using `capture-shopping.mjs`. Set `LD_LIBRARY_PATH` to the installed Chromium libraries if required on the host. Browser viewport checks do not replace physical iOS/Android keyboard testing.

@@ -112,6 +112,7 @@ def update_list(id: UUID, payload: s.ListUpdate, user: CurrentUser, db: Database
 
 @router.put("/lists/{id}/archive", response_model=s.ListOutput)
 def archive_list(id: UUID, payload: s.Archive, user: CurrentUser, db: Database):
+    """Archive without deletion; restoring a completed list also reopens it."""
     return saved(db, svc.archive(db, user, svc.owned(db, user, m.ShoppingList, id), payload))
 
 
@@ -143,6 +144,7 @@ def import_recipe(id: UUID, payload: s.ImportRecipe, user: CurrentUser, db: Data
 
 @router.put("/lists/{id}/complete", response_model=s.ListOutput, status_code=200)
 def complete(id: UUID, payload: s.CompleteList, user: CurrentUser, db: Database):
+    """Complete and archive together; reopening restores with purchases preserved."""
     return saved(db, svc.complete(db, user, svc.owned(db, user, m.ShoppingList, id), payload))
 
 

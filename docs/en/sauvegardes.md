@@ -251,3 +251,7 @@ The nullable `assistant_messages.answer_blocks` column preserves answer passages
 ## Wealth integrations
 
 Revision remains `0021_wealth`. The existing dump includes Wealth reports, its progression rows/preferences/import status and Habit Tracker snapshots. Restore and compare these together; repeat the explicit progression import only on an isolated named account to verify deduplication. An older image without these providers preserves stored rows but does not record new Wealth rewards or evaluate metrics; deploy the current image again before resuming these workflows.
+
+## Migration 0023 — Shopping archives
+
+Take the normal dump before migration. Historical completion dates, purchases, events and XP must match after restore; legacy completed lists gain only an archive event and one version. A downgrade removes the constraint but preserves archives and their events, without restoring completed lists to active status. An old image may reject the schema and cannot enforce the new lifecycle: use a compatible image or an explicitly approved full backup restore. Stop the old web process during migration and restart the validated image; an older completion write would violate the new constraint. No new secret, service or storage.

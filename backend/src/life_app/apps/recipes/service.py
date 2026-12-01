@@ -440,7 +440,7 @@ def import_recipe(db, user, item, payload):
 
 def complete(db, user, item, payload):
     check(item, payload.expected_version, editable=False)
-    if item.kind != "list" or item.archived_at:
+    if item.kind != "list" or (item.archived_at and not item.completed_at):
         raise HTTPException(409, tr("read_only"))
     if bool(item.completed_at) == payload.completed:
         return item
@@ -449,7 +449,9 @@ def complete(db, user, item, payload):
         not lines or any(line.quantity != line.purchased_quantity for line in lines)
     ):
         raise HTTPException(422, tr("incomplete"))
+    was_archived = bool(item.archived_at)
     item.completed_at = utcnow() if payload.completed else None
+    item.archived_at = item.completed_at
     touch(item)
     db.flush()
     event(
@@ -459,11 +461,20 @@ def complete(db, user, item, payload):
         "completed" if payload.completed else "reopened",
         f"completed:{item.id}" if payload.completed else None,
     )
+    if payload.completed or was_archived:
+        event(db, user, item, "archived" if payload.completed else "restored")
     return item
 
 
 def archive(db, user, item, payload):
     check(item, payload.expected_version, editable=False)
+    if isinstance(item, m.ShoppingList) and item.completed_at and not payload.archived:
+        return complete(
+            db,
+            user,
+            item,
+            s.CompleteList(expected_version=payload.expected_version, completed=False),
+        )
     if bool(item.archived_at) == payload.archived:
         return item
     item.archived_at = utcnow() if payload.archived else None

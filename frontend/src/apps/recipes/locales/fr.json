@@ -223,5 +223,18 @@
   "section_add": "Ajouter une section",
   "preparation_count": "{{count}} / 20 000 caractères de préparation",
   "assistant_field_sections": "Sections de préparation",
-  "assistant_field_text": "Texte"
+  "assistant_field_text": "Texte",
+  "list_actions": "Actions",
+  "list_mode": "Mode de la liste",
+  "archived_list": "Liste archivée",
+  "archive_kept": "Vos articles et votre historique sont conservés.",
+  "list_archived_notice": "Liste conservée dans les archives.",
+  "list_restored_notice": "Liste rouverte, prête à être modifiée.",
+  "remaining_count_one": "{{count}} article restant",
+  "remaining_count_other": "{{count}} articles restants",
+  "ready_to_finish": "Tout est prêt",
+  "finish_archive_hint": "Terminer range cette liste dans vos archives.",
+  "finish_remaining_hint": "Cochez chaque article pour terminer et archiver la liste.",
+  "updated_on": "Mise à jour le {{date}}",
+  "stack_help": "Comment les quantités se cumulent"
 }

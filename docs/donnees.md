@@ -272,3 +272,7 @@ La colonne nullable `assistant_messages.answer_blocks` conserve les passages de 
 ## Intégrations Patrimoine
 
 Aucune table ni migration supplémentaire : les premières versions de relevés fournissent les faits d’activité, les dernières fournissent les soldes. `progression_activity`, `progression_rewards` et `progression_imports` conservent faits Patrimoine, gains et état de reprise explicite selon les contraintes existantes de propriétaire et d’immutabilité. Les jours restent dans les préférences de progression ; les instantanés Habitudes gardent leur provenance. Aucun montant financier ni nom de compte personnel n’est copié dans les faits de progression.
+
+## Archives des courses terminées
+
+La migration `0023_shopping_archives` ajoute l’invariant terminé ⇒ archivé à `recipes_lists`. Les anciennes listes terminées actives reçoivent une date d’archive, une nouvelle version et un instantané immuable `archived` dans la langue du compte ; leur date de fin originale, leurs articles et les événements antérieurs restent intacts. Aucune récompense n’est rejouée. Réouverture/restauration vident ensemble les dates courantes de fin/archive et enregistrent les événements compensateurs, en conservant achats et anciennes dates dans l’historique. Une archive manuelle n’implique jamais une fin. La sauvegarde PostgreSQL inclut ces champs et événements.

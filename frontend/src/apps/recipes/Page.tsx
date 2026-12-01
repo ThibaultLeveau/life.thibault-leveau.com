@@ -26,6 +26,11 @@ const tabs = [
   ["archives", "archive"],
 ] as const;
 type Tab = (typeof tabs)[number][0];
+type ArchiveKind = "recipes" | "list" | "template";
+function readArchiveKind(): ArchiveKind {
+  const kind = new URLSearchParams(location.search).get("kind");
+  return kind === "recipes" || kind === "template" ? kind : "list";
+}
 function readView() {
   const params = new URLSearchParams(location.search);
   return {
@@ -47,9 +52,7 @@ export function Page() {
     [revision, setRevision] = useState(0),
     [q, setQ] = useState(""),
     [offset, setOffset] = useState(0),
-    [archiveKind, setArchiveKind] = useState<"recipes" | "list" | "template">(
-      "recipes",
-    ),
+    [archiveKind, setArchiveKind] = useState<ArchiveKind>(readArchiveKind),
     [creating, setCreating] = useState(false),
     [override, setOverride] = useState<Recipe | ShoppingList>(),
     [notice, setNotice] = useState("");
@@ -136,6 +139,7 @@ export function Page() {
       dirty.current = false;
       setCreating(false);
       setView(readView());
+      setArchiveKind(readArchiveKind());
       setRevision((r) => r + 1);
       setMobile(false);
       setOverride(undefined);
@@ -156,7 +160,7 @@ export function Page() {
   useEffect(() => {
     document.title = `${title} · ${tr("app")} · LifeOS`;
     heading.current?.focus({ preventScroll: true });
-  }, [title]);
+  }, [title, view.tab, view.shop]);
   function go(
     tab: Tab,
     id: string | null = null,
@@ -164,6 +168,7 @@ export function Page() {
     shop = false,
     accepted = false,
     web = false,
+    archiveSelection = archiveKind,
   ) {
     if (!accepted && !permit()) return;
     dirty.current = false;
@@ -179,6 +184,10 @@ export function Page() {
     if (edit) params.set("edit", "1");
     if (shop) params.set("shop", "1");
     if (web) params.set("import", "web");
+    if (tab === "archives") {
+      params.set("kind", archiveSelection);
+      setArchiveKind(archiveSelection);
+    }
     index.current++;
     history.pushState({ recipesIndex: index.current }, "", `?${params}`);
     setView({ tab, id, edit, shop, web });
@@ -188,19 +197,27 @@ export function Page() {
     go(
       "servings" in item
         ? "recipes"
-        : item.kind === "template"
-          ? "templates"
-          : "lists",
+        : item.archived_at
+          ? "archives"
+          : item.kind === "template"
+            ? "templates"
+            : "lists",
       item.id,
       false,
       false,
       accepted,
+      false,
+      "kind" in item ? item.kind : "recipes",
     );
     setOverride(item);
   }
   function changed(list: ShoppingList) {
-    setOverride(list);
-    setNotice(tr("saved"));
+    if (Boolean(detail?.archived_at) !== Boolean(list.archived_at)) {
+      open(list, true);
+      setNotice(
+        tr(list.archived_at ? "list_archived_notice" : "list_restored_notice"),
+      );
+    } else setOverride(list);
   }
   function create() {
     if (view.tab === "recipes") go("recipes", null, true);
@@ -338,21 +355,23 @@ export function Page() {
                 key={detail.id}
                 recipe={detail}
                 onEdit={() => go("recipes", detail.id, true)}
-                onChanged={() =>
+                onChanged={() => {
                   go(
                     detail.archived_at ? "recipes" : "archives",
                     null,
                     false,
                     false,
                     true,
-                  )
-                }
+                    false,
+                    "recipes",
+                  );
+                }}
                 onList={(list) => open(list, true)}
                 {...draft}
               />
             ) : (
               <ListDetail
-                key={`${detail.id}:${view.shop}:${revision}`}
+                key={`${detail.id}:${view.shop}:${Boolean(detail.archived_at)}:${revision}`}
                 list={detail}
                 shop={
                   view.shop &&
@@ -402,8 +421,15 @@ export function Page() {
                     <select
                       value={archiveKind}
                       onChange={(e) => {
-                        setArchiveKind(e.target.value as typeof archiveKind);
-                        setOffset(0);
+                        go(
+                          "archives",
+                          null,
+                          false,
+                          false,
+                          false,
+                          false,
+                          e.target.value as ArchiveKind,
+                        );
                       }}
                     >
                       <option value="recipes">{tr("recipes")}</option>
@@ -426,7 +452,7 @@ export function Page() {
               <div className="recipes-cards">
                 {catalogue.data?.items.map((item) => (
                   <button
-                    className="recipes-card"
+                    className={`recipes-card ${"kind" in item ? "recipes-shopping-card" : ""}`}
                     key={item.id}
                     onClick={() => open(item)}
                   >
@@ -449,9 +475,11 @@ export function Page() {
                           : tr(
                               item.completed_at
                                 ? "completed"
-                                : item.kind === "template"
-                                  ? "templates"
-                                  : "open",
+                                : item.archived_at && item.kind === "list"
+                                  ? "archived_list"
+                                  : item.kind === "template"
+                                    ? "templates"
+                                    : "open",
                             )}
                       </span>
                       <h2>{item.title}</h2>
@@ -463,19 +491,38 @@ export function Page() {
                           ? ` · ${item.instructions.slice(0, 85)}`
                           : ""}
                       </p>
-                      {!("servings" in item) && (
-                        <progress
-                          max={Math.max(1, item.items.length)}
-                          value={item.items.filter((i) => i.checked).length}
-                          aria-label={tr("progress", {
-                            done: item.items.filter((i) => i.checked).length,
-                            total: item.items.length,
-                          })}
-                        />
+                      {"kind" in item && item.kind === "list" && (
+                        <>
+                          <span className="recipes-card-progress-label">
+                            {tr("progress", {
+                              done: item.items.filter((i) => i.checked).length,
+                              total: item.items.length,
+                            })}
+                          </span>
+                          <progress
+                            max={Math.max(1, item.items.length)}
+                            value={item.items.filter((i) => i.checked).length}
+                            aria-label={tr("progress", {
+                              done: item.items.filter((i) => i.checked).length,
+                              total: item.items.length,
+                            })}
+                          />
+                        </>
                       )}
-                      <small>{dateLabel(item.updated_at)}</small>
+                      <small>
+                        {"kind" in item
+                          ? tr(
+                              item.completed_at ? "finished_on" : "updated_on",
+                              {
+                                date: dateLabel(
+                                  item.completed_at ?? item.updated_at,
+                                ),
+                              },
+                            )
+                          : dateLabel(item.updated_at)}
+                      </small>
                     </div>
-                    <Icon name="arrow" />
+                    <Icon name="chevron" />
                   </button>
                 ))}
               </div>

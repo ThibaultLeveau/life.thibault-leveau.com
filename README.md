@@ -95,6 +95,8 @@ Les [réussites](docs/progression.md) proposent **60 quêtes par application**, 
 
 ## Recettes et courses
 
+Terminer les courses archive automatiquement la liste, avec achats et historique conservés. L’interface propose préparation/magasin, ajout dépliable, actions regroupées et réouverture depuis les archives sur mobile et ordinateur.
+
 [Cuisine](docs/recipes.md) propose un catalogue de **301 ingrédients FR/EN**, vos ingrédients privés, des recettes à portions ajustables, le cumul des ingrédients, des listes et modèles réutilisables et un mode magasin mobile/ordinateur. Ses quatre métriques et **60 quêtes** sont disponibles dans Habitudes. Toutes les opérations disposent de leur [API](docs/recipes-api.md). L’application est désactivée par défaut.
 
 Les [réglages généraux](docs/settings.md) réunissent les préférences du compte et de chaque application. La navigation de l’accueil propose Réglages ; son footer commun contient le compte et la déconnexion. Depuis la bibliothèque, le menu du nom ouvre aussi les réglages. Les liens Réglages des applications ouvrent leur section directement.

@@ -146,3 +146,11 @@ curl -b cookies.txt -H "X-CSRF-Token: $CSRF" -H 'Content-Type: application/json'
 ```
 
 For `web-import/save`, sections participate in replay validation; changing them with the same `import_id` returns 409. Older receipts without sections remain replayable with the field omitted or empty. [Migration and backup](sauvegardes.md#migration-0019-preparation-sections).
+
+## Completion and automatic archives
+
+`PUT /api/v1/recipes/lists/{id}/complete` with `{"completed":true,"expected_version":N}` sets `completed_at` and `archived_at` to the same UTC instant, increments the version once and appends `completed` and `archived` events in one transaction. A non-empty fully purchased list is required (422 otherwise). Active queries exclude it; `GET /lists?archived=true` includes it.
+
+`completed:false` reopens and restores a completed archive in one transaction. `PUT /lists/{id}/archive` with `{"archived":false,"expected_version":N}` has the same effect for a completed list. Both append `reopened` and `restored`, clear the current completion/archive dates and retain purchases and immutable historical dates. Manually archived incomplete lists use `/archive` to restore; `/complete` refuses them (409). Templates cannot be completed. Ordinary edits on archives remain 409. Correct-version retries are no-ops; stale versions remain 409. Owner, activation, session and CSRF controls apply unchanged.
+
+Migration `0023_shopping_archives` archives previously completed active lists, preserving purchases and dates, appending an archive event without rewards. SQL enforces `completed_at IS NULL OR archived_at IS NOT NULL`. Copying an archive still creates a fresh unchecked list; completion rewards remain unique per list.
