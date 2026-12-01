@@ -7,9 +7,9 @@ const username = process.env.LIFE_E2E_USERNAME ?? "browser-test";
 const appNames = {
   tasks: "Tâches",
   sport: "Sport",
-  tracking: "Suivi",
+  tracking: "Habitudes",
   okr: "Objectifs OKR",
-  recipes: "Recettes & Liste de courses",
+  recipes: "Cuisine",
   life_ai: "Life AI",
   wealth: "Patrimoine",
 };
@@ -199,7 +199,7 @@ test("brouillons : sections, précédent, langue, déconnexion et sauvegarde en 
 }) => {
   await page.goto("/settings?application=sport");
   await sectionNav(page)
-    .getByRole("link", { name: "Suivi", exact: true })
+    .getByRole("link", { name: "Habitudes", exact: true })
     .click();
   await page.getByLabel("Fuseau horaire", { exact: true }).fill("UTC");
   page.once("dialog", (dialog) => dialog.dismiss());
@@ -384,7 +384,7 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
     }
 });
 
-test("Général : préférences API, calendrier indépendant de Suivi et accès authentifié", async ({
+test("Général : préférences API, calendrier indépendant d’Habitudes et accès authentifié", async ({
   page,
   browser,
 }) => {

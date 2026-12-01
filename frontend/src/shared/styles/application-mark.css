@@ -1,0 +1,35 @@
+.application-mark {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  --mark-start: #477977;
+  --mark-end: #174b55;
+}
+[data-mark="check"] {
+  --mark-start: #398b78;
+  --mark-end: #125548;
+}
+[data-mark="dumbbell"] {
+  --mark-start: #e16c44;
+  --mark-end: #a63526;
+}
+[data-mark="calendar"] {
+  --mark-start: #7669d4;
+  --mark-end: #45389a;
+}
+[data-mark="flag"] {
+  --mark-start: #478cce;
+  --mark-end: #2351a1;
+}
+[data-mark="book"] {
+  --mark-start: #cc7041;
+  --mark-end: #8c392b;
+}
+[data-mark="wallet"] {
+  --mark-start: #b28a38;
+  --mark-end: #715318;
+}
+[data-mark="sparkles"] {
+  --mark-start: #397f8b;
+  --mark-end: #183d59;
+}

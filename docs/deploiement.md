@@ -238,11 +238,13 @@ Publier le `main` validé avec la procédure habituelle : sauvegarde, migration 
 
 Sur le compte synthétique isolé, vérifier le sélecteur Langue/Language, sa persistance et l’indépendance du thème, Tâches et Sport, les noms fournis traduits et les noms personnels conservés. Contrôler aussi `/documentation/en/`, `/documentation/en/taches/` et `/documentation/en/sport/`, ainsi que les sondes et routes publiques habituelles. Consigner résultats et SHA dans l’issue.
 
-## Livraison Suivi et intégrations
+<a id="livraison-suivi-et-integrations"></a>
+
+## Livraison Habitudes et intégrations
 
 Publier le `main` validé par le script habituel, avec sauvegarde préalable et migration additive `0009_tracking`. Aucun service, secret, variable ou changement Caddy/DNS supplémentaire. Voir [compatibilité et restauration](sauvegardes.md#migration-0009-suivi).
 
-Vérifier le SHA réellement exécuté, les sondes, `/tracking`, les guides FR/EN, l’API et le catalogue d’intégrations en HTTPS. Sur un compte de recette isolé : activation, suivi quotidien avec 0/Non, saisie et correction, score 0/10 puis 10/10, filtre Tâches/Sport, instantané préservé quand la source est désactivée, calendrier mobile/ordinateur, archive/restauration et désactivation/réactivation. Vérifier la navigation commune dans Sport et Suivi. Consigner sauvegarde, migration, SHA et résultats dans l’issue. Ne pas utiliser les données personnelles pour les essais.
+Vérifier le SHA réellement exécuté, les sondes, `/tracking`, les guides FR/EN, l’API et le catalogue d’intégrations en HTTPS. Sur un compte de recette isolé : activation, suivi quotidien avec 0/Non, saisie et correction, score 0/10 puis 10/10, filtre Tâches/Sport, instantané préservé quand la source est désactivée, calendrier mobile/ordinateur, archive/restauration et désactivation/réactivation. Vérifier la navigation commune dans Sport et Habitudes. Consigner sauvegarde, migration, SHA et résultats dans l’issue. Ne pas utiliser les données personnelles pour les essais.
 
 ### Fin de séance Sport incomplète
 
@@ -267,25 +269,25 @@ docker compose --env-file .env.production run --rm --no-deps web \
 
 Adapter le nom à un compte explicitement concerné ; ne pas effectuer de reprise automatique de tous les utilisateurs. L’aperçu affiche seulement les nombres d’activités et leurs XP de base par application. Les bonus de quêtes sont évalués à l’écriture. Chaque compte est verrouillé pendant sa transaction ; les actions simultanées attendent, puis retrouvent des clés déjà dédupliquées. Un échec annule toute sa reprise, et une relance après succès ne duplique rien. Consigner le compte, l’aperçu agrégé et le résultat, sans données métier privées.
 
-Vérifier le SHA réellement exécuté, les sondes, `/tasks`, `/sport`, `/tracking`, OpenAPI, guides FR/EN et API de progression en HTTPS. Sur un compte synthétique isolé : confirmation et réouverture sans double gain, séance avec série puis annulation sans gain, correction de suivi, 60 quêtes par application, niveau/titre/série en topbar, quêtes proches, filtres et journal, week-ends/vacances, clavier/Échap, mobile 320 px et thèmes/langues. Vérifier la conservation après désactivation/réactivation et l’indépendance de Tâches/Sport vis-à-vis de Suivi. Consigner sauvegarde, migration, SHA et résultats dans l’issue. Voir les [limites de retour arrière](sauvegardes.md#migration-0010-progression).
+Vérifier le SHA réellement exécuté, les sondes, `/tasks`, `/sport`, `/tracking`, OpenAPI, guides FR/EN et API de progression en HTTPS. Sur un compte synthétique isolé : confirmation et réouverture sans double gain, séance avec série puis annulation sans gain, correction de suivi, 60 quêtes par application, niveau/titre/série en topbar, quêtes proches, filtres et journal, week-ends/vacances, clavier/Échap, mobile 320 px et thèmes/langues. Vérifier la conservation après désactivation/réactivation et l’indépendance de Tâches/Sport vis-à-vis d’Habitudes. Consigner sauvegarde, migration, SHA et résultats dans l’issue. Voir les [limites de retour arrière](sauvegardes.md#migration-0010-progression).
 
 ## Livraison Objectifs OKR
 
 Après validations, revue, CI et fusion, publier le `main` propre avec `./scripts/deploy.sh`. La sauvegarde précède la migration additive `0011_okr`. Aucun service, secret, dépendance ou changement Caddy/DNS supplémentaire. La nouvelle application apparaît désactivée par défaut ; les fournisseurs de métriques et progression sont assemblés par le registre existant. Voir [sauvegarde et compatibilité](sauvegardes.md#migration-0011-okr).
 
-Vérifier SHA exécuté, révision, sondes, `/okr`, `/documentation/okr/`, `/documentation/en/okr/`, `/documentation/okr-api/` et OpenAPI en HTTPS. Sur un compte synthétique isolé : activation, quatre horizons liés, plan trimestriel d’un mois, progression de résultats, kanban et ordre, clôture/réouverture sans double XP, rétrospective, source Suivi, 60 quêtes, archives/restauration, désactivation/réactivation, langues/thèmes et mobile/clavier. Consigner sauvegarde, SHA et résultats dans l’issue ; la fusion seule ne termine pas la livraison.
+Vérifier SHA exécuté, révision, sondes, `/okr`, `/documentation/okr/`, `/documentation/en/okr/`, `/documentation/okr-api/` et OpenAPI en HTTPS. Sur un compte synthétique isolé : activation, quatre horizons liés, plan trimestriel d’un mois, progression de résultats, kanban et ordre, clôture/réouverture sans double XP, rétrospective, source Habitudes, 60 quêtes, archives/restauration, désactivation/réactivation, langues/thèmes et mobile/clavier. Consigner sauvegarde, SHA et résultats dans l’issue ; la fusion seule ne termine pas la livraison.
 
 ## Livraison des jours d’utilisation par application
 
 Publier le `main` validé par `./scripts/deploy.sh`, avec la sauvegarde habituelle. La révision reste `0011_okr` ; aucun nouveau service, secret, dépendance ou migration SQL. Les réglages existants sont conservés. Le nouveau champ JSON demande de respecter la [compatibilité des anciennes images](sauvegardes.md#calendriers-de-progression-par-application), même sans changement de révision SQL.
 
-Sur un compte synthétique isolé, sélectionner dimanche uniquement pour Suivi, lundi/mercredi/vendredi pour Sport et lundi–vendredi pour Tâches. Enregistrer et recharger ; vérifier la parité avec `GET /api/v1/progression/settings`, les jours résolus et la pause dans les résumés, les vacances, le rappel dans le badge, le clavier, le brouillon, les langues/thèmes et le mobile 320 px. Désactiver/réactiver une application et contrôler ses préférences et gains. Vérifier SHA réellement exécuté, sondes, routes applicatives, OpenAPI et guides FR/EN en HTTPS ; consigner sauvegarde, SHA et résultats dans l’issue sans toucher aux calendriers personnels.
+Sur un compte synthétique isolé, sélectionner dimanche uniquement pour Habitudes, lundi/mercredi/vendredi pour Sport et lundi–vendredi pour Tâches. Enregistrer et recharger ; vérifier la parité avec `GET /api/v1/progression/settings`, les jours résolus et la pause dans les résumés, les vacances, le rappel dans le badge, le clavier, le brouillon, les langues/thèmes et le mobile 320 px. Désactiver/réactiver une application et contrôler ses préférences et gains. Vérifier SHA réellement exécuté, sondes, routes applicatives, OpenAPI et guides FR/EN en HTTPS ; consigner sauvegarde, SHA et résultats dans l’issue sans toucher aux calendriers personnels.
 
 ## Livraison Recettes et courses
 
 Après contrôles, revue, CI et fusion, publier le `main` propre avec `scripts/deploy.sh`. La sauvegarde précède `0012_recipes`, migration additive qui livre aussi 301 ingrédients FR/EN. Aucun service, secret, dépendance ou changement DNS/Caddy. Respecter la [compatibilité des images et restauration](sauvegardes.md#migration-0012-recettes-et-courses).
 
-Vérifier SHA exécuté, révision, sondes, `/recipes`, guides FR/EN, API et OpenAPI en HTTPS. Sur un compte synthétique isolé : activation, recherche bilingue et ajout personnel, recette pour deux puis calcul pour six, import/cumul, achat partiel et complément, liste terminée et modèle, copie vierge, 60 quêtes et métriques Suivi, archives/restauration et désactivation/réactivation. Contrôler clavier, mobile 320 px, thèmes/langues et protection des brouillons. Consigner sauvegarde, SHA et résultats dans l’issue ; aucune donnée personnelle réelle ne sert aux essais.
+Vérifier SHA exécuté, révision, sondes, `/recipes`, guides FR/EN, API et OpenAPI en HTTPS. Sur un compte synthétique isolé : activation, recherche bilingue et ajout personnel, recette pour deux puis calcul pour six, import/cumul, achat partiel et complément, liste terminée et modèle, copie vierge, 60 quêtes et métriques Habitudes, archives/restauration et désactivation/réactivation. Contrôler clavier, mobile 320 px, thèmes/langues et protection des brouillons. Consigner sauvegarde, SHA et résultats dans l’issue ; aucune donnée personnelle réelle ne sert aux essais.
 
 ### Unités supplémentaires des recettes
 
@@ -367,6 +369,6 @@ Publier le `main` validé avec `scripts/deploy.sh` et la sauvegarde habituelle. 
 
 ## Intégrations Patrimoine
 
-Publier le main validé via `scripts/deploy.sh` avec sauvegarde habituelle ; la révision reste `0021_wealth`. Vérifier SHA exécuté, sondes, HTTPS Patrimoine/réglages/guides FR-EN, huit métriques, 60 quêtes et badge commun sur un compte synthétique. Tester confirmations API et Life AI sans double XP, instantanés Suivi, jours d’utilisation et conservation après désactivation/réactivation. Aucun service, dépendance ou secret nouveau.
+Publier le main validé via `scripts/deploy.sh` avec sauvegarde habituelle ; la révision reste `0021_wealth`. Vérifier SHA exécuté, sondes, HTTPS Patrimoine/réglages/guides FR-EN, huit métriques, 60 quêtes et badge commun sur un compte synthétique. Tester confirmations API et Life AI sans double XP, instantanés Habitudes, jours d’utilisation et conservation après désactivation/réactivation. Aucun service, dépendance ou secret nouveau.
 
 Les XP historiques sont optionnels et passent par `life backfill-progression <username> --dry-run`, puis la commande explicite sans `--dry-run` pour ce compte nommé. Cette commande traite tous les fournisseurs non encore repris ; lire son aperçu. Les lectures n’importent jamais de points. Les relevés restent utilisables comme métriques sans reprise XP.

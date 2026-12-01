@@ -134,7 +134,7 @@ Les rapports comparent toujours la réalisation à sa référence dans la même 
 
 Les références connues sont réutilisées pour le même programme, identifiants/types/ordre d’exercices et nombres de séries. Modifier les objectifs ne modifie pas les références déjà établies. Changer la structure démarre une autre famille. Sans cible ni historique, la difficulté initiale est calibrée à partir des résultats : elle ne compare pas votre niveau à une norme sportive.
 
-**Compatibilité historique.** Les scores déjà enregistrés avec l’ancienne formule restent inchangés et identifiés comme historiques. Ils ne partagent pas le graphique ni une agrégation Suivi avec la nouvelle famille. Les anciennes séances terminées sans score peuvent être réparées par l’[opération API explicite](sport-api.md#reparer-les-scores-manquants), sans changer séries, dates, notes, version ou récompenses. Les lectures n’effectuent aucune écriture. Les sessions actives et abandonnées restent sans score. Une nouvelle séance termine son calcul dans la transaction de fin.
+**Compatibilité historique.** Les scores déjà enregistrés avec l’ancienne formule restent inchangés et identifiés comme historiques. Ils ne partagent pas le graphique ni une agrégation Habitudes avec la nouvelle famille. Les anciennes séances terminées sans score peuvent être réparées par l’[opération API explicite](sport-api.md#reparer-les-scores-manquants), sans changer séries, dates, notes, version ou récompenses. Les lectures n’effectuent aucune écriture. Les sessions actives et abandonnées restent sans score. Une nouvelle séance termine son calcul dans la transaction de fin.
 
 Le score décrit un **effort mesuré relatif**, pas la technique, le ressenti, la santé ni une comparaison entre personnes ou programmes. Les métriques brutes des graphiques par exercice (tonnage, répétitions, durée, distance et vitesse/cadence) restent inchangées : le score v2 ajoute sa propre combinaison du volume et de l’allure, sans mélanger des unités physiques.
 
@@ -173,7 +173,7 @@ Le menu du compte propose **Langue / Language**. Les exercices fournis portent l
 
 ## Progression et quêtes
 
-Le badge en haut à droite affiche votre niveau, titre et série. Ouvrez-le pour consulter les quêtes les plus proches ; le mur complet et le journal sont dans Suivi → Réussites. [Barèmes, 60 quêtes et règles de séries](progression.md).
+Le badge en haut à droite affiche votre niveau, titre et série. Ouvrez-le pour consulter les quêtes les plus proches ; le mur complet et le journal sont dans Habitudes → Réussites. [Barèmes, 60 quêtes et règles de séries](progression.md).
 
 ## Revue de l’interface
 

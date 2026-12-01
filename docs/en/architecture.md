@@ -69,7 +69,7 @@ uv/npm lockfiles are versioned. Images carry the full source SHA, although base-
 
 ## Chosen limits {#limites-choisies}
 
-This is a personal application: no workspace sharing, public registration, SSO, real-time synchronization or offline synchronization. Sport provides internal statistics; Tracking consumes Task events and Sport results through injected metric providers. No screen time is collected. Search uses SQL substring matching and the frontend loads every task in a view; large volumes would require measured pagination/indexing improvements.
+This is a personal application: no workspace sharing, public registration, SSO, real-time synchronization or offline synchronization. Sport provides internal statistics; Habit Tracker consumes Task events and Sport results through injected metric providers. No screen time is collected. Search uses SQL substring matching and the frontend loads every task in a view; large volumes would require measured pagination/indexing improvements.
 
 Recurrence stays inside `apps/tasks`: `recurrence.py` validates/calculates dates using python-dateutil; `scheduling.py` parses account-language French or English. Completion advances the task in the existing transaction without a scheduler or additional service. The frontend requests parsing/preview from the API and retains only temporary drafts.
 
@@ -89,19 +89,21 @@ See [contracts/invariants](donnees.md#activations-des-applications), [API](api.m
 
 [ADR 004](decisions/004-internationalisation.md) adds account language and i18next/react-i18next. `platform/i18n/` initializes the engine; `shared/locales` owns common text and each application its resources. `core/i18n.py` provides request context without importing business domains; domains load their own messages. Localized metadata remains in backend manifests. Sport separates identifiers/text and localizes responses without rewriting snapshots. `scheduling_english.py` joins the existing grammar. See [Internationalization](internationalisation.md).
 
-## Integrations and Tracking {#integrations-et-suivi}
+<a id="integrations-and-tracking-integrations-et-suivi"></a>
+
+## Integrations and Habit Tracker {#integrations-et-suivi}
 
 [ADR 005](decisions/005-integrations-tracking.md), approved on 16 November 2026, adds optional manifest `metrics`. `platform/integrations/` owns neutral contracts, periods, discovery, validation and activation checks. Implementations stay in `apps/tasks/integrations.py` and `apps/sport/integrations.py`. The injected registry is the sole composition point. Domains never read one another’s tables. Private options/evaluations require source activation and ownership; discovery includes only metadata public to the signed-in account.
 
 `apps/tracking` owns definitions, revisions, periods, values, snapshots and history. Its service computes scores, XP and calendar from that data. Sources are explicitly refreshable snapshots, without background calculation or another service. Global migration `0009_tracking` adds five tables and protects histories from updates/deletion.
 
-Tasks, Sport and Tracking compose `shared/ui/ApplicationNavigation` with their navigation, account menu and actions. The component depends on no application/session service. Tracking uses shared transport and `platform/useApiResource` to cancel or ignore stale reads. See [integrations](integrations.md), [data](donnees.md#donnees-de-suivi) and [API](tracking-api.md). Reusable metrics HTTP/types live in `frontend/src/platform/integrations/`; configuration/input components belong to Tracking.
+Tasks, Sport and Habit Tracker compose `shared/ui/ApplicationNavigation` with their navigation, account menu and actions. The component depends on no application/session service. Habit Tracker uses shared transport and `platform/useApiResource` to cancel or ignore stale reads. See [integrations](integrations.md), [data](donnees.md#donnees-de-suivi) and [API](tracking-api.md). Reusable metrics HTTP/types live in `frontend/src/platform/integrations/`; configuration/input components belong to Habit Tracker.
 
 ## Shared progression {#progression-commune}
 
 [ADR 006](decisions/006-progression-applications.md), approved on 16 November 2026 in issue #58, adds `platform/progression`: shared level/streak engine, preferences and PostgreSQL journal. Manifests carry optional `progression` providers. Each application owns its catalogue and converts only its own data to activities. The registry remains the only composition point. Confirmations record facts/rewards in the business transaction; HTTP reads have no side effects. Historical backfill explicitly targets a named account.
 
-Frontend `platform/progression` supplies API client, settings and the badge injected into `ApplicationTopbar`’s neutral `status` slot. `shared` still depends on neither platform nor applications. Tracking composes the wall/journal; other badges work independently of its activation. Ownership, CSRF, activation and stale-response protection remain. Per-application usage days extend existing JSONB preferences/calculations without changing provider contracts or boundaries. See [API](api.md#progression-par-application), [data](donnees.md#donnees-de-progression) and [guide](progression.md).
+Frontend `platform/progression` supplies API client, settings and the badge injected into `ApplicationTopbar`’s neutral `status` slot. `shared` still depends on neither platform nor applications. Habit Tracker composes the wall/journal; other badges work independently of its activation. Ownership, CSRF, activation and stale-response protection remain. Per-application usage days extend existing JSONB preferences/calculations without changing provider contracts or boundaries. See [API](api.md#progression-par-application), [data](donnees.md#donnees-de-progression) and [guide](progression.md).
 
 ## OKR Goals {#objectifs-okr}
 

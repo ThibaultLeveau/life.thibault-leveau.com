@@ -1,3 +1,4 @@
+import { ApplicationMark } from "../shared/ui/ApplicationMark";
 import {
   Suspense,
   useCallback,
@@ -19,7 +20,7 @@ import { ProgressionSettings } from "../platform/progression/ProgressionSettings
 import { useApiAction } from "../platform/useApiResource";
 import { useSettingsDraft } from "../platform/applications/useSettingsDraft";
 import { ErrorMessage } from "../shared/ui/Dialog";
-import { Icon, type IconName } from "../shared/ui/Icon";
+import { Icon } from "../shared/ui/Icon";
 import { tr } from "../shared/i18n";
 import "../platform/progression/styles.css";
 import "../shared/styles/navigation.css";
@@ -175,7 +176,7 @@ export function SettingsPage({ modules }: { modules: ApplicationModule[] }) {
                 setSection(item.id);
               }}
             >
-              <Icon name={item.icon as IconName} /> <span>{item.name}</span>
+              <ApplicationMark icon={item.icon} size={24} /> <span>{item.name}</span>
             </a>
           ))}
         </nav>

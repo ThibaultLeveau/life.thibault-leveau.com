@@ -1,3 +1,4 @@
+import { ApplicationMark } from "../shared/ui/ApplicationMark";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApplications } from "../platform/applications/ApplicationProvider";
 import { ApplicationCarousel } from "../platform/applications/ApplicationCarousel";
@@ -8,7 +9,7 @@ import {
   ApplicationSidebar,
   ApplicationTopbar,
 } from "../shared/ui/ApplicationNavigation";
-import { Icon, type IconName } from "../shared/ui/Icon";
+import { Icon } from "../shared/ui/Icon";
 import { formatLocale, tr } from "../shared/i18n";
 import "./home.css";
 
@@ -96,7 +97,7 @@ export function HomePage({
         </a>
         {enabled.map((app) => (
           <a key={app.id} className="application-nav-item" href={app.path}>
-            <Icon name={app.icon as IconName} />
+            <ApplicationMark icon={app.icon} size={24} />
             {app.name}
           </a>
         ))}
@@ -132,7 +133,7 @@ export function HomePage({
           >
             <div className="dashboard-chat-heading">
               <span className="dashboard-ai-icon">
-                <Icon name="sparkles" size={24} />
+                <ApplicationMark icon={ai?.icon ?? "sparkles"} size={48} />
               </span>
               <div>
                 <p className="dashboard-chat-eyebrow">

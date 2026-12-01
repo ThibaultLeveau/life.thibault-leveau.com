@@ -207,3 +207,25 @@ def test_business_write_waits_for_activation_transaction(client, engine, app):
             event.remove(engine, "before_cursor_execute", before_execute)
     toggle(client, True)
     assert client.get("/api/v1/workspaces").json() == []
+
+
+@pytest.mark.parametrize(
+    ("locale", "names"),
+    [
+        ("fr", {"tracking": "Habitudes", "recipes": "Cuisine"}),
+        ("en", {"tracking": "Habit Tracker", "recipes": "Cooking Planner"}),
+    ],
+)
+def test_store_names_keep_routes_and_activation_contract(client, locale, names):
+    assert client.put("/api/v1/preferences", json={"locale": locale}).status_code == 200
+    catalogue = {item["id"]: item for item in client.get("/api/v1/applications").json()}
+    for application_id, name in names.items():
+        assert catalogue[application_id]["name"] == name
+        assert catalogue[application_id]["path"] == f"/{application_id}"
+        for enabled in (True, False, True):
+            response = client.put(
+                f"/api/v1/applications/{application_id}", json={"enabled": enabled}
+            )
+            assert response.status_code == 200
+            assert response.json()["name"] == name
+            assert response.json()["enabled"] is enabled

@@ -10,7 +10,7 @@ Tables use semantic column headers and a focusable, localized scrolling region w
 
 ## Shared application navigation {#navigation-commune-des-applications}
 
-Tasks, Sport, Tracking, OKR and Recipes compose `ApplicationSidebar` and `ApplicationTopbar` from `shared/ui/ApplicationNavigation.tsx`. `shared/styles/navigation.css` owns styling: 252 px desktop sidebar, 66 px top bar (64 px mobile), identical links and visual states. Applications supply name, icon, breadcrumb and business links without overriding the frame.
+Tasks, Sport, Habit Tracker, OKR and Recipes compose `ApplicationSidebar` and `ApplicationTopbar` from `shared/ui/ApplicationNavigation.tsx`. `shared/styles/navigation.css` owns styling: 252 px desktop sidebar, 66 px top bar (64 px mobile), identical links and visual states. Applications supply name, icon, breadcrumb and business links without overriding the frame.
 
 `platform/auth/ApplicationFooter` orders library, localized current documentation, theme, language and account/sign-out through `AccountMenu`. Preferences stay in the shared API; Sport draft guards and waiting for pending Tasks writes are preserved. Workspace archives remain business links. The top bar has no first name or global reload; recovery commands stay in affected content.
 
@@ -97,17 +97,19 @@ Each `manifest.ts` maps only an identifier to `Page.tsx` using `React.lazy`; met
 
 `SessionProvider` applies server `locale`, updates `html.lang` and remounts the private tree on changes. Each request carries a session/language generation; obsolete responses are ignored even through FR → EN → FR. Serialized preference writes preserve omitted fields. `AccountMenu.beforeSessionChange` waits for Tasks writes or consults Sport draft guards before language/sign-out. Unsaved forms remain transient. See [Internationalization](internationalisation.md).
 
-## Sport / Tracking frame {#cadre-sport-suivi}
+<a id="sport-tracking-frame-cadre-sport-suivi"></a>
 
-`ApplicationSidebar`/`ApplicationTopbar` supply accessible navigation through props; `ApplicationFooter` owns the footer. Pages retain guards, data and account behavior. Shared CSS follows `--ui-*`. Tracking composes keyboard-accessible month/year calendars, guided entry and metric/option search. `platform/useApiResource` cancels unmounted reads and ignores mutations finishing after unmount; drafts are transient and writes use server versions.
+## Sport / Habit Tracker frame {#cadre-sport-suivi}
 
-Reusable metric HTTP/types live in `frontend/src/platform/integrations/`; configuration/input components remain Tracking-owned.
+`ApplicationSidebar`/`ApplicationTopbar` supply accessible navigation through props; `ApplicationFooter` owns the footer. Pages retain guards, data and account behavior. Shared CSS follows `--ui-*`. Habit Tracker composes keyboard-accessible month/year calendars, guided entry and metric/option search. `platform/useApiResource` cancels unmounted reads and ignores mutations finishing after unmount; drafts are transient and writes use server versions.
+
+Reusable metric HTTP/types live in `frontend/src/platform/integrations/`; configuration/input components remain Habit Tracker-owned.
 
 ### Badge and achievements {#badge-et-reussites}
 
 Each Page injects `ProgressionBadge` into `ApplicationTopbar`’s optional `status` slot. Shared components remain neutral. The badge shows level/title/streak; its accessible panel lists three nearby quests. Escape/Close restore focus; outside click or keyboard exit closes it. Even at 320 px the topbar stays one line: 24 px level marker, 12 px streak symbol and 44 px targets. Mobile breadcrumbs begin with application name; page/title can truncate to retain counters. Full text remains accessible in button/panel; LifeOS stays in navigation.
 
-`platform/progression` owns reusable types, transport, settings/styles. Successful mutations emit temporary `life-data-changed` to reread progression; the signal has no business rules/data. Language/foreground changes reread through `useApiResource`; stale results are cancelled. Sign-out/expiry unmounts progression. Tracking’s `Achievements` composes app choice, titles/levels, filtered wall and paginated journal. No browser progression storage.
+`platform/progression` owns reusable types, transport, settings/styles. Successful mutations emit temporary `life-data-changed` to reread progression; the signal has no business rules/data. Language/foreground changes reread through `useApiResource`; stale results are cancelled. Sign-out/expiry unmounts progression. Habit Tracker’s `Achievements` composes app choice, titles/levels, filtered wall and paginated journal. No browser progression storage.
 
 ## OKR interface {#interface-objectifs-okr}
 
@@ -124,3 +126,7 @@ Long mobile application names truncate visually to preserve the current breadcru
 `pages/HomePage` composes shared navigation, `ApplicationCarousel` (existing cards, one row, touch scrolling, buttons and arrows/Home/End) and a conversation card. Dashboard makes no chat request. The shell navigates to the manifest path and passes text only in memory to `apps/life_ai/Page`. Once settings load, the Page consumes the intent and creates/sends a conversation with its UUID; back, reload and React StrictMode never replay it. Editing while settings load cancels automatic sending. Missing configuration or rejection before admission preserves the draft. Session expiry, deactivation or leaving the application clears the shell's private intent.
 
 Conversation translations live in `apps/life_ai/locales`; shared provider labels and snippet contracts remain in the platform. Pages receive `ApplicationPageProps`, even when they ignore its fields.
+
+## Store identity
+
+`shared/ui/ApplicationMark.tsx` draws brand marks from the existing catalogue `icon` key, with a generic fallback for unknown keys. It holds no names, descriptions or routes. Action icons stay in `Icon`. Brand colour tokens live in `shared/styles/application-mark.css`; store content styles live in `pages/library.css`. Backend manifests remain the metadata source. Library search and filters are transient; all activation changes use the common API.

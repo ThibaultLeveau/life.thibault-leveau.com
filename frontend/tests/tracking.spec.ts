@@ -83,7 +83,7 @@ async function noOverflow(page: Page) {
   ).toBeTruthy();
 }
 
-test("Suivi : bibliothèque, configuration et saisie zéro/Non par interface", async ({
+test("Habitudes : bibliothèque, configuration et saisie zéro/Non par interface", async ({
   page,
 }) => {
   await page.request.put("/api/v1/applications/tracking", {
@@ -92,7 +92,7 @@ test("Suivi : bibliothèque, configuration et saisie zéro/Non par interface", a
   });
   await page.goto("/applications");
   const toggle = page.getByRole("switch", {
-    name: "Activer Suivi",
+    name: "Activer Habitudes",
     exact: true,
   });
   await expect(toggle).not.toBeChecked();
@@ -176,7 +176,7 @@ test("Suivi : bibliothèque, configuration et saisie zéro/Non par interface", a
   expect(saved.entry.values[tracker.fields[1].id]).toBe(false);
 });
 
-test("Suivi : calendrier contrasté, mois/année, mobile, clavier et période longue", async ({
+test("Habitudes : calendrier contrasté, mois/année, mobile, clavier et période longue", async ({
   page,
 }, info) => {
   const errors: string[] = [];
@@ -272,7 +272,7 @@ test("Suivi : calendrier contrasté, mois/année, mobile, clavier et période lo
   expect(errors).toEqual([]);
 });
 
-test("Suivi : correction mobile, brouillon, erreur récupérable et historique", async ({
+test("Habitudes : correction mobile, brouillon, erreur récupérable et historique", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -338,7 +338,7 @@ test("Suivi : correction mobile, brouillon, erreur récupérable et historique",
   await expect(page.getByText("Enregistré", { exact: true })).toBeVisible();
 });
 
-test("Suivi : choisir une mesure filtrée, aperçu, sauvegarde et source désactivée", async ({
+test("Habitudes : choisir une mesure filtrée, aperçu, sauvegarde et source désactivée", async ({
   page,
 }, info) => {
   const spaceResponse = await page.request.post("/api/v1/workspaces", {
@@ -427,7 +427,7 @@ test("Suivi : choisir une mesure filtrée, aperçu, sauvegarde et source désact
   });
 });
 
-test("Suivi : statistiques, récompenses, archives, désactivation et anglais", async ({
+test("Habitudes : statistiques, récompenses, archives, désactivation et anglais", async ({
   page,
 }, info) => {
   await page.goto("/tracking?tab=statistics");

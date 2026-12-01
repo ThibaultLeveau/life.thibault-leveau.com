@@ -266,7 +266,7 @@ Les titres, espaces, sections, étiquettes et statuts enregistrés ne sont jamai
 
 ## Progression et quêtes
 
-Le badge en haut à droite affiche votre niveau, titre et série. Ouvrez-le pour consulter les quêtes les plus proches ; le mur complet et le journal sont dans Suivi → Réussites. [Barèmes, 60 quêtes et règles de séries](progression.md).
+Le badge en haut à droite affiche votre niveau, titre et série. Ouvrez-le pour consulter les quêtes les plus proches ; le mur complet et le journal sont dans Habitudes → Réussites. [Barèmes, 60 quêtes et règles de séries](progression.md).
 
 ## Présentation épurée
 

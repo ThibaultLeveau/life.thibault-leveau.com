@@ -9,7 +9,7 @@ const applications = [
   },
   {
     path: "/recipes",
-    name: "Recettes & Liste de courses",
+    name: "Cuisine",
     document: "recipes",
     current: "Mes recettes",
   },
@@ -21,7 +21,7 @@ const applications = [
   },
   {
     path: "/tracking",
-    name: "Suivi",
+    name: "Habitudes",
     document: "tracking",
     current: "Aujourd’hui",
   },

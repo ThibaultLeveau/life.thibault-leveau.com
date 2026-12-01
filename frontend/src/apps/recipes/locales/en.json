@@ -1,5 +1,5 @@
 {
-  "app": "Recipes & Shopping Lists",
+  "app": "Cooking Planner",
   "eyebrow": "FROM BOOK TO BASKET",
   "recipes": "My recipes",
   "lists": "Shopping lists",
@@ -96,7 +96,7 @@
   "saved": "Saved.",
   "history": "History",
   "quests_hint": "Your recipes, lists and templates advance your 60 quests.",
-  "quests": "See my achievements in Tracking",
+  "quests": "See my achievements in Habit Tracker",
   "stack_hint": "Free items with the same name and unit add up. Catalogue ingredients accumulate separately, without unit conversion.",
   "portions_hint": "Quantities are calculated from the original recipe, which stays unchanged.",
   "edit_portions_hint": "These quantities match the serving count entered. To scale without changing the recipe, use its detail view.",

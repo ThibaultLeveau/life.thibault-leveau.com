@@ -40,7 +40,7 @@ Exercices, programmes, séances et statistiques.
 
 <div markdown>
 
-[Suivi](tracking.md)
+[Habitudes](tracking.md)
 
 Habitudes, saisies, calendrier, sources et objectifs.
 
@@ -56,7 +56,7 @@ Horizons, résultats clés, plan trimestriel et réalisations.
 
 <div markdown>
 
-[Cook & Shop](recipes.md)
+[Cuisine](recipes.md)
 
 Recettes, portions, listes, modèles et mode magasin.
 

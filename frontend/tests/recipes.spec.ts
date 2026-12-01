@@ -445,7 +445,7 @@ test("édition, archives et conservation des brouillons", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("mode magasin FR/EN, thèmes, mobile et quêtes dans Suivi", async ({
+test("mode magasin FR/EN, thèmes, mobile et quêtes dans Habitudes", async ({
   page,
 }, info) => {
   test.setTimeout(120_000);
@@ -499,7 +499,7 @@ test("mode magasin FR/EN, thèmes, mobile et quêtes dans Suivi", async ({
   await expect(
     page
       .locator(".progression-app-picker")
-      .getByRole("button", { name: /Recettes & Liste de courses/ }),
+      .getByRole("button", { name: /Cuisine/ }),
   ).toHaveAttribute("aria-pressed", "true");
   expect(
     (

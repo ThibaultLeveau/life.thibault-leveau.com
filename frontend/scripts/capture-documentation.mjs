@@ -34,7 +34,7 @@ try {
       else await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       if (prepare) await prepare();
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `${root}/${locale}/${name}.png`, animations: 'disabled', fullPage: name.endsWith('settings') || name.startsWith('okr-tree') || name === 'wealth-overview' });
+      await page.screenshot({ path: `${root}/${locale}/${name}.png`, animations: 'disabled', fullPage: name.endsWith('settings') || name.startsWith('okr-tree') || name === 'wealth-overview' || name === 'general-library' || name === 'general-store-mobile' });
       console.log(`${locale}/${name}.png`);
     };
     if (!process.env.LIFE_DOCS_ONLY) await capture('general-login', '/tasks');
@@ -52,6 +52,19 @@ try {
       await api('PUT', `/applications/${id}`, { enabled: true });
     if (process.env.LIFE_DOCS_ONLY === 'wealth') {
       await captureWealth({api, page, capture, t, today});
+      await context.close(); continue;
+    }
+    const captureStore = async () => {
+      await capture('general-library', '/applications');
+      await api('PUT', '/preferences', { theme: 'dark' });
+      await page.setViewportSize({ width: 320, height: 844 });
+      await capture('general-store-mobile', '/applications');
+      await api('PUT', '/preferences', { theme: 'light' });
+      await page.setViewportSize({ width: 1360, height: 920 });
+    };
+    if (process.env.LIFE_DOCS_ONLY === 'store') {
+      await api('PUT', '/applications/wealth', { enabled: true });
+      await captureStore();
       await context.close(); continue;
     }
     // Reuse only these dedicated demo accounts if a capture needs to be repeated.
@@ -134,7 +147,7 @@ try {
     if (!onlyOkr) await captureAssistantTasks({ page, api, root, locale, today, endDate: day(7) });
     if (process.env.LIFE_DOCS_ONLY === 'assistant-tasks') { await context.close(); continue; }
     if (!onlyOkr) await captureWealth({api, page, capture, t, today});
-    await capture('general-library', '/applications');
+    await captureStore();
     await capture('general-home', '/');
     await capture('life-ai', '/ai');
     await capture('general-progress', '/tracking?tab=achievements');

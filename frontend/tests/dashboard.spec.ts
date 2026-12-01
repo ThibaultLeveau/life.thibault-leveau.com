@@ -70,12 +70,12 @@ for (const locale of ["fr", "en"] as const) {
         ];
         const names = locale === "fr"
           ? [
-              "Tâches", "Sport", "Suivi", "Objectifs OKR",
-              "Recettes & Liste de courses", "Life AI",
+              "Tâches", "Sport", "Habitudes", "Objectifs OKR",
+              "Cuisine", "Life AI",
             ]
           : [
-              "Tasks", "Sport", "Tracking", "OKR Goals",
-              "Recipes & Shopping lists", "Life AI",
+              "Tasks", "Sport", "Habit Tracker", "OKR Goals",
+              "Cooking Planner", "Life AI",
             ];
         for (const [index, path] of paths.entries()) {
           await expect(navigation.locator(`a[href="${path}"]`)).toHaveText(

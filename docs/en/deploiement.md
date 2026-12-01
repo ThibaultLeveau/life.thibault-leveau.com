@@ -234,11 +234,13 @@ Publish validated main with backup and additive 0008_locale. No new variable/sec
 
 On the isolated account verify language selector/persistence/theme independence, Tasks/Sport, translated supplied names and intact personal text. Verify English directory/Tasks/Sport guide URLs and public probes. Record results/SHA.
 
-## Tracking and integrations release {#livraison-suivi-et-integrations}
+<a id="tracking-and-integrations-release-livraison-suivi-et-integrations"></a>
+
+## Habit Tracker and integrations release {#livraison-suivi-et-integrations}
 
 Publish after backup with additive 0009_tracking; no service/secret/environment/Caddy/DNS change. See [restore](sauvegardes.md#migration-0009-suivi).
 
-Verify SHA/revision/probes, Tracking, both-language guides, API/discovery over HTTPS. Test activation, daily tracker, zero/No entry/correction, 0/10 then 10/10, Tasks/Sport filter, stored snapshot after source disable, mobile/desktop calendar, archive/restore and disable/re-enable. Check shared navigation. Record backup/revision/SHA/results without using personal data.
+Verify SHA/revision/probes, Habit Tracker, both-language guides, API/discovery over HTTPS. Test activation, daily tracker, zero/No entry/correction, 0/10 then 10/10, Tasks/Sport filter, stored snapshot after source disable, mobile/desktop calendar, archive/restore and disable/re-enable. Check shared navigation. Record backup/revision/SHA/results without using personal data.
 
 ### Finish incomplete Sport sessions {#fin-de-seance-sport-incomplete}
 
@@ -263,25 +265,25 @@ docker compose --env-file .env.production run --rm --no-deps web \
 
 Use an explicitly intended account; never automatically backfill all users. Preview prints activity/base-XP counts per app; quest bonuses evaluate on write. Each account locks for its transaction; concurrent actions then find deduplicated keys. Failure rolls back the account, successful repeats add nothing. Record only account/scope/aggregate results without private business content.
 
-Verify SHA/probes/apps/OpenAPI/FR/EN guides/progression over HTTPS. Test first confirmation/reopen without double XP, performed-set session versus cancellation, tracker correction, quests/levels/titles/streaks, badge/nearby quests, filters/journal, weekends/vacations, keyboard/Escape, 320 px, themes/languages, preserved reactivation and Tasks/Sport independence from Tracking. Record backup/revision/SHA/results. See [rollback limits](sauvegardes.md#migration-0010-progression).
+Verify SHA/probes/apps/OpenAPI/FR/EN guides/progression over HTTPS. Test first confirmation/reopen without double XP, performed-set session versus cancellation, tracker correction, quests/levels/titles/streaks, badge/nearby quests, filters/journal, weekends/vacations, keyboard/Escape, 320 px, themes/languages, preserved reactivation and Tasks/Sport independence from Habit Tracker. Record backup/revision/SHA/results. See [rollback limits](sauvegardes.md#migration-0010-progression).
 
 ## OKR release {#livraison-objectifs-okr}
 
 Publish after checks/review/CI/merge, backing up before additive 0011_okr. No new infrastructure/secret/dependency; defaults disabled. Providers use existing registry. See [compatibility](sauvegardes.md#migration-0011-okr).
 
-Verify SHA/revision/probes/OKR/FR/EN guides/API/OpenAPI. Synthetic flows: four linked horizons, one-month quarterly plan, result progress, board/order, complete/reopen without duplicate XP, retrospective, Tracking metric, 60 quests, archive/restore, disable/re-enable, languages/themes/mobile/keyboard. Record backup/SHA/results; merge alone is insufficient.
+Verify SHA/revision/probes/OKR/FR/EN guides/API/OpenAPI. Synthetic flows: four linked horizons, one-month quarterly plan, result progress, board/order, complete/reopen without duplicate XP, retrospective, Habit Tracker metric, 60 quests, archive/restore, disable/re-enable, languages/themes/mobile/keyboard. Record backup/SHA/results; merge alone is insufficient.
 
 ## Per-app usage days release {#livraison-des-jours-dutilisation-par-application}
 
 Publish with normal backup, same 0011 revision and no new service/secret/dependency. Existing settings persist. New JSON requires [older-image compatibility](sauvegardes.md#calendriers-de-progression-par-application).
 
-Test Sunday-only Tracking, Monday/Wednesday/Friday Sport and weekdays Tasks on a synthetic account. Save/reload and compare settings API/resolved days/pause, vacations/badge reminder, keyboard/draft, languages/themes/320 px, disable/re-enable with preferences/rewards retained. Check actual SHA/probes/OpenAPI/guides; record backup/results without changing personal calendars.
+Test Sunday-only Habit Tracker, Monday/Wednesday/Friday Sport and weekdays Tasks on a synthetic account. Save/reload and compare settings API/resolved days/pause, vacations/badge reminder, keyboard/draft, languages/themes/320 px, disable/re-enable with preferences/rewards retained. Check actual SHA/probes/OpenAPI/guides; record backup/results without changing personal calendars.
 
 ## Recipes and shopping release {#livraison-recettes-et-courses}
 
 Publish validated/reviewed/merged main, backup then additive 0012_recipes including 301 FR/EN ingredients. No extra service/secret/dependency/DNS/Caddy. See [image compatibility](sauvegardes.md#migration-0012-recettes-et-courses).
 
-Verify SHA/revision/probes/Recipes/guides/API/OpenAPI. Synthetic flows: activate, bilingual search/private ingredient, recipe for two scaled to six, import/combine, partial purchase/addition, completed list/template, fresh copy, 60 quests/Tracking metrics, archive/restore/disable/re-enable, keyboard/320 px/themes/languages/draft protection. Record backup/revision/SHA/results.
+Verify SHA/revision/probes/Recipes/guides/API/OpenAPI. Synthetic flows: activate, bilingual search/private ingredient, recipe for two scaled to six, import/combine, partial purchase/addition, completed list/template, fresh copy, 60 quests/Habit Tracker metrics, archive/restore/disable/re-enable, keyboard/320 px/themes/languages/draft protection. Record backup/revision/SHA/results.
 
 ### Additional recipe units {#unites-supplementaires-des-recettes}
 
@@ -363,6 +365,6 @@ Deploy validated `main` with `scripts/deploy.sh` and its usual backup. No additi
 
 ## Wealth integrations
 
-Deploy validated main using `scripts/deploy.sh` with the usual backup; revision remains `0021_wealth`. Verify the running SHA, health probes, HTTPS Wealth/settings/FR-EN guides, eight metrics, 60 quests and the shared badge on a synthetic account. Test API and Life AI confirmation without duplicate XP, saved Tracking snapshots, usage days and disable/re-enable preservation. No new service, dependency or secret.
+Deploy validated main using `scripts/deploy.sh` with the usual backup; revision remains `0021_wealth`. Verify the running SHA, health probes, HTTPS Wealth/settings/FR-EN guides, eight metrics, 60 quests and the shared badge on a synthetic account. Test API and Life AI confirmation without duplicate XP, saved Habit Tracker snapshots, usage days and disable/re-enable preservation. No new service, dependency or secret.
 
 Historical XP are optional and require the existing `life backfill-progression <username> --dry-run`, followed by the explicit command without `--dry-run` for that named account. The command processes all providers not already imported; review its preview. Reads never import points. Reports remain available to metrics without XP import.

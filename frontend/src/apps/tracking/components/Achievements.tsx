@@ -1,3 +1,4 @@
+import { ApplicationMark } from "../../../shared/ui/ApplicationMark";
 import { useEffect, useState } from "react";
 import { tr, formatLocale, type MessageKey } from "../../../shared/i18n";
 import { Icon, type IconName } from "../../../shared/ui/Icon";
@@ -63,7 +64,7 @@ export function AchievementsView({ revision }: { revision: number }) {
                   history.replaceState(history.state, "", url);
                 }}
               >
-                <Icon name={item.icon as IconName} />
+                <ApplicationMark icon={item.icon} size={24} />
                 <span>{item.name}</span>
                 <small>{tr("progression_level", { level: item.level })}</small>
               </button>
