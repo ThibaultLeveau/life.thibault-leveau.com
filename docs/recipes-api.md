@@ -146,3 +146,11 @@ curl -b cookies.txt -H "X-CSRF-Token: $CSRF" -H 'Content-Type: application/json'
 ```
 
 Pour `web-import/save`, les sections participent au contrôle de rejeu ; changer leur contenu avec le même `import_id` donne 409. Les reçus antérieurs sans sections restent rejouables avec le champ omis ou vide. Sauvegarde/migration : [sections de préparation](sauvegardes.md#migration-0019-sections-de-preparation).
+
+## Fin et archivage automatique
+
+`PUT /api/v1/recipes/lists/{id}/complete` avec `{"completed":true,"expected_version":N}` affecte le même instant UTC à `completed_at` et `archived_at`, incrémente la version une fois et ajoute les événements `completed` et `archived` dans la même transaction. Une liste non vide entièrement achetée est exigée (422 sinon). La recherche active l’exclut ; `GET /lists?archived=true` l’inclut.
+
+`completed:false` rouvre et restaure une archive terminée dans une seule transaction. `PUT /lists/{id}/archive` avec `{"archived":false,"expected_version":N}` a le même effet sur une liste terminée. Les deux ajoutent `reopened` et `restored`, vident les dates courantes de fin/archive et conservent achats et dates historiques immuables. Une liste incomplète archivée manuellement se restaure via `/archive` ; `/complete` la refuse (409). Les modèles ne se terminent pas. Les modifications ordinaires des archives restent refusées (409). Les répétitions à version correcte sont sans effet ; une version périmée reste 409. Propriétaire, activation, session et CSRF restent contrôlés.
+
+La migration `0023_shopping_archives` archive les anciennes listes terminées encore actives, préserve achats et dates et ajoute un événement d’archive sans récompense. SQL impose `completed_at IS NULL OR archived_at IS NOT NULL`. Copier une archive crée toujours une liste vierge ; les récompenses de fin restent uniques par liste.

@@ -256,3 +256,7 @@ La colonne nullable `assistant_messages.answer_blocks` conserve les passages de 
 ## Intégrations Patrimoine
 
 La révision reste `0021_wealth`. Le dump existant inclut relevés Patrimoine, lignes/préférences/état de reprise de progression et instantanés Suivi. Restaurer et comparer cet ensemble ; répéter la reprise explicite seulement sur un compte isolé nommé pour vérifier la déduplication. Une ancienne image sans ces fournisseurs conserve les lignes mais n’enregistre pas les nouveaux gains Patrimoine et n’évalue pas ses métriques ; republier l’image courante avant de reprendre ces parcours.
+
+## Migration 0023 — Archives des courses
+
+Créer le dump habituel avant migration. Dates de fin historiques, achats, événements et XP doivent être identiques après restauration ; les anciennes listes terminées gagnent seulement un événement d’archive et une version. Le downgrade retire la contrainte mais conserve archives et événements, sans remettre les listes terminées parmi les actives. Une ancienne image peut refuser la révision et n’applique pas le nouveau cycle de vie : utiliser une image compatible ou restaurer intégralement une sauvegarde après accord explicite. Arrêter l’ancien processus web pendant la migration puis démarrer l’image validée ; une ancienne écriture de fin violerait la nouvelle contrainte. Aucun secret, service ou stockage ajouté.

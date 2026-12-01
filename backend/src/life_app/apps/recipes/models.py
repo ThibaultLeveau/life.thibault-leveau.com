@@ -91,6 +91,10 @@ class ShoppingList(Base):
         CheckConstraint("version > 0 AND length(trim(title)) > 0"),
         CheckConstraint("kind IN ('list','template')"),
         CheckConstraint("kind = 'list' OR completed_at IS NULL"),
+        CheckConstraint(
+            "completed_at IS NULL OR archived_at IS NOT NULL",
+            name="ck_recipes_completed_archived",
+        ),
         Index("ix_recipes_lists_owner", "owner_id", "kind", "archived_at", "updated_at"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)

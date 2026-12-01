@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useApiAction } from "../../../platform/useApiResource";
 import { ErrorMessage } from "../../../shared/ui/Dialog";
 import { Icon } from "../../../shared/ui/Icon";
@@ -10,6 +10,7 @@ import {
   type Kind,
   type ShoppingList,
 } from "../types";
+import { ListActions } from "./ListActions";
 import { IngredientPicker } from "./IngredientPicker";
 import { ImportDialog } from "./ImportDialog";
 import { History, NameDialog, useDraft, type DraftProps } from "./common";
@@ -48,6 +49,10 @@ export function ListDetail({
     [modalBusy, setModalBusy] = useState(false),
     [editing, setEditing] = useState<string | null>(null),
     [amount, setAmount] = useState("");
+  const focusNext = useRef<string | null>(null);
+  const [addOpen, setAddOpen] = useState(
+    !shop && (window.innerWidth > 1100 || list.items.length === 0),
+  );
   const action = useApiAction();
   const busy = action.busy || pickerBusy || modalBusy;
   useDraft(pickerDirty || modalDirty || editing !== null, busy, draft);
@@ -58,11 +63,31 @@ export function ListDetail({
   const modalDraft = { onDirty: onModalDirty, onBusy: onModalBusy };
   const editable = !list.archived_at && !list.completed_at;
   const checked = list.items.filter((line) => line.checked).length;
+  useEffect(() => {
+    if (!busy && focusNext.current) {
+      document
+        .getElementById(focusNext.current)
+        ?.focus({ preventScroll: true });
+      focusNext.current = null;
+    }
+  }, [busy, list.version]);
+  function changeLifecycle(operation: () => Promise<ShoppingList>) {
+    if ((pickerDirty || editing !== null) && !window.confirm(tr("unsaved")))
+      return;
+    mutate(operation);
+  }
   function mutate(operation: () => Promise<ShoppingList>) {
     void action.run(operation, onChanged);
   }
   function openModal(value: typeof modal) {
-    if (!busy && (!editing || window.confirm(tr("unsaved")))) {
+    if (
+      !busy &&
+      (!(
+        editing ||
+        (pickerDirty && (value === "list" || value === "template"))
+      ) ||
+        window.confirm(tr("unsaved")))
+    ) {
       setEditing(null);
       setModal(value);
     }
@@ -91,19 +116,18 @@ export function ListDetail({
                     () => recipesApi.check(list, item.id, !item.checked),
                     (value) => {
                       onChanged(value);
-                      if (shop)
-                        requestAnimationFrame(() => {
-                          const next = value.items.find(
-                            (line) => !line.checked,
-                          );
-                          document
-                            .getElementById(
-                              next
-                                ? `recipes-item-${next.id}`
-                                : "recipes-finish",
-                            )
-                            ?.focus({ preventScroll: true });
-                        });
+                      if (shop && !item.checked) {
+                        const next = categories
+                          .flatMap((category) =>
+                            value.items.filter(
+                              (line) => line.category === category,
+                            ),
+                          )
+                          .find((line) => !line.checked);
+                        focusNext.current = next
+                          ? `recipes-item-${next.id}`
+                          : "recipes-finish";
+                      }
                     },
                   );
                 }}
@@ -149,14 +173,6 @@ export function ListDetail({
             >
               <Icon name="edit" />
             </button>
-            <button
-              className="icon-button"
-              disabled={busy}
-              aria-label={tr("remove", { name: item.name })}
-              onClick={() => mutate(() => recipesApi.removeItem(list, item.id))}
-            >
-              <Icon name="x" />
-            </button>
           </div>
         )}
         {editing === item.id && (
@@ -178,6 +194,7 @@ export function ListDetail({
               <input
                 autoFocus
                 type="number"
+                inputMode="decimal"
                 min="0.000001"
                 max="1000000000"
                 step="0.000001"
@@ -198,6 +215,23 @@ export function ListDetail({
             >
               {tr("cancel")}
             </button>
+            <button
+              type="button"
+              className="recipes-remove-item"
+              disabled={busy}
+              onClick={() =>
+                void action.run(
+                  () => recipesApi.removeItem(list, item.id),
+                  (value) => {
+                    setEditing(null);
+                    onChanged(value);
+                  },
+                )
+              }
+            >
+              <Icon name="trash" />
+              {tr("remove", { name: item.name })}
+            </button>
           </form>
         )}
       </li>
@@ -207,71 +241,102 @@ export function ListDetail({
     purchasedItems = list.items.filter((i) => i.checked);
   return (
     <div className={shop ? "recipes-shop" : "recipes-preparation"}>
-      <div className="recipes-actions recipes-detail-actions">
-        {list.kind === "list" && editable && (
-          <button
-            className={shop ? "secondary-button" : "primary-button"}
-            onClick={() => onShop(!shop)}
+      <div className="recipes-shopping-toolbar">
+        {list.kind === "list" && editable ? (
+          <div
+            className="recipes-mode-switch"
+            aria-label={tr("list_mode")}
+            role="group"
           >
-            <Icon name={shop ? "edit" : "cart"} />
-            {tr(shop ? "prepare" : "shop")}
+            <button
+              aria-pressed={!shop}
+              disabled={busy}
+              onClick={() => shop && onShop(false)}
+            >
+              <Icon name="edit" />
+              {tr("prepare")}
+            </button>
+            <button
+              aria-pressed={shop}
+              disabled={busy}
+              onClick={() => !shop && onShop(true)}
+            >
+              <Icon name="cart" />
+              {tr("shop")}
+            </button>
+          </div>
+        ) : (
+          <button
+            className="primary-button"
+            disabled={busy}
+            onClick={() => openModal("list")}
+          >
+            <Icon name="copy" />
+            {tr(list.kind === "template" ? "use_template" : "copy_list")}
           </button>
         )}
-        {!shop && (
-          <>
-            <button
-              className="secondary-button"
-              disabled={busy}
-              onClick={() => openModal("list")}
-            >
-              <Icon name="copy" />
-              {tr(list.kind === "template" ? "use_template" : "copy_list")}
-            </button>
+        {(list.kind === "list" || editable) && (
+          <ListActions>
+            {list.kind === "list" && editable && (
+              <button disabled={busy} onClick={() => openModal("list")}>
+                <Icon name="copy" />
+                {tr("copy_list")}
+              </button>
+            )}
             {list.kind === "list" && (
-              <button
-                className="secondary-button"
-                disabled={busy}
-                onClick={() => openModal("template")}
-              >
+              <button disabled={busy} onClick={() => openModal("template")}>
+                <Icon name="copy" />
                 {tr("save_template")}
               </button>
             )}
             {editable && (
-              <button
-                className="secondary-button"
-                disabled={busy}
-                onClick={() => openModal("rename")}
-              >
+              <button disabled={busy} onClick={() => openModal("rename")}>
+                <Icon name="edit" />
                 {tr("rename")}
               </button>
             )}
-            <button
-              className="secondary-button"
-              disabled={busy}
-              onClick={() =>
-                mutate(() => recipesApi.archiveList(list, !list.archived_at))
-              }
-            >
-              <Icon name={list.archived_at ? "restore" : "archive"} />
-              {tr(list.archived_at ? "restore" : "archive")}
-            </button>
-          </>
+            {!list.archived_at && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  changeLifecycle(() => recipesApi.archiveList(list, true))
+                }
+              >
+                <Icon name="archive" />
+                {tr("archive")}
+              </button>
+            )}
+          </ListActions>
         )}
-        {list.completed_at && !list.archived_at && (
+      </div>
+      {list.archived_at && (
+        <div className="recipes-archive-banner">
+          <Icon name={list.completed_at ? "check" : "archive"} size={24} />
+          <div>
+            <strong>
+              {tr(list.completed_at ? "completed" : "archived_list")}
+            </strong>
+            <p>
+              {list.completed_at
+                ? tr("finished_on", { date: dateLabel(list.completed_at) })
+                : tr("archive_kept")}
+            </p>
+          </div>
           <button
             className="secondary-button"
             disabled={busy}
-            onClick={() => mutate(() => recipesApi.complete(list, false))}
+            onClick={() =>
+              mutate(() =>
+                list.completed_at
+                  ? recipesApi.complete(list, false)
+                  : recipesApi.archiveList(list, false),
+              )
+            }
           >
-            {tr("reopen")}
+            <Icon name="restore" />
+            {tr(list.completed_at ? "reopen" : "restore")}
           </button>
-        )}
-      </div>
-      {list.completed_at && (
-        <p className="recipes-notice">
-          <Icon name="check" />
-          {tr("finished_on", { date: dateLabel(list.completed_at) })}
-        </p>
+        </div>
       )}
       {list.kind === "list" && (
         <div className="recipes-basket-status">
@@ -279,7 +344,16 @@ export function ListDetail({
             <strong role="status">
               {tr("progress", { done: checked, total: list.items.length })}
             </strong>
-            {shop && <p>{tr("shop_hint")}</p>}
+            <span className="recipes-remaining-count">
+              {tr(
+                list.completed_at
+                  ? "archived_list"
+                  : checked === list.items.length && checked > 0
+                    ? "ready_to_finish"
+                    : "remaining_count",
+                { count: list.items.length - checked },
+              )}
+            </span>
           </div>
           <progress
             max={Math.max(1, list.items.length)}
@@ -292,7 +366,49 @@ export function ListDetail({
         </div>
       )}
       <ErrorMessage message={action.error} />
-      <div className="recipes-list-grid">
+      <div className={`recipes-list-grid ${editable ? "" : "is-readonly"}`}>
+        {editable && (
+          <details
+            className="recipes-add-panel"
+            open={addOpen}
+            onToggle={(event) => setAddOpen(event.currentTarget.open)}
+          >
+            <summary>
+              <Icon name="plus" />
+              <span>{tr("add_shopping_item")}</span>
+              <Icon name="down" />
+            </summary>
+            <div className="recipes-add-content">
+              <IngredientPicker
+                disabled={action.busy || modalBusy}
+                onDirty={onPickerDirty}
+                onBusy={onPickerBusy}
+                onAddFree={async (item) => {
+                  const value = await recipesApi.addItem(list, item);
+                  onChanged(value);
+                  return true;
+                }}
+                onAdd={async (item) => {
+                  const value = await recipesApi.addItem(list, itemInput(item));
+                  onChanged(value);
+                  return true;
+                }}
+              />
+              <button
+                className="secondary-button recipes-import-button"
+                disabled={busy}
+                onClick={() => openModal("import")}
+              >
+                <Icon name="book" />
+                {tr("import_recipe")}
+              </button>
+              <details className="recipes-stack-help">
+                <summary>{tr("stack_help")}</summary>
+                <p>{tr("stack_hint")}</p>
+              </details>
+            </div>
+          </details>
+        )}
         <section className="recipes-list-body">
           {shop && (
             <label className="recipes-filter">
@@ -342,48 +458,25 @@ export function ListDetail({
                 id="recipes-finish"
                 className="primary-button"
                 disabled={busy || checked !== list.items.length}
-                onClick={() => mutate(() => recipesApi.complete(list, true))}
+                onClick={() =>
+                  changeLifecycle(() => recipesApi.complete(list, true))
+                }
               >
                 <Icon name="check" />
                 {tr("complete")}
               </button>
-              {shop && (
-                <p className="muted recipes-small">{tr("network_hint")}</p>
-              )}
+              <p className="muted recipes-small">
+                {tr(
+                  checked === list.items.length
+                    ? "finish_archive_hint"
+                    : "finish_remaining_hint",
+                )}
+              </p>
             </div>
           )}
         </section>
-        {editable && (
-          <aside className="recipes-add-panel">
-            <h2>{tr("add_shopping_item")}</h2>
-            <IngredientPicker
-              disabled={action.busy || modalBusy}
-              onDirty={onPickerDirty}
-              onBusy={onPickerBusy}
-              onAddFree={async (item) => {
-                const value = await recipesApi.addItem(list, item);
-                onChanged(value);
-                return true;
-              }}
-              onAdd={async (item) => {
-                const value = await recipesApi.addItem(list, itemInput(item));
-                onChanged(value);
-                return true;
-              }}
-            />
-            <button
-              className="secondary-button recipes-import-button"
-              disabled={busy}
-              onClick={() => openModal("import")}
-            >
-              <Icon name="book" />
-              {tr("import_recipe")}
-            </button>
-            <p className="muted recipes-small">{tr("stack_hint")}</p>
-          </aside>
-        )}
       </div>
-      {!shop && <History id={list.id} type="lists" version={list.version} />}
+      <History id={list.id} type="lists" version={list.version} />
       {modal === "import" && (
         <ImportDialog
           list={list}

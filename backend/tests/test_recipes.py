@@ -177,7 +177,7 @@ def test_lists_templates_completion_archives_and_progression(client):
     client.put("/api/v1/applications/recipes", json={"enabled": True})
     assert client.get(f"/api/v1/recipes/lists/{obj['id']}").json() == archived
     restored = put(client, f"lists/{obj['id']}/archive", archived, archived=False)
-    assert restored["completed_at"] == obj["completed_at"]
+    assert restored["completed_at"] is None and restored["archived_at"] is None
 
 
 def test_ownership_csrf_and_cross_owner_ingredient_constraint(client, app, engine):
@@ -677,7 +677,7 @@ def test_free_items_full_lifecycle_and_history(client):
     client.put("/api/v1/applications/recipes", json={"enabled": True})
     assert client.get(f"/api/v1/recipes/lists/{obj['id']}").json() == obj
     restored = put(client, f"lists/{obj['id']}/archive", obj, archived=False)
-    assert restored["items"] == obj["items"] and restored["completed_at"] == obj["completed_at"]
+    assert restored["items"] == obj["items"] and restored["completed_at"] is None
     removed = client.request(
         "DELETE",
         f"/api/v1/recipes/lists/{copy['id']}/items/{copy['items'][0]['id']}",
@@ -1005,3 +1005,106 @@ def test_sections_database_shape_and_downgrade_loss_guard(client, engine):
         config.attributes["connection"] = conn
         command.downgrade(config, "0018_recipe_web_import")
     assert client.get(f"/api/v1/recipes/recipes/{r['id']}").json() == r
+
+
+def test_completion_archives_atomically_and_restore_reopens(client):
+    obj = shopping(client, items=[{"name": "Savon", "quantity": "2", "unit": "u"}])
+    path = f"lists/{obj['id']}"
+    line = obj["items"][0]
+    obj = put(client, f"{path}/items/{line['id']}/check", obj, checked=True)
+    before = obj
+    done = put(client, f"{path}/complete", obj, completed=True)
+    assert done["completed_at"] == done["archived_at"]
+    assert done["version"] == before["version"] + 1
+    assert done["items"] == before["items"]
+    assert client.get("/api/v1/recipes/lists").json()["total"] == 0
+    assert client.get("/api/v1/recipes/lists?archived=true").json()["items"] == [done]
+    history = client.get(f"/api/v1/recipes/{path}/history").json()
+    assert {e["kind"] for e in history[:2]} == {"completed", "archived"}
+    assert all(e["snapshot"]["archived_at"] == done["archived_at"] for e in history[:2])
+    # Current-version retries are no-ops; an old version is always a conflict.
+    assert put(client, f"{path}/complete", done, completed=True) == done
+    assert (
+        client.put(
+            f"/api/v1/recipes/{path}/complete",
+            json={
+                "expected_version": before["version"],
+                "completed": False,
+            },
+        ).status_code
+        == 409
+    )
+    xp = client.get("/api/v1/progression/recipes").json()["xp"]
+    reopened = put(client, f"{path}/archive", done, archived=False)
+    assert reopened["completed_at"] is None and reopened["archived_at"] is None
+    assert reopened["items"] == done["items"]
+    assert reopened["version"] == done["version"] + 1
+    assert client.get("/api/v1/recipes/lists").json()["items"] == [reopened]
+    assert client.get("/api/v1/recipes/lists?archived=true").json()["total"] == 0
+    again = put(client, f"{path}/complete", reopened, completed=True)
+    assert client.get("/api/v1/progression/recipes").json()["xp"] == xp
+    assert len(client.get(f"/api/v1/recipes/{path}/history").json()) == len(history) + 4
+    assert put(client, f"{path}/complete", again, completed=False)["archived_at"] is None
+
+
+def test_manual_archive_does_not_complete_and_cannot_reopen_as_completion(client):
+    obj = shopping(client)
+    archived = put(client, f"lists/{obj['id']}/archive", obj, archived=True)
+    assert archived["completed_at"] is None
+    for completed in (False, True):
+        assert (
+            client.put(
+                f"/api/v1/recipes/lists/{obj['id']}/complete",
+                json={
+                    "expected_version": archived["version"],
+                    "completed": completed,
+                },
+            ).status_code
+            == 409
+        )
+    restored = put(client, f"lists/{obj['id']}/archive", archived, archived=False)
+    assert restored["completed_at"] is None and restored["items"] == obj["items"]
+
+
+def test_completed_archive_migration_preserves_data_and_history(client, engine):
+    obj = shopping(client, items=[{"name": "Papier", "quantity": "3", "unit": "u"}])
+    obj = put(client, f"lists/{obj['id']}/items/{obj['items'][0]['id']}/check", obj, checked=True)
+    done = put(client, f"lists/{obj['id']}/complete", obj, completed=True)
+    manual = shopping(client)
+    manual = put(client, f"lists/{manual['id']}/archive", manual, archived=True)
+    template = shopping(client, kind="template")
+    active = shopping(client)
+    before = client.get(f"/api/v1/recipes/lists/{obj['id']}/history").json()
+    xp = client.get("/api/v1/progression/recipes").json()["xp"]
+    with engine.begin() as conn:
+        config = migration_config()
+        config.attributes["connection"] = conn
+        command.downgrade(config, "0022_answer_blocks")
+        conn.execute(
+            text("UPDATE recipes_lists SET archived_at = NULL WHERE id = :id"), {"id": obj["id"]}
+        )
+        command.upgrade(config, "head")
+    after = client.get(f"/api/v1/recipes/lists/{obj['id']}").json()
+    assert after["completed_at"] == done["completed_at"]
+    assert after["items"] == done["items"]
+    assert after["created_at"] == done["created_at"]
+    assert after["version"] == done["version"] + 1
+    history = client.get(f"/api/v1/recipes/lists/{obj['id']}/history").json()
+    assert history[1:] == before
+    assert history[0]["kind"] == "archived"
+    assert history[0]["snapshot"]["items"] == after["items"]
+    assert history[0]["snapshot"]["version"] == after["version"]
+    for unchanged in (manual, template, active):
+        assert client.get(f"/api/v1/recipes/lists/{unchanged['id']}").json() == unchanged
+    assert client.get("/api/v1/progression/recipes").json()["xp"] == xp
+    with pytest.raises(IntegrityError), engine.begin() as conn:
+        conn.execute(
+            text("UPDATE recipes_lists SET archived_at = NULL WHERE id = :id"), {"id": obj["id"]}
+        )
+    with engine.begin() as conn:
+        config = migration_config()
+        config.attributes["connection"] = conn
+        command.downgrade(config, "0022_answer_blocks")
+        command.upgrade(config, "head")
+    assert client.get(f"/api/v1/recipes/lists/{obj['id']}").json() == after
+    assert client.get(f"/api/v1/recipes/lists/{obj['id']}/history").json() == history

@@ -205,3 +205,7 @@ Les régressions des cartes vérifient aussi zéro/une tâche à 320 px sans com
 Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Patrimoine dans les comparaisons de navigation, dimensions du badge, footer, préférences, documentation, déconnexion et calendrier, au même titre que les autres applications.
 
 `LIFE_DOCS_ONLY=wealth make docs-screenshots` régénère seulement les captures Patrimoine. La capture Life AI utilise les données réelles de l’API Patrimoine et un reçu de conversation simulé, sans appel fournisseur payant. Ces captures prouvent le rendu, pas la qualité de réponse du modèle. La recette conteneur compare les tables Patrimoine/progression et les instantanés Suivi restaurés.
+
+## Fin des courses et interface
+
+`test_recipes.py` couvre fin/archive atomiques, réouverture/restauration, idempotence, versions périmées, archives manuelles et migration conservant historique, achats et XP. `recipes.spec.ts` vérifie la parité API/interface réelle et FR/EN clair/sombre/système à 320 px et sur ordinateur. `LIFE_DOCS_ONLY=shopping make docs-screenshots` régénère les captures courses sur comptes jetables via `capture-shopping.mjs`. Renseigner `LD_LIBRARY_PATH` vers les bibliothèques Chromium si nécessaire sur l’hôte. Les viewports navigateur ne remplacent pas une vérification physique des claviers iOS/Android.

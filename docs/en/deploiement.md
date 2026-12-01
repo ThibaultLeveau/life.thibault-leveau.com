@@ -366,3 +366,7 @@ Deploy validated `main` with `scripts/deploy.sh` and its usual backup. No additi
 Deploy validated main using `scripts/deploy.sh` with the usual backup; revision remains `0021_wealth`. Verify the running SHA, health probes, HTTPS Wealth/settings/FR-EN guides, eight metrics, 60 quests and the shared badge on a synthetic account. Test API and Life AI confirmation without duplicate XP, saved Tracking snapshots, usage days and disable/re-enable preservation. No new service, dependency or secret.
 
 Historical XP are optional and require the existing `life backfill-progression <username> --dry-run`, followed by the explicit command without `--dry-run` for that named account. The command processes all providers not already imported; review its preview. Reads never import points. Reports remain available to metrics without XP import.
+
+## Shopping lists and archives
+
+After review, checks, CI and merge, prebuild the three images at the validated main SHA, then stop only `web` for the migration window and run `scripts/deploy.sh`. Its normal backup precedes `0023_shopping_archives`; cached builds keep this window short. Do not remove volumes. Verify the three running image SHAs, schema revision, health probes, HTTPS `/recipes`, OpenAPI and FR/EN guides. On a synthetic account: add/check/finish, disappearance from active lists, archived detail, reopen preserving purchases, copy with cleared checks, manual archive/restore and mobile 320 px/keyboard. Record backup, SHA and results in issue #125.

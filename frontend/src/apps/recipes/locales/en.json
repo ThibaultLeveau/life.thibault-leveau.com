@@ -223,5 +223,18 @@
   "section_add": "Add a section",
   "preparation_count": "{{count}} / 20,000 preparation characters",
   "assistant_field_sections": "Preparation sections",
-  "assistant_field_text": "Text"
+  "assistant_field_text": "Text",
+  "list_actions": "Actions",
+  "list_mode": "List mode",
+  "archived_list": "Archived list",
+  "archive_kept": "Your items and history are kept.",
+  "list_archived_notice": "List saved in archives.",
+  "list_restored_notice": "List reopened and ready to edit.",
+  "remaining_count_one": "{{count}} item remaining",
+  "remaining_count_other": "{{count}} items remaining",
+  "ready_to_finish": "All ready",
+  "finish_archive_hint": "Finishing moves this list to your archives.",
+  "finish_remaining_hint": "Check every item to finish and archive this list.",
+  "updated_on": "Updated {{date}}",
+  "stack_help": "How quantities add up"
 }
