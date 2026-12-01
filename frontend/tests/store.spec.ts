@@ -104,6 +104,20 @@ for (const locale of ["fr", "en"] as const) {
     await page
       .getByRole("button", { name: t("Toutes", "All apps"), exact: true })
       .click();
+    await page.goto("/");
+    const enabledApps = (
+      await (await page.request.get("/api/v1/applications")).json()
+    ).filter((app: { enabled: boolean }) => app.enabled);
+    const dashboardMarks = page.locator(
+      ".application-carousel .application-mark",
+    );
+    await expect(dashboardMarks).toHaveCount(enabledApps.length);
+    expect(
+      await dashboardMarks.evaluateAll((marks) =>
+        marks.map((mark) => mark.getAttribute("data-mark")),
+      ),
+    ).toEqual(enabledApps.map((app: { icon: string }) => app.icon));
+    await page.goto("/applications");
     await page.setViewportSize({ width: 320, height: 844 });
     for (const theme of ["light", "dark", "system"]) {
       await page
