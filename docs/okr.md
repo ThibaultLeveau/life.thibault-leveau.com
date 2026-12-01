@@ -81,17 +81,19 @@ Déplacez la poignée d’une carte vers une colonne ou avant une autre carte. L
 
 **Réalisations** permet de choisir le trimestre courant ou un trimestre ayant des réalisations. Chaque clôture conserve son titre, son domaine, son horizon, son résultat attendu et ses résultats clés tels qu’ils étaient à cet instant. Une modification ultérieure ne réécrit pas ces souvenirs.
 
-Rouvrez un objectif terminé pour le retravailler. Sa réalisation précédente reste visible avec **Rouvert depuis**. Une nouvelle clôture produit un nouvel instantané dans son trimestre réel ; elle ne rapporte pas une seconde récompense pour le même objectif. Les compteurs historiques de Suivi comptent uniquement la première réussite par identifiant.
+Rouvrez un objectif terminé pour le retravailler. Sa réalisation précédente reste visible avec **Rouvert depuis**. Une nouvelle clôture produit un nouvel instantané dans son trimestre réel ; elle ne rapporte pas une seconde récompense pour le même objectif. Les compteurs historiques d’Habitudes comptent uniquement la première réussite par identifiant.
 
 **Archiver** met un objectif de côté sans le terminer. Les dates, liens, valeurs, historique et gains sont conservés. **Archives** permet de le restaurer. Désactiver OKR dans la bibliothèque conserve également toutes les données ; la réactivation les restitue. Il n’y a pas de suppression définitive.
 
-## Suivi, quêtes et motivation
+<a id="suivi-quetes-et-motivation"></a>
 
-OKR fournit à [Suivi](tracking.md) trois métriques : objectifs accomplis, résultats clés atteints et points de suivi. Dans un champ numérique de Suivi, choisissez la source **Objectifs OKR**, puis la métrique et éventuellement le domaine, l’horizon ou un objectif. Les filtres de domaine/horizon utilisent l’instantané au moment de l’événement. Les archives ne suppriment pas les faits historiques. Les sources désactivées refusent les nouvelles évaluations ; les valeurs déjà confirmées dans Suivi restent conservées.
+## Habitudes, quêtes et motivation
+
+OKR fournit à [Habitudes](tracking.md) trois métriques : objectifs accomplis, résultats clés atteints et points de suivi. Dans un champ numérique d’Habitudes, choisissez la source **Objectifs OKR**, puis la métrique et éventuellement le domaine, l’horizon ou un objectif. Les filtres de domaine/horizon utilisent l’instantané au moment de l’événement. Les archives ne suppriment pas les faits historiques. Les sources désactivées refusent les nouvelles évaluations ; les valeurs déjà confirmées dans Habitudes restent conservées.
 
 La [progression commune](progression.md) ajoute **60 quêtes** OKR, dix titres et les niveaux jusqu’à 100. Une première clôture rapporte **100 XP** ; la première atteinte d’un résultat clé rapporte **15 XP**, même si elle intervient dans le formulaire. Les familles de quêtes portent sur les objectifs accomplis, résultats clés, objectifs personnels, objectifs professionnels, jours actifs et séries. Les jours actifs sont les jours de premières réussites, pas ceux de simples modifications. Les corrections et réouvertures ne multiplient pas les XP et n’annulent pas les gains acquis.
 
-Le badge de progression fonctionne même sans Suivi. Si Suivi est actif, le lien **Mes quêtes dans Suivi** ouvre directement les quêtes OKR. Les jours d’utilisation, vacances et fuseau des séries relèvent des réglages de progression communs ; le fuseau OKR ne règle que les jours et trimestres métier. Aucun service automatique ni IA externe ne traite vos objectifs : les aides sont guidées et les quêtes sont calculées à partir de vos actions confirmées.
+Le badge de progression fonctionne même sans Habitudes. Si Habitudes est activée, le lien **Mes quêtes dans Habitudes** ouvre directement les quêtes OKR. Les jours d’utilisation, vacances et fuseau des séries relèvent des réglages de progression communs ; le fuseau OKR ne règle que les jours et trimestres métier. Aucun service automatique ni IA externe ne traite vos objectifs : les aides sont guidées et les quêtes sont calculées à partir de vos actions confirmées.
 
 ## Réglages, limites et erreurs
 

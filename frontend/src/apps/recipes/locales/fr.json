@@ -1,5 +1,5 @@
 {
-  "app": "Recettes & Liste de courses",
+  "app": "Cuisine",
   "eyebrow": "DU CARNET AU PANIER",
   "recipes": "Mes recettes",
   "lists": "Listes de courses",
@@ -96,7 +96,7 @@
   "saved": "Enregistré.",
   "history": "Historique",
   "quests_hint": "Votre carnet, vos listes et vos modèles font progresser vos 60 quêtes.",
-  "quests": "Voir mes réussites dans Suivi",
+  "quests": "Voir mes réussites dans Habitudes",
   "stack_hint": "Les articles libres de même nom et de même unité s’additionnent. Les ingrédients du catalogue se cumulent séparément, sans conversion d’unité.",
   "portions_hint": "Les quantités sont calculées depuis la recette de référence, qui reste intacte.",
   "edit_portions_hint": "Ces quantités correspondent au nombre de personnes indiqué. Pour adapter sans modifier la recette, utilisez sa vue de consultation.",

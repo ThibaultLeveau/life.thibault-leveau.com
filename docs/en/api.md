@@ -29,7 +29,7 @@ Swagger displays contracts, but browser JavaScript cannot set an arbitrary Cooki
 | `GET /applications` | Ordered delivered applications and signed-in account state |
 | `PUT /applications/{id}` | `{ "enabled": true }` or `false` → saved application, 200 |
 
-Entries contain `id`, `name`, `description`, `path`, `icon`, `enabled`, `updated_at` (UTC or `null` before the first explicit setting). Delivered applications are Tasks, Sport, Tracking, OKR and Recipes. Account language localizes names/descriptions. The shipped registry is authoritative; it contains no fake future apps. GET creates no missing preferences. Tasks defaults to enabled; other applications default to disabled.
+Entries contain `id`, `name`, `description`, `path`, `icon`, `enabled`, `updated_at` (UTC or `null` before the first explicit setting). Delivered applications are Tasks, Sport, Habit Tracker, OKR and Recipes. Account language localizes names/descriptions. The shipped registry is authoritative; it contains no fake future apps. GET creates no missing preferences. Tasks defaults to enabled; other applications default to disabled.
 
 PUT requires a strict JSON boolean, rejects unknown fields and client-selected ownership (422). Unknown identifier: 404; missing/expired session: 401; invalid origin/CSRF: 403. Writes use the shared user lock. Repeating a value after its first save changes neither state nor `updated_at`. Concurrent writes serialize; the last validated value wins without duplicates.
 
@@ -404,9 +404,11 @@ Session also exposes locale. Account preference takes precedence over `Accept-La
 
 HTTP errors use `{detail,code}`; structural 422 uses `detail:[{loc,type,code,msg}]` without input values. `/scheduling/parse` recognizes account-language vocabulary, e.g. `Read every Monday and Thursday for three times`, with identical RRULEs, validation, protections and Unicode offsets. Numeric dates remain day/month/year; ISO is accepted. See [language contracts](internationalisation.md#api-independante-de-linterface).
 
-## Tracking and integrations {#suivi-et-integrations}
+<a id="tracking-and-integrations-suivi-et-integrations"></a>
 
-[Tracking contracts](tracking-api.md) cover definitions, order, archive/restore, settings, periods, entries/corrections, calendar/statistics/achievements. [Metrics discovery](integrations.md) covers sources, filter search and evaluation. All writes and POST evaluations require shared CSRF.
+## Habit Tracker and integrations {#suivi-et-integrations}
+
+[Habit Tracker contracts](tracking-api.md) cover definitions, order, archive/restore, settings, periods, entries/corrections, calendar/statistics/achievements. [Metrics discovery](integrations.md) covers sources, filter search and evaluation. All writes and POST evaluations require shared CSRF.
 
 ## Progression per application {#progression-par-application}
 
@@ -425,7 +427,7 @@ Quests sort unfinished first, then descending progress ratio, target and identif
 
 Journal entries contain ID, activity/quest kind, localized label, XP, activity `occurred_at`, recording `recorded_at` and imported flag. Imported quest unlocks use import time, not invented historical dates.
 
-Eligible business API actions award progress in the same transaction. No client route accepts an XP amount; reads award nothing. Shared preferences remain accessible with Tracking disabled, although their UI is in Tracking. Disabled-app private details stay denied without unmounting the consuming Tracking app.
+Eligible business API actions award progress in the same transaction. No client route accepts an XP amount; reads award nothing. Shared preferences remain accessible with Habit Tracker disabled, although their UI is in Habit Tracker. Disabled-app private details stay denied without unmounting the consuming Habit Tracker app.
 
 After creating a session:
 
@@ -456,7 +458,7 @@ Unknown fields, invalid timezone/application IDs, non-strict booleans, dates out
 
 ## General settings
 
-The HTML route `/settings` composes [existing preferences](settings.md#api-and-storage) without a new data endpoint. Its sections use account, progression, agenda/view, Sport, Tracking and OKR APIs. Contracts, validation, owners, CSRF, versions and backup rules remain unchanged. Legacy application URLs with `?tab=settings` redirect to `/settings?application=<id>`.
+The HTML route `/settings` composes [existing preferences](settings.md#api-and-storage) without a new data endpoint. Its sections use account, progression, agenda/view, Sport, Habit Tracker and OKR APIs. Contracts, validation, owners, CSRF, versions and backup rules remain unchanged. Legacy application URLs with `?tab=settings` redirect to `/settings?application=<id>`.
 
 ## Task import
 
@@ -502,3 +504,7 @@ if page.json()["items"]:
 ```
 
 Adapt the date to the desired local day. New reads have no business side effects; mutations, CSRF, 409 conflicts and history retain their existing contracts. Cards use 20 per page; the API still allows up to 200 tasks per page.
+
+## Store names
+
+`GET /api/v1/applications` and `PUT /api/v1/applications/{id}` return manifest names and descriptions in the account language: `tracking` = Habitudes / Habit Tracker, `recipes` = Cuisine / Cooking Planner. The `icon` field, identifiers, paths and activation contract are unchanged. Store search and filters operate on this complete in-memory catalogue, without persisting business data or new preferences.

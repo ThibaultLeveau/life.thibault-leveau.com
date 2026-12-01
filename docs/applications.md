@@ -18,6 +18,16 @@ La recherche reste en mémoire pendant l’ouverture du sélecteur ; elle n’es
 
 ![Sélecteur sur mobile à 320 px.](assets/screenshots/fr/general-app-picker-mobile.png){ loading=lazy }
 
+## Le store LifeOS
+
+La bibliothèque devient **LifeOS Store**. Chaque application possède une icône et une couleur distinctes, reprises dans le Dashboard, la navigation et les réglages. La recherche porte sur le nom et la description, sans distinction de casse ou d’accents. Les filtres **Toutes**, **Activées** et **À découvrir** permettent de choisir ; effacer la recherche ou **Voir toutes les applications** réinitialise la vue.
+
+**Habitudes** (anciennement Suivi) s’appelle **Habit Tracker** en anglais. **Cuisine** (anciennement Recettes & Liste de courses / Cook & Shop) s’appelle **Cooking Planner** en anglais. Cuisine réunit recettes et listes de courses ; elle ne propose pas de calendrier de menus. Les noms changent, les identifiants `tracking` et `recipes`, les URL, les données et les activations restent identiques.
+
+Les boutons **Activer** et **Désactiver** sont des interrupteurs accessibles au clavier ; **Ouvrir** apparaît après activation confirmée. Un changement depuis une vue filtrée rend le focus au filtre actif si la carte disparaît. Recherche et filtre restent temporaires, sans réglage à enregistrer.
+
+![LifeOS Store à 320 px en thème sombre.](assets/screenshots/fr/general-store-mobile.png){ loading=lazy }
+
 ## Se connecter
 
 1. Ouvrez LifeOS et saisissez l’identifiant et le mot de passe fournis par votre administrateur. Il n’existe pas d’inscription publique.
@@ -67,7 +77,7 @@ Le menu du compte propose **Langue / Language**, disponible aussi dans la naviga
 
 ## Navigation commune
 
-Tâches, Sport, Suivi, Objectifs OKR et Recettes partagent la même barre supérieure et la même barre latérale. Le fil d’Ariane indique l’application et la vue courante. Sur mobile, **Ouvrir la navigation** affiche les mêmes liens et le même footer ; **Échap** ou **Fermer la navigation** referme le menu.
+Tâches, Sport, Habitudes, Objectifs OKR et Recettes partagent la même barre supérieure et la même barre latérale. Le fil d’Ariane indique l’application et la vue courante. Sur mobile, **Ouvrir la navigation** affiche les mêmes liens et le même footer ; **Échap** ou **Fermer la navigation** referme le menu.
 
 Le footer propose, dans l’ordre, la **Bibliothèque des applications**, la **Documentation** propre à l’application et à la langue courante, le thème **clair / sombre / système**, la **Langue**, puis l’utilisateur et **Se déconnecter**. Thème et langue sont conservés sur le compte par l’API. Les archives et réglages métier restent dans la navigation de chaque application.
 
@@ -75,17 +85,19 @@ Le footer propose, dans l’ordre, la **Bibliothèque des applications**, la **D
 
 *Navigation mobile : bibliothèque, documentation et préférences du compte.*
 
-## Suivi disponible
+<a id="suivi-disponible"></a>
 
-**Suivi** est désactivée par défaut. Activez-la pour configurer vos habitudes et objectifs, relier les données Tâches/Sport, remplir les périodes en cours et consulter calendrier, statistiques et réussites. [Guide Suivi](tracking.md). Désactiver une source empêche ses nouvelles lectures dans les intégrations ; les instantanés déjà enregistrés dans Suivi sont conservés.
+## Habitudes disponible
+
+**Habitudes** est désactivée par défaut. Activez-la pour configurer vos habitudes et objectifs, relier les données Tâches/Sport, remplir les périodes en cours et consulter calendrier, statistiques et réussites. [Guid’Habitudes](tracking.md). Désactiver une source empêche ses nouvelles lectures dans les intégrations ; les instantanés déjà enregistrés dans Habitudes sont conservés.
 
 ## Objectifs OKR disponible
 
-**Objectifs OKR** est désactivée par défaut. Activez-la pour définir vos horizons personnels/professionnels, préciser les résultats clés, avancer dans le kanban trimestriel et revoir les réalisations passées. Les plans trimestriels tiennent dans un mois. La source de métriques et les 60 quêtes sont découvertes automatiquement par Suivi lorsque l’application est activée. [Guide OKR](okr.md).
+**Objectifs OKR** est désactivée par défaut. Activez-la pour définir vos horizons personnels/professionnels, préciser les résultats clés, avancer dans le kanban trimestriel et revoir les réalisations passées. Les plans trimestriels tiennent dans un mois. La source de métriques et les 60 quêtes sont découvertes automatiquement par Habitudes lorsque l’application est activée. [Guide OKR](okr.md).
 
 ## Recettes et courses disponible
 
-**Recettes & Liste de courses** est désactivée par défaut. Activez-la pour conserver vos recettes, adapter les portions, choisir parmi 301 ingrédients bilingues ou vos ingrédients personnels, préparer des listes qui cumulent les quantités et réutiliser vos modèles ou anciennes listes. Le mode magasin, les quatre métriques Suivi et 60 quêtes sont inclus. [Guide](recipes.md).
+**Cuisine** est désactivée par défaut. Activez-la pour conserver vos recettes, adapter les portions, choisir parmi 301 ingrédients bilingues ou vos ingrédients personnels, préparer des listes qui cumulent les quantités et réutiliser vos modèles ou anciennes listes. Le mode magasin, les quatre métriques Habitudes et 60 quêtes sont inclus. [Guide](recipes.md).
 
 ## Utiliser la documentation et le clavier
 

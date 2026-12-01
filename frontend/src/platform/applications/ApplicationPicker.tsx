@@ -1,7 +1,8 @@
 import { useId, useRef, useState } from "react";
 import { tr } from "../../shared/i18n";
 import { Dialog } from "../../shared/ui/Dialog";
-import { Icon, type IconName } from "../../shared/ui/Icon";
+import { Icon } from "../../shared/ui/Icon";
+import { ApplicationMark } from "../../shared/ui/ApplicationMark";
 import type { Application } from "./types";
 
 function searchable(value: string) {
@@ -131,7 +132,7 @@ export function ApplicationPicker({
               aria-label={tr("open_application", { name: application.name })}
             >
               <span className="application-shortcut-icon">
-                <Icon name={application.icon as IconName} size={24} />
+                <ApplicationMark icon={application.icon} size={48} />
               </span>
               <span className="application-picker-result-text">
                 <strong>{application.name}</strong>

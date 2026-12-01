@@ -40,7 +40,7 @@ Exercises, programs, training and statistics.
 
 <div markdown>
 
-[Tracking](tracking.md)
+[Habit Tracker](tracking.md)
 
 Habits, check-ins, calendar, sources and goals.
 
@@ -56,7 +56,7 @@ Horizons, key results, quarterly plans and accomplishments.
 
 <div markdown>
 
-[Cook & Shop](recipes.md)
+[Cooking Planner](recipes.md)
 
 Recipes, servings, lists, templates and shopping mode.
 

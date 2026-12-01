@@ -403,9 +403,11 @@ La session expose également `locale`. La préférence de compte prévaut sur `A
 
 Une erreur HTTP expose `{detail, code}` ; la validation de structure 422 expose `detail: [{loc, type, code, msg}]`, sans valeur d’entrée. Les détails sont traduits, les codes stables. `/scheduling/parse` reconnaît le vocabulaire de la langue du compte, par exemple `Read every Monday and Thursday for three times`, avec les mêmes RRULE, règles de validation, protections et indices Unicode. Les dates numériques restent jour/mois/année ; ISO est accepté. Voir [exemples et contrats de langue](internationalisation.md#api-independante-de-linterface).
 
-## Suivi et intégrations
+<a id="suivi-et-integrations"></a>
 
-Les [contrats Suivi](tracking-api.md) couvrent définitions, ordre, archivage/restauration, réglages, périodes, saisies, corrections, calendrier, statistiques et réussites sous `/api/v1/tracking`. Le [catalogue de métriques](integrations.md) expose découverte, recherche des filtres et évaluations sous `/api/v1/integrations`. Toutes les écritures et évaluations POST utilisent le CSRF commun.
+## Habitudes et intégrations
+
+Les [contrats Habitudes](tracking-api.md) couvrent définitions, ordre, archivage/restauration, réglages, périodes, saisies, corrections, calendrier, statistiques et réussites sous `/api/v1/tracking`. Le [catalogue de métriques](integrations.md) expose découverte, recherche des filtres et évaluations sous `/api/v1/integrations`. Toutes les écritures et évaluations POST utilisent le CSRF commun.
 
 ## Progression par application
 
@@ -424,7 +426,7 @@ Les listes de quêtes placent les quêtes inachevées d’abord, puis trient par
 
 Le journal contient `id`, `kind` (`activity` ou `quest`), libellé localisé, XP, date d’activité `occurred_at`, date d’enregistrement `recorded_at` et `imported`. Les dates de déblocage des quêtes importées correspondent à l’import, et non à une date historique inventée.
 
-Toutes les actions éligibles des API Tâches, Sport et Suivi déclenchent automatiquement leur progression, dans la même transaction ; aucune route n’accepte un montant de points envoyé par un client. Les lectures sont sans effet d’attribution. Les préférences sont communes et restent accessibles si Suivi est désactivé ; l’interface de réglages se trouve dans Suivi. Les détails privés d’une application désactivée restent interdits, sans démonter Suivi qui les consomme.
+Toutes les actions éligibles des API Tâches, Sport et Habitudes déclenchent automatiquement leur progression, dans la même transaction ; aucune route n’accepte un montant de points envoyé par un client. Les lectures sont sans effet d’attribution. Les préférences sont communes et restent accessibles si l’application Habitudes est désactivée ; l’interface de réglages se trouve dans Habitudes. Les détails privés d’une application désactivée restent interdits, sans démonter Habitudes qui les consomme.
 
 Exemples indépendants de l’interface, après création d’une session avec `POST /api/v1/auth/session` :
 
@@ -455,7 +457,7 @@ L’application `recipes` fournit le catalogue d’ingrédients bilingue, les re
 
 ## Réglages généraux
 
-La route HTML `/settings` compose les [préférences existantes](settings.md#api-et-conservation) sans nouvel endpoint de données. Les sections utilisent les API de compte, progression, agenda/vues, Sport, Suivi et OKR ; les contrats, validations, propriétaires, CSRF, versions et règles de sauvegarde restent inchangés. Les anciennes URL HTML applicatives `?tab=settings` redirigent vers `/settings?application=<id>`.
+La route HTML `/settings` compose les [préférences existantes](settings.md#api-et-conservation) sans nouvel endpoint de données. Les sections utilisent les API de compte, progression, agenda/vues, Sport, Habitudes et OKR ; les contrats, validations, propriétaires, CSRF, versions et règles de sauvegarde restent inchangés. Les anciennes URL HTML applicatives `?tab=settings` redirigent vers `/settings?application=<id>`.
 
 ## Import de tâches
 
@@ -501,3 +503,7 @@ if page.json()["items"]:
 ```
 
 Adapter la date au jour local souhaité. Les nouvelles lectures sont sans effet métier ; mutations, CSRF, conflits 409 et historique gardent leurs contrats existants. Les cartes paginent par 20, l’API autorise toujours jusqu’à 200 tâches par page.
+
+## Noms du store
+
+`GET /api/v1/applications` et `PUT /api/v1/applications/{id}` renvoient les noms et descriptions du manifeste dans la langue du compte : `tracking` = Habitudes / Habit Tracker, `recipes` = Cuisine / Cooking Planner. Le champ `icon`, les identifiants, les chemins et le contrat d’activation restent inchangés. La recherche et les filtres du store portent sur ce catalogue complet en mémoire ; aucune donnée métier ni préférence supplémentaire n’est enregistrée.

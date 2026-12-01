@@ -16,7 +16,7 @@ Les raccourcis se composent : « tous les mercredis toutes les trois semaines »
 
 ## Documentations séparées
 
-L’[annuaire FR](https://life.thibault-leveau.com/documentation/) et l’[annuaire EN](https://life.thibault-leveau.com/documentation/en/) donnent accès à neuf guides indépendants : **Technique**, **Général**, **Life AI**, **Tâches**, **Sport**, **Suivi**, **Objectifs OKR**, **Cook & Shop** et **Patrimoine**. Chaque guide possède sa navigation et sa recherche, avec un lien vers la même page dans l’autre langue. Les guides utilisateur expliquent les fonctionnalités et présentent des captures réelles FR/EN sur des comptes fictifs. Les anciens liens restent valides.
+L’[annuaire FR](https://life.thibault-leveau.com/documentation/) et l’[annuaire EN](https://life.thibault-leveau.com/documentation/en/) donnent accès à neuf guides indépendants : **Technique**, **Général**, **Life AI**, **Tâches**, **Sport**, **Habitudes**, **Objectifs OKR**, **Cuisine** et **Patrimoine**. Chaque guide possède sa navigation et sa recherche, avec un lien vers la même page dans l’autre langue. Les guides utilisateur expliquent les fonctionnalités et présentent des captures réelles FR/EN sur des comptes fictifs. Les anciens liens restent valides.
 
 Les sources françaises restent dans `docs/`, leurs traductions dans `docs/en/`. `mkdocs.yml` déclare les guides ; `scripts/documentation.py` limite navigation et recherche à chacun, dans la même compilation et image existantes. `make docs-screenshots` régénère les captures sur une base jetable ; voir [Tests](docs/tests.md#documentation-et-captures). Toute nouvelle page doit être classée et traduite.
 
@@ -79,28 +79,30 @@ make test-container # image, navigateur et restauration d'une sauvegarde isolée
 
 La première activation nécessite les secrets PostgreSQL, la migration et la création du compte. Suivre le [déploiement](docs/deploiement.md), puis les [sauvegardes et restaurations](docs/sauvegardes.md). Après chaque changement fusionné, y compris documentaire, l'agent déploie le dernier `main` validé sur le VPS et vérifie la publication. La fusion GitHub ne publie pas elle-même le site.
 
-Toutes les opérations de l'interface sont accessibles par [API](docs/api.md). L’application **Sport** propose 680 exercices, programmes, entraînements avec repos, mensurations et statistiques. Les programmes HYROX bénéficient d’un habillage monochrome et d’un compte à rebours de compétition. [Guide Sport](docs/sport.md). Les statistiques de tâches restent à développer. [Objectifs OKR](docs/okr.md) propose quatre horizons, un arbre des objectifs adapté au mobile, résultats clés, kanban trimestriel et réalisations historiques, avec métriques Suivi et 60 quêtes. Les tâches, sections et espaces sont archivables, sans suppression définitive dans cette version.
+Toutes les opérations de l'interface sont accessibles par [API](docs/api.md). L’application **Sport** propose 680 exercices, programmes, entraînements avec repos, mensurations et statistiques. Les programmes HYROX bénéficient d’un habillage monochrome et d’un compte à rebours de compétition. [Guide Sport](docs/sport.md). Les statistiques de tâches restent à développer. [Objectifs OKR](docs/okr.md) propose quatre horizons, un arbre des objectifs adapté au mobile, résultats clés, kanban trimestriel et réalisations historiques, avec métriques Habitudes et 60 quêtes. Les tâches, sections et espaces sont archivables, sans suppression définitive dans cette version.
 
 Les trois points et le clic droit ouvrent les actions de tâche : modifier, dupliquer et supprimer (avec restauration dans les archives). Sélectionner plusieurs tâches par rectangle souris ou appui long mobile permet de les replanifier, déplacer ou supprimer ensemble. La navigation et les commandes s’adaptent aux petits écrans ; voir le [guide des tâches](docs/taches.md#selectionner-plusieurs-taches).
 
-LifeOS, Tâches, Sport, Suivi et Objectifs OKR sont disponibles en **français et en anglais**, avec un choix de langue conservé par compte. Les 680 exercices par défaut sont traduits ; les contenus personnels restent intacts. Voir [Langues et traductions](docs/internationalisation.md) et l’[ADR 004](docs/decisions/004-internationalisation.md).
+LifeOS, Tâches, Sport, Habitudes et Objectifs OKR sont disponibles en **français et en anglais**, avec un choix de langue conservé par compte. Les 680 exercices par défaut sont traduits ; les contenus personnels restent intacts. Voir [Langues et traductions](docs/internationalisation.md) et l’[ADR 004](docs/decisions/004-internationalisation.md).
 
-## Suivi personnel
+<a id="suivi-personnel"></a>
 
-[Suivi](docs/tracking.md) est disponible dans la bibliothèque : habitudes quotidiennes, hebdomadaires, mensuelles et annuelles, données manuelles ou issues de Tâches/Sport, calendrier mois/année, saisie guidée, statistiques et récompenses. Le cadre sidebar/topbar est partagé avec Sport. Les [intégrations](docs/integrations.md) utilisent un contrat de fournisseurs approuvé dans l’[ADR 005](docs/decisions/005-integrations-tracking.md).
+## Habitudes
 
-Les [réussites](docs/progression.md) proposent **60 quêtes par application**, une progression jusqu’au niveau 100, dix titres, des séries avec jours d’utilisation choisis par application et vacances et un journal des gains. Le badge commun affiche niveau, titre, série et quêtes proches dans Tâches, Sport et Suivi.
+[Habitudes](docs/tracking.md) est disponible dans la bibliothèque : habitudes quotidiennes, hebdomadaires, mensuelles et annuelles, données manuelles ou issues de Tâches/Sport, calendrier mois/année, saisie guidée, statistiques et récompenses. Le cadre sidebar/topbar est partagé avec Sport. Les [intégrations](docs/integrations.md) utilisent un contrat de fournisseurs approuvé dans l’[ADR 005](docs/decisions/005-integrations-tracking.md).
+
+Les [réussites](docs/progression.md) proposent **60 quêtes par application**, une progression jusqu’au niveau 100, dix titres, des séries avec jours d’utilisation choisis par application et vacances et un journal des gains. Le badge commun affiche niveau, titre, série et quêtes proches dans Tâches, Sport et Habitudes.
 
 ## Recettes et courses
 
-[Recettes & Liste de courses](docs/recipes.md) propose un catalogue de **301 ingrédients FR/EN**, vos ingrédients privés, des recettes à portions ajustables, le cumul des ingrédients, des listes et modèles réutilisables et un mode magasin mobile/ordinateur. Ses quatre métriques et **60 quêtes** sont disponibles dans Suivi. Toutes les opérations disposent de leur [API](docs/recipes-api.md). L’application est désactivée par défaut.
+[Cuisine](docs/recipes.md) propose un catalogue de **301 ingrédients FR/EN**, vos ingrédients privés, des recettes à portions ajustables, le cumul des ingrédients, des listes et modèles réutilisables et un mode magasin mobile/ordinateur. Ses quatre métriques et **60 quêtes** sont disponibles dans Habitudes. Toutes les opérations disposent de leur [API](docs/recipes-api.md). L’application est désactivée par défaut.
 
 Les [réglages généraux](docs/settings.md) réunissent les préférences du compte et de chaque application. La navigation de l’accueil propose Réglages ; son footer commun contient le compte et la déconnexion. Depuis la bibliothèque, le menu du nom ouvre aussi les réglages. Les liens Réglages des applications ouvrent leur section directement.
 
-Recettes permet aussi l’[import web interactif avec relecture IA](docs/recipes.md#importer-une-recette-depuis-le-web), dans la langue du compte. Le déploiement inclut les services navigateur et proxy privés de l’[ADR 010](docs/decisions/010-import-web-recettes.md).
+Cuisine permet aussi l’[import web interactif avec relecture IA](docs/recipes.md#importer-une-recette-depuis-le-web), dans la langue du compte. Le déploiement inclut les services navigateur et proxy privés de l’[ADR 010](docs/decisions/010-import-web-recettes.md).
 
 ## Patrimoine
 
 L’application [Patrimoine](docs/wealth.md), activable sur `/wealth`, rassemble comptes, actifs et dettes. Types personnalisables, saisie manuelle groupée en euros, échéanciers mensuels corrigeables, relevés datés et graphiques d’évolution. [API](docs/wealth-api.md).
 
-Patrimoine dispose aussi de sept capacités Life AI, huit métriques Suivi et 60 quêtes : seules les premières confirmations de relevés non vides rapportent des points, indépendamment des montants. Son badge et ses jours d’utilisation réutilisent la progression commune. [Intégrations et réglages](docs/wealth.md#suivi-quetes-et-reglages).
+Patrimoine dispose aussi de sept capacités Life AI, huit métriques Habitudes et 60 quêtes : seules les premières confirmations de relevés non vides rapportent des points, indépendamment des montants. Son badge et ses jours d’utilisation réutilisent la progression commune. [Intégrations et réglages](docs/wealth.md#suivi-quetes-et-reglages).

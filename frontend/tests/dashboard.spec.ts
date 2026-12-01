@@ -73,24 +73,15 @@ for (const locale of ["fr", "en"] as const) {
           "/recipes",
           "/ai",
         ];
-        const names =
-          locale === "fr"
-            ? [
-                "Tâches",
-                "Sport",
-                "Suivi",
-                "Objectifs OKR",
-                "Recettes & Liste de courses",
-                "Life AI",
-              ]
-            : [
-                "Tasks",
-                "Sport",
-                "Tracking",
-                "OKR Goals",
-                "Recipes & Shopping lists",
-                "Life AI",
-              ];
+        const names = locale === "fr"
+          ? [
+              "Tâches", "Sport", "Habitudes", "Objectifs OKR",
+              "Cuisine", "Life AI",
+            ]
+          : [
+              "Tasks", "Sport", "Habit Tracker", "OKR Goals",
+              "Cooking Planner", "Life AI",
+            ];
         for (const [index, path] of paths.entries()) {
           await expect(navigation.locator(`a[href="${path}"]`)).toHaveText(
             names[index],
@@ -328,17 +319,17 @@ for (const width of [1440, 320]) {
                 "Life AI",
                 "Tâches",
                 "Sport",
-                "Suivi",
+                "Habitudes",
                 "Objectifs OKR",
-                "Recettes & Liste de courses",
+                "Cuisine",
               ]
             : [
                 "Life AI",
                 "Tasks",
                 "Sport",
-                "Tracking",
+                "Habit Tracker",
                 "OKR Goals",
-                "Recipes & Shopping lists",
+                "Cooking Planner",
               ];
         await route.fulfill({
           json: ["life_ai", "tasks", "sport", "tracking", "okr", "recipes"]

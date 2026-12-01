@@ -8,7 +8,7 @@ From Home, use **Settings** in navigation; from the library, your account menu o
 
 **System / light / dark** appearance and **French / English** language save immediately to your account. System appearance follows your device; personal content is never translated.
 
-The **progression calendar** contains its own IANA timezone and shared vacation periods. Choose **Save my rhythm** to keep changes. Vacation days do not break a streak or create activity and do not remove earned rewards. These settings remain accessible when Tracking is disabled.
+The **progression calendar** contains its own IANA timezone and shared vacation periods. Choose **Save my rhythm** to keep changes. Vacation days do not break a streak or create activity and do not remove earned rewards. These settings remain accessible when Habit Tracker is disabled.
 
 
 ![General settings: account appearance, language, progression timezone and vacations.](../assets/screenshots/en/general-settings.png){ loading=lazy }
@@ -25,9 +25,9 @@ General includes the **AI provider** card shared with Recipes: OpenAI/Anthropic/
 | --- | --- |
 | Tasks | Choose Upcoming or a workspace. Upcoming includes period, 1–90 day horizon, overdue/completed visibility, search, workspace, priority and label. Workspace views include list/board, density, sorting, status and due-date filters. Configure workspace opens its name, description, parent, colour, sections, columns, labels and archives. |
 | Sport | Rest between sets, from 0 to 3,600 seconds. |
-| Tracking | Timezone for occurrences and the calendar. |
+| Habit Tracker | Timezone for occurrences and the calendar. |
 | OKR Goals | Timezone for horizons and periods. |
-| Recipes and shopping | Usage calendar; portions, ingredients, recipes and lists are configured on their own items. |
+| Cooking Planner | Usage calendar; portions, ingredients, recipes and lists are configured on their own items. |
 | Wealth | Account/debt types and usage days. |
 
 Every application has **usage days**, with at least one selected day and shortcuts for every day or weekdays. Save each form separately. Switching sections with unsaved changes asks for confirmation. Internal navigation, language changes and sign-out wait for pending saves. Closing or reloading the browser with unsaved work triggers its own warning.

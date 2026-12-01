@@ -231,7 +231,7 @@ test("OKR : suivi, clôture, rétrospective et quêtes sans double gain", async 
   ).toBeVisible();
   await tab(page, "Ce trimestre");
   await page
-    .getByRole("link", { name: "Mes quêtes dans Suivi", exact: true })
+    .getByRole("link", { name: "Mes quêtes dans Habitudes", exact: true })
     .click();
   await expect(page).toHaveURL(/application=okr/);
   await expect(
@@ -338,7 +338,7 @@ test("OKR : kanban glissé, ordre clavier et mobile 320 px", async ({
   });
 });
 
-test("OKR : source Suivi par interface, instantané conservé et 60 quêtes", async ({
+test("OKR : source Habitudes par interface, instantané conservé et 60 quêtes", async ({
   page,
 }) => {
   await page.goto("/tracking?tab=trackers&edit=new");

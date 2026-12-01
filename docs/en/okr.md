@@ -77,17 +77,19 @@ Drag a card's handle to a column or before another card. Status selectors and up
 
 **Accomplishments** lets you revisit the current quarter or any quarter with accomplishments. Each completion preserves its title, area, horizon, expected outcome and key results at that moment.
 
-Reopen a goal to continue working on it. The earlier record remains marked **Reopened since**. Completing it again creates a new snapshot in the actual quarter, without another reward for the same objective. Tracking's first-success counters still count it once.
+Reopen a goal to continue working on it. The earlier record remains marked **Reopened since**. Completing it again creates a new snapshot in the actual quarter, without another reward for the same objective. Habit Tracker's first-success counters still count it once.
 
 Archiving sets a goal aside without completing it. Restore it from **Archives**. Dates, links, values, history and rewards survive archiving and disabling/re-enabling the application. There is no permanent deletion.
 
-## Tracking and quests
+<a id="tracking-and-quests"></a>
 
-[Tracking](tracking.md) can use **Completed objectives**, **Key results reached** and **Key result check-ins**, with area, horizon or objective filters. Area and horizon come from event snapshots, so later edits do not rewrite past metrics. Archived goals remain counted. Disabling OKR blocks new evaluations while preserving Tracking's previously confirmed snapshots.
+## Habit Tracker and quests
+
+[Habit Tracker](tracking.md) can use **Completed objectives**, **Key results reached** and **Key result check-ins**, with area, horizon or objective filters. Area and horizon come from event snapshots, so later edits do not rewrite past metrics. Archived goals remain counted. Disabling OKR blocks new evaluations while preserving Habit Tracker's previously confirmed snapshots.
 
 OKR includes **60 quests**, ten titles and levels up to 100 through [shared progression](progression.md). A first objective completion earns **100 XP** and the first time each key result reaches its target earns **15 XP**, including values entered in the editor. Quest families cover completed objectives, key results, personal goals, professional goals, active days and streaks. Only first successes produce active days; edits and repeated completions do not multiply rewards. Corrections do not subtract earned XP.
 
-The topbar badge works without Tracking. When Tracking is enabled, **My quests in Tracking** opens the OKR quest wall. Shared progression settings control streak timezones, usage days and vacations independently of the OKR business timezone. Guidance and quests are built into the application; no external AI service processes your goals.
+The topbar badge works without Habit Tracker. When Habit Tracker is enabled, **My quests in Habit Tracker** opens the OKR quest wall. Shared progression settings control streak timezones, usage days and vacations independently of the OKR business timezone. Guidance and quests are built into the application; no external AI service processes your goals.
 
 ## Settings and limits
 

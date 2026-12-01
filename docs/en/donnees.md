@@ -160,7 +160,9 @@ Dates survive archives/disable. Starting copies date/name into the session; late
 
 0008_locale adds account language without rewriting content. Partial preferences retain absent fields. Supplied Sport IDs/types/facet codes are independent of FR/EN labels. Responses translate names without rewriting workout/session entries or metrics, or changing scores/signatures/dates/baselines. Personal UUIDs never localize, including same-name exercises. Existing editable statuses retain historical text. See [internationalization](internationalisation.md#donnees-et-exploitation).
 
-## Tracking data {#donnees-de-suivi}
+<a id="tracking-data-donnees-de-suivi"></a>
+
+## Habit Tracker data {#donnees-de-suivi}
 
 Additive 0009_tracking follows 0008_locale:
 
@@ -193,7 +195,7 @@ HTTP mutations share the owner lock. Source keys include task UUID once/due-date
 
 Manifest-supplied business code defines quests/rules; no external code. Aggregations traverse activity in batches of 1,000 without truncating old history; journal/wall paginate. Summary/award cost depends on historical size: measure before adding materialization/scheduling. Streak calculations span days since first activity, give today grace, and neutralize unscheduled/vacation days without increment. Explicit calendars override old weekend flags; absent maps retain previous behavior. Rule changes recalculate streak history without rewriting dates/XP/quests. No SQL/data migration; old JSON remains readable. See [image compatibility](sauvegardes.md#calendriers-de-progression-par-application).
 
-Backfill reads each domain through its provider, importing verifiable non-undone task completions, finished sessions with performed sets and currently confirmed entries. Legacy Tracking 10–30 XP is retained. Missing historical priority is not inferred. Quest unlocks use import date. See [operations](deploiement.md#livraison-de-la-progression).
+Backfill reads each domain through its provider, importing verifiable non-undone task completions, finished sessions with performed sets and currently confirmed entries. Legacy Habit Tracker 10–30 XP is retained. Missing historical priority is not inferred. Quest unlocks use import date. See [operations](deploiement.md#livraison-de-la-progression).
 
 ## OKR data {#donnees-okr}
 
@@ -268,4 +270,4 @@ The nullable `assistant_messages.answer_blocks` column preserves answer passages
 
 ## Wealth integrations
 
-No additional table or migration: first report revisions provide activity facts, latest revisions provide balances. `progression_activity`, `progression_rewards` and `progression_imports` retain Wealth facts, rewards and explicit import status under the existing owner/append-only constraints. Usage days remain in progression preferences; Tracking snapshots keep their own provenance. Neither financial amounts nor personal account names are copied into progression facts.
+No additional table or migration: first report revisions provide activity facts, latest revisions provide balances. `progression_activity`, `progression_rewards` and `progression_imports` retain Wealth facts, rewards and explicit import status under the existing owner/append-only constraints. Usage days remain in progression preferences; Habit Tracker snapshots keep their own provenance. Neither financial amounts nor personal account names are copied into progression facts.

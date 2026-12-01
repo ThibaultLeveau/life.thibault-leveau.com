@@ -14,18 +14,18 @@ const ids = ["tasks", "sport", "tracking", "okr", "recipes"];
 const names = [
   "Tâches",
   "Sport",
-  "Suivi",
+  "Habitudes",
   "Objectifs OKR",
-  "Recettes & Liste de courses",
+  "Cuisine",
 ];
 const english = [
   "Tasks",
   "Sport",
-  "Tracking",
+  "Habit Tracker",
   "OKR Goals",
-  "Recipes & Shopping lists",
+  "Cooking Planner",
 ];
-const icons = ["check", "dumbbell", "activity", "flag", "cart"];
+const icons = ["check", "dumbbell", "calendar", "flag", "book"];
 export const exampleSnippets: Snippet[] = ids.map((id, i) => ({
   id: `snippet-${id}`,
   application_id: id,

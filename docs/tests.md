@@ -112,7 +112,7 @@ Les cartes de programme Sport sont mesurées à 320/375/1440 px, en français/an
 
 `i18n.spec.ts` utilise l’API réelle et les bundles compilés pour vérifier langue anonyme et de compte, reconnexion, thème, Tâches en anglais, catalogue Sport et données personnelles, programmes/entraînements/historique, réponses obsolètes, brouillons, mobile/clavier et erreurs/expiration. La restauration conteneur compare aussi la langue du compte après un choix anglais persistant.
 
-Les parcours `navigation.spec.ts` comparent le style calculé de la top bar, sidebar, liens actifs et footer entre Tâches, Sport et Suivi à 1440, 1000, 800, 375 et 320 px, en clair/sombre. Ils vérifient aussi les trois thèmes et les deux langues via les préférences API, les liens de documentation ciblés, la bibliothèque, la déconnexion, le confinement du focus, Échap, le fond de fermeture et le passage mobile/bureau.
+Les parcours `navigation.spec.ts` comparent le style calculé de la top bar, sidebar, liens actifs et footer entre Tâches, Sport et Habitudes à 1440, 1000, 800, 375 et 320 px, en clair/sombre. Ils vérifient aussi les trois thèmes et les deux langues via les préférences API, les liens de documentation ciblés, la bibliothèque, la déconnexion, le confinement du focus, Échap, le fond de fermeture et le passage mobile/bureau.
 
 ## Interactions Tâches en arrière-plan
 
@@ -122,11 +122,13 @@ Le changement ne modifie ni tables, migrations, contrats HTTP, récurrences ni j
 
 `task-drag-input.spec.ts` vérifie les créations successives par Entrée en liste/tableau et FR/EN, le focus avec une écriture retardée, les erreurs de date, le déplacement depuis titres et corps des cartes, les sections/cellules vides, les dépôts inter-espaces sans section et la conservation des dates/historiques par API. Il couvre aussi les dépôts hors cible, Échap et les erreurs de déplacement. Les rectangles de `task-actions.spec.ts` partent désormais du fond ; les scénarios tactiles existants vérifient toujours défilement et appui long.
 
-## Suivi et métriques inter-applications
+<a id="suivi-et-metriques-inter-applications"></a>
+
+## Habitudes et métriques inter-applications
 
 `test_integrations.py` vérifie fenêtres locales/DST, résolutions nettes et annulations, reports manuels, filtres propriétaires, sources désactivées, agrégations Sport et absence de mesure. `test_tracking.py` vérifie périodes, types stricts, scores/XP, versions, définitions datées, instantanés, archive/réactivation, erreurs et protections SQL. `test_architecture.py` contrôle les fournisseurs optionnels et le cadre partagé ; la suite d’activation couvre automatiquement toutes les routes du nouveau routeur.
 
-`frontend/tests/tracking.spec.ts` exerce les parcours réels API/interface, états vides/erreurs, saisies zéro/Non, corrections, calendrier au clavier et à 320/390/1440 px, mois/année, sources, réglages, archive/restauration et anglais/sombre. La recette conteneur compare les cinq tables Suivi après dump/restauration. Les captures sont des résultats locaux Playwright et ne contiennent que des données synthétiques.
+`frontend/tests/tracking.spec.ts` exerce les parcours réels API/interface, états vides/erreurs, saisies zéro/Non, corrections, calendrier au clavier et à 320/390/1440 px, mois/année, sources, réglages, archive/restauration et anglais/sombre. La recette conteneur compare les cinq tables Habitudes après dump/restauration. Les captures sont des résultats locaux Playwright et ne contiennent que des données synthétiques.
 
 
 La progression est couverte par `test_progression.py` (barèmes, niveaux, 180 quêtes, concurrence, propriétaires, calendrier/DST, vacances, reprise ciblée, journal immuable et refus de perte), les contrats de `test_architecture.py` et `progression.spec.ts` (badge en direct, dropdown clavier, mur, filtres, réglages, garde des brouillons, erreurs, expiration, FR/EN et thèmes à 320 px). Le test conteneur exerce deux reprises idempotentes du seul compte synthétique et compare les quatre tables après restauration, avec vérification du trigger des récompenses. Les tests de migrations anciennes utilisent une fixture sans nouvelle attribution afin d’isoler leurs propres invariants ; la protection de la migration 0010 est testée séparément avec de vrais gains.
@@ -135,7 +137,7 @@ La progression est couverte par `test_progression.py` (barèmes, niveaux, 180 qu
 
 `test_okr.py` couvre précision progressive, parents, frontière du mois (dont janvier et année bissextile), résultats croissants/décroissants, ordre, concurrence, clôture selon fuseau à une frontière de trimestre, instantanés, réouvertures et récompenses uniques, propriétaires, activation, archives, contraintes et migration aller/retour/refus de perte. Les tests communs parcourent toutes les routes désactivées, manifestes, fournisseurs, traductions et quêtes.
 
-`okr.spec.ts` vérifie API/interface, parcours guidé, kanban, rétrospective, Suivi, brouillons, erreurs, petit écran et clavier. Les parcours de navigation communs incluent OKR. Le test conteneur restaure les trois tables et compare leurs valeurs intégralement, puis vérifie l’immuabilité du journal restauré. La recette de publication emploie un compte isolé sans modifier les données personnelles.
+`okr.spec.ts` vérifie API/interface, parcours guidé, kanban, rétrospective, Habitudes, brouillons, erreurs, petit écran et clavier. Les parcours de navigation communs incluent OKR. Le test conteneur restaure les trois tables et compare leurs valeurs intégralement, puis vérifie l’immuabilité du journal restauré. La recette de publication emploie un compte isolé sans modifier les données personnelles.
 
 `okr-tree.spec.ts` couvre les parentés, archives de contexte, recherche, branches paginées, brouillons et retour de focus. Il vérifie aussi les blocs de 188 × 58 px, le défilement horizontal local au clavier et par geste tactile, la liste compacte et le kanban d’accueil, les filtres conservés, les déplacements via API et les formats 320 px/bureau en FR/EN et clair/sombre/système. `LIFE_DOCS_ONLY=okr make docs-screenshots` régénère uniquement les captures OKR sur des comptes jetables.
 
@@ -200,11 +202,11 @@ Les régressions des cartes vérifient aussi zéro/une tâche à 320 px sans com
 
 ### Audit des fournisseurs Patrimoine
 
-`test_wealth_integrations.py` vérifie premières confirmations, idempotence concurrente, relevés vides, corrections immuables, fuseaux de confirmation, soldes, isolation, source désactivée, instantanés Suivi, jours d’utilisation et reprise explicite. Les tests Life AI vérifient l’annulation des aperçus et la confirmation sans double XP. Les parcours navigateur couvrent badge, mur de quêtes, choix de source, réglages et cartes Patrimoine en FR/EN, tous thèmes et 320/1440 px.
+`test_wealth_integrations.py` vérifie premières confirmations, idempotence concurrente, relevés vides, corrections immuables, fuseaux de confirmation, soldes, isolation, source désactivée, instantanés Habitudes, jours d’utilisation et reprise explicite. Les tests Life AI vérifient l’annulation des aperçus et la confirmation sans double XP. Les parcours navigateur couvrent badge, mur de quêtes, choix de source, réglages et cartes Patrimoine en FR/EN, tous thèmes et 320/1440 px.
 
 Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Patrimoine dans les comparaisons de navigation, dimensions du badge, footer, préférences, documentation, déconnexion et calendrier, au même titre que les autres applications.
 
-`LIFE_DOCS_ONLY=wealth make docs-screenshots` régénère seulement les captures Patrimoine. La capture Life AI utilise les données réelles de l’API Patrimoine et un reçu de conversation simulé, sans appel fournisseur payant. Ces captures prouvent le rendu, pas la qualité de réponse du modèle. La recette conteneur compare les tables Patrimoine/progression et les instantanés Suivi restaurés.
+`LIFE_DOCS_ONLY=wealth make docs-screenshots` régénère seulement les captures Patrimoine. La capture Life AI utilise les données réelles de l’API Patrimoine et un reçu de conversation simulé, sans appel fournisseur payant. Ces captures prouvent le rendu, pas la qualité de réponse du modèle. La recette conteneur compare les tables Patrimoine/progression et les instantanés Habitudes restaurés.
 
 ## Navigation rapide du Dashboard
 

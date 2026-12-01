@@ -18,6 +18,16 @@ Search stays only in memory while the picker is open; it is not saved to your ac
 
 ![Application picker on a 320 px mobile screen.](../assets/screenshots/en/general-app-picker-mobile.png){ loading=lazy }
 
+## The LifeOS Store
+
+The library is now **LifeOS Store**. Each app has a distinctive icon and colour, shared by the Dashboard, navigation and settings. Search matches names and descriptions, ignoring case and accents. Use **All apps**, **Enabled** and **Discover** to explore; clear the search or choose **Show all apps** to reset the view.
+
+**Habit Tracker** replaces Tracking (French: **Habitudes**). **Cooking Planner** replaces Recipes & Shopping Lists / Cook & Shop (French: **Cuisine**). Cooking Planner includes recipes and shopping lists; it does not include a meal calendar. The `tracking` and `recipes` identifiers, URLs, data and activation preferences remain unchanged.
+
+**Enable** and **Disable** are keyboard-accessible switches; **Open** appears after confirmed activation. When a filtered card disappears, focus returns to the selected filter. Search and filters are temporary, with no preference to save.
+
+![LifeOS Store at 320 px in the dark theme.](../assets/screenshots/en/general-store-mobile.png){ loading=lazy }
+
 ## Sign in
 
 1. Open LifeOS and enter the username and password supplied by your administrator. Public sign-up is not available.
@@ -65,11 +75,11 @@ An expired session returns to sign-in and removes private views. HTML pages cont
 
 ## Shared navigation
 
-Tasks, Sport, Tracking, OKR Goals and Recipes share the same top bar and sidebar. The breadcrumb identifies the application and current view. On mobile, **Open navigation** shows the same links and footer; **Escape** or **Close navigation** closes the menu.
+Tasks, Sport, Habit Tracker, OKR Goals and Recipes share the same top bar and sidebar. The breadcrumb identifies the application and current view. On mobile, **Open navigation** shows the same links and footer; **Escape** or **Close navigation** closes the menu.
 
 The footer contains, in order, the **Application library**, **Documentation** for the current application and language, the **light / dark / system** theme, **Language**, then the user and **Sign out**. Theme and language are saved to the account through the API. Business archives and settings remain among each application's navigation links.
 
-**Tracking** is available and disabled by default. It provides custom habits, goals, Tasks/Sport data sources, guided entries, a month/year calendar, statistics and rewards. [Tracking guide](tracking.md). Disabling a source blocks new integration reads while preserving saved snapshots.
+**Habit Tracker** is available and disabled by default. It provides custom habits, goals, Tasks/Sport data sources, guided entries, a month/year calendar, statistics and rewards. [Habit Tracker guide](tracking.md). Disabling a source blocks new integration reads while preserving saved snapshots.
 
 ![Mobile navigation: library, documentation and account preferences.](../assets/screenshots/en/general-navigation-mobile.png){ loading=lazy }
 
@@ -77,11 +87,11 @@ The footer contains, in order, the **Application library**, **Documentation** fo
 
 ## OKR Goals available
 
-**OKR Goals** starts disabled. Enable it to define personal/professional horizons, measure key results, work through a quarterly board and revisit past accomplishments. Quarterly plans fit within one month. Tracking discovers its metrics and 60 quests through the shared providers. [OKR guide](okr.md).
+**OKR Goals** starts disabled. Enable it to define personal/professional horizons, measure key results, work through a quarterly board and revisit past accomplishments. Quarterly plans fit within one month. Habit Tracker discovers its metrics and 60 quests through the shared providers. [OKR guide](okr.md).
 
 ## Recipes and shopping available
 
-**Recipes & Shopping Lists** starts disabled. Save recipes, scale servings, choose from 301 bilingual ingredients or your private catalogue, combine quantities and reuse templates or previous lists. The shopping mode, four Tracking metrics and 60 quests are included. [Guide](recipes.md).
+**Cooking Planner** starts disabled. Save recipes, scale servings, choose from 301 bilingual ingredients or your private catalogue, combine quantities and reuse templates or previous lists. The shopping mode, four Habit Tracker metrics and 60 quests are included. [Guide](recipes.md).
 
 ## Use documentation and keyboard controls
 

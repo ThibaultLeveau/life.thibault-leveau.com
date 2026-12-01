@@ -1,8 +1,10 @@
-# Tracking: habits and goals
+<a id="tracking-habits-and-goals"></a>
+
+# Habit Tracker: habits and goals
 
 [Guide français](../tracking.md)
 
-Enable **Tracking** in the library, then open `/tracking`. It shares Sport’s navigation, account, language and appearance. It starts disabled; disabling preserves definitions, entries, settings and history.
+Enable **Habit Tracker** in the library, then open `/tracking`. It shares Sport’s navigation, account, language and appearance. It starts disabled; disabling preserves definitions, entries, settings and history.
 
 ## Build a tracker
 

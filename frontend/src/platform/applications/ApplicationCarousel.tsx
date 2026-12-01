@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { tr } from "../../shared/i18n";
-import { Icon, type IconName } from "../../shared/ui/Icon";
+import { Icon } from "../../shared/ui/Icon";
+import { ApplicationMark } from "../../shared/ui/ApplicationMark";
 import { ApplicationPicker } from "./ApplicationPicker";
 import type { Application } from "./types";
 import "./carousel.css";
@@ -143,7 +144,7 @@ export function ApplicationCarousel({ items }: { items: Application[] }) {
                 title={application.name}
               >
                 <span className="application-shortcut-icon">
-                  <Icon name={application.icon as IconName} size={26} />
+                  <ApplicationMark icon={application.icon} size={48} />
                 </span>
                 <span className="application-shortcut-name">
                   {application.name}
