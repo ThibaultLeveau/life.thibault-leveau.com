@@ -181,22 +181,34 @@ test("Habitudes : calendrier contrasté, mois/année, mobile, clavier et périod
 }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // Keep the contrast/keyboard samples in one past month, including on days 1–2.
+  const perfectOffset = Number(today.slice(-2)) <= 2 ? -3 : -1;
+  const zeroOffset = perfectOffset - 1;
   for (let offset = -15; offset < 0; offset++) {
     if (offset % 5 === 0) continue;
     const d = date(offset),
       weekday = (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7;
     const values: Record<string, number | boolean> = {
-      [tracker.fields[0].id]: offset === -1 ? 2 : (Math.abs(offset) % 5) / 2,
+      [tracker.fields[0].id]:
+        offset === perfectOffset
+          ? 2
+          : offset === zeroOffset
+            ? 0
+            : (Math.abs(offset) % 5) / 2,
     };
     if (tracker.fields[1].weekdays.includes(weekday))
-      values[tracker.fields[1].id] = true;
+      values[tracker.fields[1].id] = offset !== zeroOffset;
     expect(
       (
         await page.request.put(
           `/api/v1/tracking/trackers/${tracker.id}/entries/${d}`,
           {
             headers,
-            data: { expected_version: 0, values, complete: offset !== -3 },
+            data: {
+              expected_version: 0,
+              values,
+              complete: offset === perfectOffset || offset !== -3,
+            },
           },
         )
       ).ok(),
@@ -225,19 +237,27 @@ test("Habitudes : calendrier contrasté, mois/année, mobile, clavier et périod
   await page
     .getByRole("combobox", { name: "Mes suivis", exact: true })
     .selectOption(tracker.id);
-  const zero = page.getByRole("button", {
-    name: new RegExp("Tout renseigné · score 0/10$"),
-  });
-  const perfect = page
-    .getByRole("button", { name: new RegExp("Tout renseigné · score 10/10$") })
-    .last();
+  if (date(perfectOffset).slice(0, 7) !== today.slice(0, 7))
+    await page
+      .getByRole("button", { name: "Mois précédent", exact: true })
+      .click();
+  const zero = page.locator(`[data-day="${date(zeroOffset)}"]`);
+  const perfect = page.locator(`[data-day="${date(perfectOffset)}"]`);
+  await expect(zero).toHaveAttribute(
+    "aria-label",
+    /Tout renseigné · score 0\/10$/,
+  );
+  await expect(perfect).toHaveAttribute(
+    "aria-label",
+    /Tout renseigné · score 10\/10$/,
+  );
   await expect(zero).toBeVisible();
   await expect(perfect).toBeVisible();
   const color = async (l: typeof zero) =>
     l.evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(await color(zero)).not.toBe(await color(perfect));
   await zero.focus();
-  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowRight");
   await expect(perfect).toBeFocused();
   await page.screenshot({
     path: info.outputPath("tracking-calendar-desktop.png"),
@@ -256,6 +276,10 @@ test("Habitudes : calendrier contrasté, mois/année, mobile, clavier et périod
       fullPage: true,
     });
   }
+  await page
+    .locator(".tracking-calendar-toolbar")
+    .getByRole("button", { name: "Aujourd’hui", exact: true })
+    .click();
   await page
     .getByRole("combobox", { name: "Mes suivis", exact: true })
     .selectOption("");
