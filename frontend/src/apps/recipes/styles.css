@@ -1747,3 +1747,16 @@
     display: none;
   }
 }
+
+/* Keep large quantities intact, using a second line instead of splitting digits. */
+.recipes-check-line.has-long-quantity {
+  flex-wrap: wrap;
+}
+.recipes-check-line.has-long-quantity .recipes-item-name {
+  flex-basis: calc(100% - 36px);
+}
+.recipes-check-line.has-long-quantity strong {
+  flex-basis: 100%;
+  max-width: none;
+  white-space: nowrap;
+}

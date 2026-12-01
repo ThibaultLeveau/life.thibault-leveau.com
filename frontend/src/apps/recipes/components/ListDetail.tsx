@@ -98,12 +98,17 @@ export function ListDetail({
       Math.round(
         (Number(item.quantity) - Number(item.purchased_quantity)) * 1e6,
       ) / 1e6;
+    const displayedQuantity = number(
+      shop && !item.checked ? remaining : item.quantity,
+    );
     return (
       <li
         key={item.id}
         className={`recipes-shopping-item ${item.checked ? "is-checked" : ""}`}
       >
-        <Row className="recipes-check-line">
+        <Row
+          className={`recipes-check-line ${displayedQuantity.length > 9 ? "has-long-quantity" : ""}`}
+        >
           {list.kind === "list" && (
             <>
               <input
@@ -150,8 +155,7 @@ export function ListDetail({
             )}
           </span>
           <strong>
-            {number(shop && !item.checked ? remaining : item.quantity)}{" "}
-            <small>{unitLabel(item.unit)}</small>
+            {displayedQuantity} <small>{unitLabel(item.unit)}</small>
           </strong>
         </Row>
         {!shop && editable && (

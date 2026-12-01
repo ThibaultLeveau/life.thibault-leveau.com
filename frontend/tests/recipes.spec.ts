@@ -245,6 +245,7 @@ test("liste, import, cumul exact, achats partiels et fin des courses", async ({
       await expect(row.getByRole("checkbox")).toBeChecked();
     }
   }
+  await expect(page.locator("#recipes-finish")).toBeFocused();
   await page.reload();
   await expect(
     page.getByRole("button", { name: "Terminer les courses", exact: true }),
