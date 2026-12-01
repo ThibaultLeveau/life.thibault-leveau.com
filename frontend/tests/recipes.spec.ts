@@ -578,6 +578,9 @@ test("import depuis une recette et commandes de liste par API/interface", async 
   await rice.getByLabel("Quantité", { exact: true }).fill("600");
   await rice.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(rice.locator(".recipes-item-edit")).toHaveCount(0);
+  await expect(
+    rice.getByRole("button", { name: "Modifier · Riz basmati", exact: true }),
+  ).toBeFocused();
   expect(
     Number(
       (await currentList(page)).items.find((i) => i.name === "Riz basmati")!
@@ -892,4 +895,5 @@ test("archives, brouillons, menu clavier et présentation préparation/archives"
   await expect(row).toHaveCount(0);
   expect((await currentList(page, list.id)).items).toHaveLength(0);
   await expect(page.locator(".recipes-empty-inline")).toBeVisible();
+  await expect(page.locator("#recipes-add-toggle")).toBeFocused();
 });

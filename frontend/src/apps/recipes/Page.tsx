@@ -160,7 +160,7 @@ export function Page() {
   useEffect(() => {
     document.title = `${title} · ${tr("app")} · LifeOS`;
     heading.current?.focus({ preventScroll: true });
-  }, [title]);
+  }, [title, view.tab, view.shop]);
   function go(
     tab: Tab,
     id: string | null = null,

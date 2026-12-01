@@ -70,7 +70,7 @@ export function ListDetail({
         ?.focus({ preventScroll: true });
       focusNext.current = null;
     }
-  }, [busy, list.version]);
+  }, [busy, list.version, editing]);
   function changeLifecycle(operation: () => Promise<ShoppingList>) {
     if ((pickerDirty || editing !== null) && !window.confirm(tr("unsaved")))
       return;
@@ -163,6 +163,7 @@ export function ListDetail({
             <button
               className="icon-button"
               disabled={busy}
+              id={`recipes-edit-${item.id}`}
               aria-label={`${tr("edit")} · ${item.name}`}
               onClick={() => {
                 if (
@@ -189,6 +190,7 @@ export function ListDetail({
                 (value) => {
                   onChanged(value);
                   setEditing(null);
+                  focusNext.current = `recipes-edit-${item.id}`;
                 },
               );
             }}
@@ -215,7 +217,10 @@ export function ListDetail({
               type="button"
               className="secondary-button"
               disabled={busy}
-              onClick={() => setEditing(null)}
+              onClick={() => {
+                setEditing(null);
+                focusNext.current = `recipes-edit-${item.id}`;
+              }}
             >
               {tr("cancel")}
             </button>
@@ -228,6 +233,9 @@ export function ListDetail({
                   () => recipesApi.removeItem(list, item.id),
                   (value) => {
                     setEditing(null);
+                    focusNext.current = value.items.length
+                      ? `recipes-edit-${value.items[0].id}`
+                      : "recipes-add-toggle";
                     onChanged(value);
                   },
                 )
@@ -377,7 +385,7 @@ export function ListDetail({
             open={addOpen}
             onToggle={(event) => setAddOpen(event.currentTarget.open)}
           >
-            <summary>
+            <summary id="recipes-add-toggle">
               <Icon name="plus" />
               <span>{tr("add_shopping_item")}</span>
               <Icon name="down" />
