@@ -1,4 +1,6 @@
-# API Suivi
+<a id="api-suivi"></a>
+
+# API Habitudes
 
 L’API `/api/v1/tracking` utilise la session, le CSRF et l’activation `tracking` communs. Les corps exacts et réponses typées figurent dans [OpenAPI](/api/docs). Le propriétaire provient de la session ; aucun identifiant de propriétaire n’est accepté en entrée. Les champs inconnus sont refusés.
 
@@ -53,7 +55,7 @@ Cette saisie est complète et vaut 0/10. Corriger avec `expected_version:1`, `wa
 
 ## Erreurs et disponibilité
 
-- `401` : session absente/expirée ; `403` : CSRF/origine invalide ou Suivi désactivé.
+- `401` : session absente/expirée ; `403` : CSRF/origine invalide ou Habitudes désactivée.
 - `404` : suivi d’un autre propriétaire, référence inconnue ou aucune occurrence prévue.
 - `409` : version périmée, ou source désactivée lors d’une configuration/évaluation.
 - `422` : contrat invalide, données requises manquantes, date future, limites de volume/période, changement d’un invariant.

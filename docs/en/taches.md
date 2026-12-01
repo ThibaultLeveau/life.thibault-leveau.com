@@ -114,7 +114,7 @@ See [language preferences](applications.md), the [French task guide](../taches.m
 
 ## Progress and quests
 
-The top-right badge shows your level, title and streak. Open it for nearby quests; the full wall and journal are in Tracking → Achievements. [Points, 60 quests and streak rules](progression.md).
+The top-right badge shows your level, title and streak. Open it for nearby quests; the full wall and journal are in Habit Tracker → Achievements. [Points, 60 quests and streak rules](progression.md).
 
 ## Simplified layout
 

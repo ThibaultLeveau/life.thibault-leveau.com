@@ -84,10 +84,10 @@ extra:
       chapters:
         - {file: sport.md, fr: Guide Sport, en: Sport guide}
     - id: tracking
-      fr: Suivi
-      en: Tracking
+      fr: Habitudes
+      en: Habit Tracker
       chapters:
-        - {file: tracking.md, fr: Guide Suivi, en: Tracking guide}
+        - {file: tracking.md, fr: Guide Habitudes, en: Habit Tracker guide}
     - id: okr
       fr: Objectifs OKR
       en: OKR Goals
@@ -99,8 +99,8 @@ extra:
       chapters:
         - {file: wealth.md, fr: Guide Patrimoine, en: Wealth guide}
     - id: recipes
-      fr: Cook & Shop · Recettes et courses
-      en: Cook & Shop · Recipes and shopping
+      fr: Cuisine · Recettes et courses
+      en: Cooking Planner · Recipes and shopping
       chapters:
         - {file: recipes.md, fr: Guide recettes et courses, en: Recipes and shopping guide}
     - id: technical
@@ -125,7 +125,7 @@ extra:
             - {file: api.md, fr: Socle et Tâches, en: Platform and Tasks}
             - {file: assistant-api.md, fr: API Assistant, en: Assistant API}
             - {file: sport-api.md, fr: API Sport, en: Sport API}
-            - {file: tracking-api.md, fr: API Suivi, en: Tracking API}
+            - {file: tracking-api.md, fr: API Habitudes, en: Habit Tracker API}
             - {file: okr-api.md, fr: API Objectifs OKR, en: OKR Goals API}
             - {file: wealth-api.md, fr: API Patrimoine, en: Wealth API}
             - {file: recipes-api.md, fr: API Recettes et courses, en: Recipes and shopping API}

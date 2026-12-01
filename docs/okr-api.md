@@ -87,7 +87,7 @@ Reprenez la nouvelle `version` avant le déplacement `{ "expected_version": 2, "
 }
 ```
 
-Métriques : `completed` (première clôture par objectif), `key_results` (première atteinte par résultat au sein d’un objectif), `check_ins` (confirmations explicites de valeurs, corrections comprises). Seule l’agrégation `count` est permise. Un compteur vide vaut zéro. La première occurrence est identifiée avant les filtres temporels ou de domaine ; une seconde clôture n’est pas une nouvelle première réussite. Le fuseau de la requête détermine les bornes journalières ; les instantanés déterminent domaine/horizon. Une source désactivée retourne 409 et préserve les instantanés Suivi.
+Métriques : `completed` (première clôture par objectif), `key_results` (première atteinte par résultat au sein d’un objectif), `check_ins` (confirmations explicites de valeurs, corrections comprises). Seule l’agrégation `count` est permise. Un compteur vide vaut zéro. La première occurrence est identifiée avant les filtres temporels ou de domaine ; une seconde clôture n’est pas une nouvelle première réussite. Le fuseau de la requête détermine les bornes journalières ; les instantanés déterminent domaine/horizon. Une source désactivée retourne 409 et préserve les instantanés Habitudes.
 
 Les routes communes `/api/v1/progression/okr`, `/okr/quests` et `/okr/history` exposent niveau, 60 quêtes et journal. Les clés stables des récompenses sont `objective:<uuid>` et `result:<objective_uuid>:<result_uuid>` ; corrections, archives et réouvertures ne les renouvellent pas. La reprise explicite via `life backfill-progression <compte>` lit uniquement les événements de ce propriétaire, avec la même déduplication.
 

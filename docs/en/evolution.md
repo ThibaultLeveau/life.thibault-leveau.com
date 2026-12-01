@@ -10,7 +10,7 @@ Frontend manifests may supply an application-owned lazily loaded `Snippet` rende
 
 ## Delivered state {#etat-disponible}
 
-LifeOS has a shared platform, per-account application library and **Tasks**, **Sport**, **Tracking**, **OKR Goals** and **Recipes & Shopping Lists**. Household chores and plants remain future ideas. [ADR 003](decisions/003-applications-lifeos.md) defines the approved organization; earlier ADRs retain architecture/persistence history.
+LifeOS has a shared platform, per-account application library and **Tasks**, **Sport**, **Habit Tracker**, **OKR Goals** and **Cooking Planner**. Household chores and plants remain future ideas. [ADR 003](decisions/003-applications-lifeos.md) defines the approved organization; earlier ADRs retain architecture/persistence history.
 
 Every application follows the same conventions and isolates its business logic. Folders are not copies of Tasks: reuse authentication, API transport, activation, theme and accessible components.
 
@@ -89,7 +89,7 @@ Each metric defines stable ID, FR/EN name/description, unit, aggregations/filter
 
 Extend discovery, owner, disabled-source, temporal-boundary and error tests plus the [delivered catalogue](integrations.md). `shared/ui/ApplicationNavigation` reuses navigation through slots; Pages retain login/navigation guards and inject account elements. No `shared` import of `platform`.
 
-Reusable metric HTTP/types live in `frontend/src/platform/integrations/`; configuration/input components stay Tracking-owned.
+Reusable metric HTTP/types live in `frontend/src/platform/integrations/`; configuration/input components stay Habit Tracker-owned.
 
 ## Add application progression {#ajouter-la-progression-dune-application}
 
@@ -99,11 +99,11 @@ Declare the provider in the manifest; the registry stays the only composition po
 
 ## Recipes available {#recettes-disponible}
 
-**Recipes & Shopping Lists** (`recipes`, `/recipes`) is delivered and disabled by default. Bilingual catalogue, recipes, lists/templates, shopping mode and Tracking/progression providers reuse existing contracts. [Guide](recipes.md), [API](recipes-api.md). Household chores and plants remain future ideas.
+**Cooking Planner** (`recipes`, `/recipes`) is delivered and disabled by default. Bilingual catalogue, recipes, lists/templates, shopping mode and Habit Tracker/progression providers reuse existing contracts. [Guide](recipes.md), [API](recipes-api.md). Household chores and plants remain future ideas.
 
 ## Evolving the documentation
 
-Keep the eight independent guides declared in `mkdocs.yml`: Technical, General, Life AI, Tasks, Sport, Tracking, OKR Goals and Cook & Shop. Assign every page to a guide and provide the same relative path under `docs/en/`. The `scripts/documentation.py` hook preserves public URLs and isolates navigation/search; explicit links between guides remain available. Refresh synthetic FR/EN screenshots with `make docs-screenshots`, captions, contracts and browser coverage. The existing image still contains a single MkDocs build, with no additional service or storage.
+Keep the eight independent guides declared in `mkdocs.yml`: Technical, General, Life AI, Tasks, Sport, Habit Tracker, OKR Goals and Cooking Planner. Assign every page to a guide and provide the same relative path under `docs/en/`. The `scripts/documentation.py` hook preserves public URLs and isolates navigation/search; explicit links between guides remain available. Refresh synthetic FR/EN screenshots with `make docs-screenshots`, captions, contracts and browser coverage. The existing image still contains a single MkDocs build, with no additional service or storage.
 
 ## Settings panel
 

@@ -1,6 +1,6 @@
 # Technical documentation
 
-This guide is for people developing, integrating or operating LifeOS. User instructions live in [separate guides](index.md): General, Tasks, Sport, Tracking, OKR Goals and Cook & Shop.
+This guide is for people developing, integrating or operating LifeOS. User instructions live in [separate guides](index.md): General, Tasks, Sport, Habit Tracker, OKR Goals and Cooking Planner.
 
 ## Develop and understand
 
@@ -13,7 +13,7 @@ This guide is for people developing, integrating or operating LifeOS. User instr
 
 Open [Swagger](https://life.thibault-leveau.com/api/docs), expand an endpoint and inspect its contract. The [platform and Tasks reference](api.md) shows how to sign in, retain cookies and supply the CSRF token. Authenticated writes use the same checks as the interface.
 
-The [Sport](sport-api.md), [Tracking](tracking-api.md), [OKR](okr-api.md), [Recipes and shopping](recipes-api.md) and [integrations](integrations.md) references describe business contracts, errors, limits and examples independent of the browser.
+The [Sport](sport-api.md), [Habit Tracker](tracking-api.md), [OKR](okr-api.md), [Recipes and shopping](recipes-api.md) and [integrations](integrations.md) references describe business contracts, errors, limits and examples independent of the browser.
 
 ![OpenAPI explorer: expand an endpoint to inspect its contract.](../assets/screenshots/en/technical-api.png){ loading=lazy }
 

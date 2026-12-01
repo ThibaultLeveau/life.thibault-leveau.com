@@ -6,8 +6,8 @@ from life_app.platform.applications.definition import ApplicationDefinition
 
 application = ApplicationDefinition(
     id="recipes",
-    name="Recettes & Liste de courses",
-    description="Gardez vos recettes, ajustez les portions et préparez vos courses en un instant.",
+    name="Cuisine",
+    description="Recettes et listes de courses. De l’idée à l’assiette, tout est prêt.",
     path="/recipes",
     icon="book",
     router=router,
@@ -16,8 +16,8 @@ application = ApplicationDefinition(
     progression=progression,
     translations={
         "en": (
-            "Recipes & Shopping Lists",
-            "Save your recipes, adjust servings and get your shopping ready in moments.",
+            "Cooking Planner",
+            "Recipes and shopping lists. From the first idea to the dinner table.",
         )
     },
 )

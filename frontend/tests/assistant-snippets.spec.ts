@@ -48,7 +48,7 @@ const cards: Snippet[] = [
   }),
   card("tracking", {
     definition: {
-      name: "Suivi complet",
+      name: "Habitudes complet",
       description: longText,
       fields: [
         { id: "energy", label: "Énergie ressentie", kind: "number" },

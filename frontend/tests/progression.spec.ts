@@ -157,7 +157,7 @@ test("Jours par application et vacances : clavier, garde du brouillon et persist
   await expect(saturday).not.toBeChecked();
   await page.goto("/tracking?tab=settings");
   await expect(page).toHaveURL(/settings\?application=tracking/);
-  const tracking = page.getByRole("group", { name: "Suivi", exact: true });
+  const tracking = page.getByRole("group", { name: "Habitudes", exact: true });
   for (const name of [
     "lundi",
     "mardi",
@@ -254,7 +254,7 @@ test("Parité mobile 320 px et bureau, FR/EN et thèmes ; séries conservées ap
         });
       await page.goto("/tracking?tab=settings");
       const tracking = page.getByRole("group", {
-        name: locale === "fr" ? "Suivi" : "Tracking",
+        name: locale === "fr" ? "Habitudes" : "Habit Tracker",
         exact: true,
       });
       await expect(

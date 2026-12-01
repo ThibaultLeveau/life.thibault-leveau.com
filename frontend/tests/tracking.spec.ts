@@ -83,7 +83,7 @@ async function noOverflow(page: Page) {
   ).toBeTruthy();
 }
 
-test("Suivi : bibliothèque, configuration et saisie zéro/Non par interface", async ({
+test("Habitudes : bibliothèque, configuration et saisie zéro/Non par interface", async ({
   page,
 }) => {
   await page.request.put("/api/v1/applications/tracking", {
@@ -92,7 +92,7 @@ test("Suivi : bibliothèque, configuration et saisie zéro/Non par interface", a
   });
   await page.goto("/applications");
   const toggle = page.getByRole("switch", {
-    name: "Activer Suivi",
+    name: "Activer Habitudes",
     exact: true,
   });
   await expect(toggle).not.toBeChecked();
@@ -176,27 +176,39 @@ test("Suivi : bibliothèque, configuration et saisie zéro/Non par interface", a
   expect(saved.entry.values[tracker.fields[1].id]).toBe(false);
 });
 
-test("Suivi : calendrier contrasté, mois/année, mobile, clavier et période longue", async ({
+test("Habitudes : calendrier contrasté, mois/année, mobile, clavier et période longue", async ({
   page,
 }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // Keep the contrast/keyboard samples in one past month, including on days 1–2.
+  const perfectOffset = Number(today.slice(-2)) <= 2 ? -3 : -1;
+  const zeroOffset = perfectOffset - 1;
   for (let offset = -15; offset < 0; offset++) {
     if (offset % 5 === 0) continue;
     const d = date(offset),
       weekday = (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7;
     const values: Record<string, number | boolean> = {
-      [tracker.fields[0].id]: offset === -1 ? 2 : (Math.abs(offset) % 5) / 2,
+      [tracker.fields[0].id]:
+        offset === perfectOffset
+          ? 2
+          : offset === zeroOffset
+            ? 0
+            : (Math.abs(offset) % 5) / 2,
     };
     if (tracker.fields[1].weekdays.includes(weekday))
-      values[tracker.fields[1].id] = true;
+      values[tracker.fields[1].id] = offset !== zeroOffset;
     expect(
       (
         await page.request.put(
           `/api/v1/tracking/trackers/${tracker.id}/entries/${d}`,
           {
             headers,
-            data: { expected_version: 0, values, complete: offset !== -3 },
+            data: {
+              expected_version: 0,
+              values,
+              complete: offset === perfectOffset || offset !== -3,
+            },
           },
         )
       ).ok(),
@@ -225,19 +237,27 @@ test("Suivi : calendrier contrasté, mois/année, mobile, clavier et période lo
   await page
     .getByRole("combobox", { name: "Mes suivis", exact: true })
     .selectOption(tracker.id);
-  const zero = page.getByRole("button", {
-    name: new RegExp("Tout renseigné · score 0/10$"),
-  });
-  const perfect = page
-    .getByRole("button", { name: new RegExp("Tout renseigné · score 10/10$") })
-    .last();
+  if (date(perfectOffset).slice(0, 7) !== today.slice(0, 7))
+    await page
+      .getByRole("button", { name: "Mois précédent", exact: true })
+      .click();
+  const zero = page.locator(`[data-day="${date(zeroOffset)}"]`);
+  const perfect = page.locator(`[data-day="${date(perfectOffset)}"]`);
+  await expect(zero).toHaveAttribute(
+    "aria-label",
+    /Tout renseigné · score 0\/10$/,
+  );
+  await expect(perfect).toHaveAttribute(
+    "aria-label",
+    /Tout renseigné · score 10\/10$/,
+  );
   await expect(zero).toBeVisible();
   await expect(perfect).toBeVisible();
   const color = async (l: typeof zero) =>
     l.evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(await color(zero)).not.toBe(await color(perfect));
   await zero.focus();
-  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowRight");
   await expect(perfect).toBeFocused();
   await page.screenshot({
     path: info.outputPath("tracking-calendar-desktop.png"),
@@ -257,6 +277,10 @@ test("Suivi : calendrier contrasté, mois/année, mobile, clavier et période lo
     });
   }
   await page
+    .locator(".tracking-calendar-toolbar")
+    .getByRole("button", { name: "Aujourd’hui", exact: true })
+    .click();
+  await page
     .getByRole("combobox", { name: "Mes suivis", exact: true })
     .selectOption("");
   await expect(
@@ -272,7 +296,7 @@ test("Suivi : calendrier contrasté, mois/année, mobile, clavier et période lo
   expect(errors).toEqual([]);
 });
 
-test("Suivi : correction mobile, brouillon, erreur récupérable et historique", async ({
+test("Habitudes : correction mobile, brouillon, erreur récupérable et historique", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -338,7 +362,7 @@ test("Suivi : correction mobile, brouillon, erreur récupérable et historique",
   await expect(page.getByText("Enregistré", { exact: true })).toBeVisible();
 });
 
-test("Suivi : choisir une mesure filtrée, aperçu, sauvegarde et source désactivée", async ({
+test("Habitudes : choisir une mesure filtrée, aperçu, sauvegarde et source désactivée", async ({
   page,
 }, info) => {
   const spaceResponse = await page.request.post("/api/v1/workspaces", {
@@ -427,7 +451,7 @@ test("Suivi : choisir une mesure filtrée, aperçu, sauvegarde et source désact
   });
 });
 
-test("Suivi : statistiques, récompenses, archives, désactivation et anglais", async ({
+test("Habitudes : statistiques, récompenses, archives, désactivation et anglais", async ({
   page,
 }, info) => {
   await page.goto("/tracking?tab=statistics");
