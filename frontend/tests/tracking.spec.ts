@@ -181,12 +181,21 @@ test("Suivi : calendrier contrasté, mois/année, mobile, clavier et période lo
 }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // On the first day, yesterday belongs to another month. Keep both contrast
+  // fixtures adjacent in that month without changing today's saved entry.
+  const previousMonth = today.endsWith("-01");
+  const perfectOffset = previousMonth ? -2 : -1;
   for (let offset = -15; offset < 0; offset++) {
     if (offset % 5 === 0) continue;
     const d = date(offset),
       weekday = (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7;
     const values: Record<string, number | boolean> = {
-      [tracker.fields[0].id]: offset === -1 ? 2 : (Math.abs(offset) % 5) / 2,
+      [tracker.fields[0].id]:
+        offset === perfectOffset
+          ? 2
+          : previousMonth && offset === -1
+            ? 0
+            : (Math.abs(offset) % 5) / 2,
     };
     if (tracker.fields[1].weekdays.includes(weekday))
       values[tracker.fields[1].id] = true;
@@ -225,6 +234,10 @@ test("Suivi : calendrier contrasté, mois/année, mobile, clavier et période lo
   await page
     .getByRole("combobox", { name: "Mes suivis", exact: true })
     .selectOption(tracker.id);
+  if (previousMonth)
+    await page
+      .getByRole("button", { name: "Mois précédent", exact: true })
+      .click();
   const zero = page.getByRole("button", {
     name: new RegExp("Tout renseigné · score 0/10$"),
   });
@@ -256,6 +269,11 @@ test("Suivi : calendrier contrasté, mois/année, mobile, clavier et période lo
       fullPage: true,
     });
   }
+  if (previousMonth)
+    await page
+      .locator(".tracking-calendar-toolbar")
+      .getByRole("button", { name: "Aujourd’hui", exact: true })
+      .click();
   await page
     .getByRole("combobox", { name: "Mes suivis", exact: true })
     .selectOption("");
