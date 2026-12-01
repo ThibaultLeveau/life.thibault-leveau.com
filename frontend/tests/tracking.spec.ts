@@ -232,13 +232,27 @@ test("Suivi : calendrier contrasté, mois/année, mobile, clavier et période lo
     .getByRole("button", { name: new RegExp("Tout renseigné · score 10/10$") })
     .last();
   await expect(zero).toBeVisible();
-  await expect(perfect).toBeVisible();
   const color = async (l: typeof zero) =>
     l.evaluate((e) => getComputedStyle(e).backgroundColor);
-  expect(await color(zero)).not.toBe(await color(perfect));
+  const zeroColor = await color(zero);
+  // Yesterday can be in the previous month; reach it before checking its score.
   await zero.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(perfect).toBeFocused();
+  expect(zeroColor).not.toBe(await color(perfect));
+  await page.keyboard.press("ArrowRight");
+  await expect(zero).toBeFocused();
+  // Exercise the month boundary even when this test runs mid-month.
+  const firstDay = today.slice(0, 7) + "-01";
+  const previousMonthEnd = new Date(`${firstDay}T12:00:00Z`);
+  previousMonthEnd.setUTCDate(0);
+  const previousDay = previousMonthEnd.toISOString().slice(0, 10);
+  await page.locator(`[data-day="${firstDay}"]`).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator(`[data-day="${previousDay}"]`)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(`[data-day="${firstDay}"]`)).toBeFocused();
+  await zero.click();
   await page.screenshot({
     path: info.outputPath("tracking-calendar-desktop.png"),
     fullPage: true,

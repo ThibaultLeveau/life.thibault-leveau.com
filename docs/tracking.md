@@ -62,7 +62,7 @@ La vue **Mois** montre simultanément :
 - La coche et le nombre de suivis terminés : une saisie complète peut avoir **0/10**.
 - Les jours sans saisie en pointillés, les saisies partielles et les jours sans suivi prévu.
 
-Choisissez un jour pour voir les réponses et reprendre une saisie passée. Les flèches du clavier naviguent entre les jours ; Début/Fin naviguent dans la semaine. La vue **Année** affiche douze mini-calendriers ; choisir un mois revient à son détail. Le filtre permet de retrouver aussi les suivis archivés. Sur mobile, le détail vient sous la grille et les commandes restent accessibles sans défilement horizontal de la page.
+Choisissez un jour pour voir les réponses et reprendre une saisie passée. Les flèches du clavier naviguent entre les jours ; Début/Fin naviguent dans la semaine. Le focus est conservé sur le jour choisi lors du passage à un autre mois. La vue **Année** affiche douze mini-calendriers ; choisir un mois revient à son détail. Le filtre permet de retrouver aussi les suivis archivés. Sur mobile, le détail vient sous la grille et les commandes restent accessibles sans défilement horizontal de la page.
 
 Les suivis hebdomadaires, mensuels et annuels apparaissent dans **Les objectifs au long cours**. Ils ne rendent pas artificiellement tous les jours d’un mois verts. Les couleurs quotidiennes portent sur les suivis quotidiens prévus ce jour-là.
 
