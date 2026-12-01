@@ -4,6 +4,20 @@ Après connexion, l’**Accueil** est un Dashboard : vos applications activées 
 
 Le menu du Dashboard donne accès à toutes vos applications activées, sur ordinateur comme sur mobile. Le menu Life AI reste consacré aux conversations, à la mémoire et à ses réglages.
 
+## Ouvrir une application rapidement
+
+**Life AI apparaît en premier** dans le catalogue et, lorsqu’elle est activée, dans les raccourcis et le menu du Dashboard. Touchez une tuile pour ouvrir l’application ; la rangée compacte conserve le glissement tactile et les touches fléchées/Début/Fin.
+
+**Toutes les applications** ouvre un sélecteur avec les noms complets et les descriptions de vos applications activées. Sur ordinateur, **Ctrl+K / ⌘K** l’ouvre aussi depuis l’accueil, hors champ de saisie et hors dialogue. Sur mobile, la liste s’adapte à une colonne et reste défilante, même avec beaucoup d’applications.
+
+Saisissez quelques lettres du nom, de la description ou de l’identifiant (par exemple `tasks`) : la recherche ignore la casse, les accents et les espaces superflus. Tous les mots saisis doivent correspondre. **Entrée** après une recherche ouvre le premier résultat ; **↓ / ↑** parcourt les résultats, **Tab** suit les liens, **Échap** ferme le sélecteur et rend le focus. **Effacer la recherche** retrouve toutes les applications. Sans résultat, essayez un autre terme ou ouvrez la bibliothèque pour activer une application.
+
+La recherche reste en mémoire pendant l’ouverture du sélecteur ; elle n’est ni enregistrée sur le compte, ni envoyée au serveur, ni placée dans l’URL. Les applications désactivées sont exclues et une actualisation du catalogue met aussi les résultats à jour. Quitter le Dashboard reste protégé si vous avez commencé un message.
+
+![Sélecteur : recherche et noms complets des applications activées.](assets/screenshots/fr/general-app-picker.png){ loading=lazy }
+
+![Sélecteur sur mobile à 320 px.](assets/screenshots/fr/general-app-picker-mobile.png){ loading=lazy }
+
 ## Se connecter
 
 1. Ouvrez LifeOS et saisissez l’identifiant et le mot de passe fournis par votre administrateur. Il n’existe pas d’inscription publique.

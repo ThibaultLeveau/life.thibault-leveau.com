@@ -183,3 +183,7 @@ Card regressions also check zero/one task at 320 px without count or expansion, 
 Shared `navigation.spec.ts` and `progression.spec.ts` suites include Wealth alongside the other applications when comparing navigation, badge dimensions, footer, preferences, documentation, sign-out and calendar behavior.
 
 `LIFE_DOCS_ONLY=wealth make docs-screenshots` regenerates only Wealth captures. The Life AI capture uses real Wealth API data and a simulated conversation receipt, without a paid provider call. These captures prove rendering, not model response quality. The container restoration suite compares Wealth and progression tables plus Tracking snapshots.
+
+## Fast Dashboard navigation
+
+`frontend/tests/dashboard.spec.ts` covers the picker with 66 synthetic applications: Life AI ordering, accent-insensitive name/description search, no results, keyboard/focus, refreshed catalogue, deactivation, drafts and session expiry. The FR/EN, light/dark/system, 1440/320 px matrix covers the row and dialog. `LIFE_DOCS_ONLY=dashboard make docs-screenshots` regenerates real Home, picker (desktop/mobile) and library screenshots using a disposable database. These captures do not simulate physical iOS/Android virtual keyboards.

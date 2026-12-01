@@ -334,7 +334,7 @@ def test_usage_days_recalculate_without_rewriting_rewards(authenticated_client, 
                 db,
                 db.get(User, owner),
                 "tasks",
-                APPLICATIONS[0].progression,
+                next(app for app in APPLICATIONS if app.id == "tasks").progression,
                 Activity(f"schedule-{day}", now.replace(day=day), 10, {"completed": 1}, {}),
             )
     before = get(c, "/tasks/history")
@@ -360,7 +360,7 @@ def test_usage_days_recalculate_without_rewriting_rewards(authenticated_client, 
             db,
             db.get(User, owner),
             "tasks",
-            APPLICATIONS[0].progression,
+            next(app for app in APPLICATIONS if app.id == "tasks").progression,
             Activity("schedule-rest", now, 10, {"completed": 1}, {}),
         )
     summary = get(c, "/tasks")
@@ -392,7 +392,7 @@ def test_recorded_days_timezone_dst_and_level_cap(authenticated_client, app, mon
             db,
             user,
             "tasks",
-            APPLICATIONS[0].progression,
+            next(app for app in APPLICATIONS if app.id == "tasks").progression,
             Activity("synthetic", instant, 200000, {"completed": 1}, {}),
         )
     summary = get(c, "/tasks")

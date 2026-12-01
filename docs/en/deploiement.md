@@ -366,3 +366,7 @@ Deploy validated `main` with `scripts/deploy.sh` and its usual backup. No additi
 Deploy validated main using `scripts/deploy.sh` with the usual backup; revision remains `0021_wealth`. Verify the running SHA, health probes, HTTPS Wealth/settings/FR-EN guides, eight metrics, 60 quests and the shared badge on a synthetic account. Test API and Life AI confirmation without duplicate XP, saved Tracking snapshots, usage days and disable/re-enable preservation. No new service, dependency or secret.
 
 Historical XP are optional and require the existing `life backfill-progression <username> --dry-run`, followed by the explicit command without `--dry-run` for that named account. The command processes all providers not already imported; review its preview. Reads never import points. Reports remain available to metrics without XP import.
+
+## Dashboard application picker
+
+Publish validated `main` with `scripts/deploy.sh` and its normal backup. There is no migration, dependency, configuration or new service. Verify running SHAs, health probes and HTTPS `/`, `/ai`, `/applications` and FR/EN guides. Using a synthetic account, verify Life AI first in the API and Home, search, opening an application, Escape/focus restoration and 320 px mobile layout; record commit, backup and results in issue #123.

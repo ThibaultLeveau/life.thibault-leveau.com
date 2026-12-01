@@ -54,6 +54,25 @@ try {
       await captureWealth({api, page, capture, t, today});
       await context.close(); continue;
     }
+    const captureDashboard = async () => {
+      if (onlyOkr) return;
+      await capture('general-library', '/applications');
+      await capture('general-home', '/');
+      await capture('general-app-picker', '/', async () => {
+        await page.locator('.application-picker-trigger').click();
+      });
+      await page.setViewportSize({ width: 320, height: 820 });
+      await capture('general-home-mobile', '/');
+      await capture('general-app-picker-mobile', '/', async () => {
+        await page.locator('.application-picker-trigger').click();
+      });
+      await page.setViewportSize({ width: 1360, height: 920 });
+    };
+    if (process.env.LIFE_DOCS_ONLY === 'dashboard') {
+      await api('PUT', '/applications/wealth', { enabled: true });
+      await captureDashboard();
+      await context.close(); continue;
+    }
     // Reuse only these dedicated demo accounts if a capture needs to be repeated.
     const statePath = `${stateDirectory}/documentation-${locale}.json`;
     let data;
@@ -134,8 +153,7 @@ try {
     if (!onlyOkr) await captureAssistantTasks({ page, api, root, locale, today, endDate: day(7) });
     if (process.env.LIFE_DOCS_ONLY === 'assistant-tasks') { await context.close(); continue; }
     if (!onlyOkr) await captureWealth({api, page, capture, t, today});
-    await capture('general-library', '/applications');
-    await capture('general-home', '/');
+    await captureDashboard();
     await capture('life-ai', '/ai');
     await capture('general-progress', '/tracking?tab=achievements');
     await capture('general-settings', '/settings');

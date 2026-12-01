@@ -4,6 +4,20 @@ After signing in, **Home** is Dashboard: enabled applications scroll in one row 
 
 The Dashboard menu gives access to all your enabled applications, on desktop and mobile. The Life AI menu is dedicated to conversations, memory and its settings.
 
+## Open an application quickly
+
+**Life AI appears first** in the catalogue and, when enabled, in Dashboard shortcuts and navigation. Select a whole tile to open its application; the compact row supports touch scrolling and arrows/Home/End.
+
+**View all applications** opens a picker with the full names and descriptions of enabled applications. On desktop, **Ctrl+K / ⌘K** also opens it from Home when you are outside a text field or dialog. On mobile, results use a scrollable single column, even with many applications.
+
+Type part of a name, description or identifier (for example `tasks`). Search ignores case, accents and extra whitespace; every search word must match. **Enter** after a search opens the first result; **↓ / ↑** browses results, **Tab** follows links, and **Escape** closes the picker and restores focus. **Clear search** shows every application again. With no matches, try another term or open the library to enable an application.
+
+Search stays only in memory while the picker is open; it is not saved to your account, sent to the server or put in the URL. Disabled applications are excluded, and a catalogue refresh also updates results. Leaving Dashboard still protects a conversation draft.
+
+![Application picker: search and full names of enabled applications.](../assets/screenshots/en/general-app-picker.png){ loading=lazy }
+
+![Application picker on a 320 px mobile screen.](../assets/screenshots/en/general-app-picker-mobile.png){ loading=lazy }
+
 ## Sign in
 
 1. Open LifeOS and enter the username and password supplied by your administrator. Public sign-up is not available.
@@ -23,7 +37,7 @@ The selection belongs to your account. It survives reloads and sign-out and is a
 
 Disabling an application preserves **all its data**, including archives, dates, preferences and history. It removes the application from Home and blocks its business API routes. A direct link offers to open the library. Enable it again to access the same data. Disabling does not archive or complete tasks, cancel training or reset dates.
 
-When every application is disabled, conversation and the library remain accessible without business tools. Sign-in, appearance and language remain available. An open tab refreshes the application list when it returns to the foreground; a disabled application’s rejected request also offers a return to the library. Changes are not pushed instantly between devices.
+When every application is disabled, Dashboard links to the library and invites you to enable Life AI. Sign-in, appearance and language remain available. An open tab refreshes the application list when it returns to the foreground; a disabled application’s rejected request also offers a return to the library. Changes are not pushed instantly between devices.
 
 ![Library: enable an application before opening it.](../assets/screenshots/en/general-library.png){ loading=lazy }
 
