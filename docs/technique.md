@@ -1,6 +1,6 @@
 # Documentation technique
 
-Ce guide s’adresse aux personnes qui développent, intègrent ou exploitent LifeOS. Les procédures utilisateur sont dans des [guides séparés](index.md) : Général, Tâches, Sport, Suivi, Objectifs OKR et Cook & Shop.
+Ce guide s’adresse aux personnes qui développent, intègrent ou exploitent LifeOS. Les procédures utilisateur sont dans des [guides séparés](index.md) : Général, Tâches, Sport, Habitudes, Objectifs OKR et Cuisine.
 
 ## Développer et comprendre
 
@@ -13,7 +13,7 @@ Ce guide s’adresse aux personnes qui développent, intègrent ou exploitent Li
 
 Ouvrir [Swagger](https://life.thibault-leveau.com/api/docs), développer une route et consulter son contrat. Les exemples de la [référence commune et Tâches](api.md) montrent comment ouvrir une session, conserver les cookies et fournir le jeton CSRF. Les écritures authentifiées exigent les mêmes contrôles que l’interface.
 
-Les références [Sport](sport-api.md), [Suivi](tracking-api.md), [OKR](okr-api.md), [Recettes et courses](recipes-api.md) et [intégrations](integrations.md) décrivent les contrats métier, erreurs, limites et exemples indépendants du navigateur.
+Les références [Sport](sport-api.md), [Habitudes](tracking-api.md), [OKR](okr-api.md), [Recettes et courses](recipes-api.md) et [intégrations](integrations.md) décrivent les contrats métier, erreurs, limites et exemples indépendants du navigateur.
 
 ![Explorateur OpenAPI : ouvrir une route pour consulter son contrat. Swagger conserve ses libellés techniques en anglais.](assets/screenshots/fr/technical-api.png){ loading=lazy }
 

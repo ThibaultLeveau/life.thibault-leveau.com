@@ -1,8 +1,10 @@
-# Recettes & Liste de courses
+<a id="recettes-liste-de-courses"></a>
+
+# Cuisine
 
 [English guide](en/recipes.md) · [API](recipes-api.md)
 
-Activez **Recettes & Liste de courses** dans la bibliothèque LifeOS, puis ouvrez `/recipes`. L’application partage la connexion, les thèmes, la langue et la navigation des autres applications. Elle démarre désactivée et conserve toutes ses données lors d’une désactivation.
+Activez **Cuisine** dans la bibliothèque LifeOS, puis ouvrez `/recipes`. L’application partage la connexion, les thèmes, la langue et la navigation des autres applications. Elle démarre désactivée et conserve toutes ses données lors d’une désactivation.
 
 ## Votre carnet de recettes
 
@@ -82,9 +84,11 @@ Dans **Mes modèles → Nouveau modèle**, composez vos indispensables avec des 
 
 *Modèle : préparer des essentiels et créer une nouvelle liste indépendante.*
 
-## Suivi, quêtes et motivation
+<a id="suivi-quetes-et-motivation"></a>
 
-Le badge commun affiche niveau, titre, série et quêtes proches. Dans **Suivi → Réussites**, choisissez Recettes : **60 quêtes** couvrent recettes enregistrées, listes terminées, couples liste/recette importés, modèles non vides, jours actifs et séries (dix paliers par famille).
+## Habitudes, quêtes et motivation
+
+Le badge commun affiche niveau, titre, série et quêtes proches. Dans **Habitudes → Réussites**, choisissez Recettes : **60 quêtes** couvrent recettes enregistrées, listes terminées, couples liste/recette importés, modèles non vides, jours actifs et séries (dix paliers par famille).
 
 | Première action confirmée | XP de base |
 | --- | --- |
@@ -93,9 +97,9 @@ Le badge commun affiche niveau, titre, série et quêtes proches. Dans **Suivi �
 | Importer une recette dans une liste | 5 par couple liste/recette |
 | Préparer un modèle non vide | 15 |
 
-Les corrections, recoches, réouvertures, imports répétés dans la même liste, archives et réactivations ne multiplient pas ces gains. Une nouvelle recette, un nouveau modèle ou une nouvelle liste possède une identité indépendante. Les quêtes ajoutent leurs bonus habituels. Les jours d’utilisation et vacances se règlent dans Suivi, avec le calendrier commun. Le badge fonctionne même si Suivi est désactivé.
+Les corrections, recoches, réouvertures, imports répétés dans la même liste, archives et réactivations ne multiplient pas ces gains. Une nouvelle recette, un nouveau modèle ou une nouvelle liste possède une identité indépendante. Les quêtes ajoutent leurs bonus habituels. Les jours d’utilisation et vacances se règlent dans Habitudes, avec le calendrier commun. Le badge fonctionne même si l’application Habitudes est désactivée.
 
-Suivi découvre aussi quatre métriques historiques : recettes enregistrées, listes terminées, recettes utilisées pour les courses et modèles préparés. Elles comptent les premières actions, dans la période/fuseau demandés, archives comprises. Désactiver Recettes empêche de nouvelles évaluations et conserve les instantanés déjà enregistrés dans Suivi.
+Habitudes découvre aussi quatre métriques historiques : recettes enregistrées, listes terminées, recettes utilisées pour les courses et modèles préparés. Elles comptent les premières actions, dans la période/fuseau demandés, archives comprises. Désactiver Recettes empêche de nouvelles évaluations et conserve les instantanés déjà enregistrés dans Habitudes.
 
 ## Limites et conservation
 

@@ -5,8 +5,8 @@ from life_app.platform.applications.definition import ApplicationDefinition
 
 application = ApplicationDefinition(
     id="tracking",
-    name="Suivi",
-    description="Cultivez vos habitudes, reliez vos applications et rendez vos progrès visibles.",
+    name="Habitudes",
+    description="Habitudes et suivi des progrès. Trouvez votre rythme, un jour à la fois.",
     path="/tracking",
     icon="calendar",
     router=router,
@@ -14,8 +14,8 @@ application = ApplicationDefinition(
     progression=progression,
     translations={
         "en": (
-            "Tracking",
-            "Build habits, connect your applications and make your progress visible.",
+            "Habit Tracker",
+            "Habits and progress tracking. Find your rhythm, one day at a time.",
         )
     },
 )

@@ -2,7 +2,7 @@
 
 [English guide](en/assistant.md)
 
-**Life AI** est votre application de conversation sur `/ai` : historique, mémoire, documents/images/pages web et dictée. Ouvrez-la depuis le Dashboard ou la bibliothèque. Vous pouvez consulter et modifier les applications activées : Tâches, Sport, Suivi, Objectifs OKR et Recettes & Liste de courses.
+**Life AI** est votre application de conversation sur `/ai` : historique, mémoire, documents/images/pages web et dictée. Ouvrez-la depuis le Dashboard ou la bibliothèque. Vous pouvez consulter et modifier les applications activées : Tâches, Sport, Habitudes, Objectifs OKR et Cuisine.
 
 La séparation Dashboard/Life AI suit l’[ADR 011](decisions/011-dashboard-life-ai.md). Les preuves de validation et le commit publié figurent dans l’[issue #104](https://github.com/ThibaultLeveau/life.thibault-leveau.com/issues/104).
 

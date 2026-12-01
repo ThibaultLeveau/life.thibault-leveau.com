@@ -1,6 +1,6 @@
 # Data integrations between applications
 
-Tasks, Sport, OKR, Recipes and Wealth publish metrics consumed by Tracking. The [approved contract](decisions/005-integrations-tracking.md) keeps providers within their business domains and composes manifests through the existing registry. No cross-domain imports, arbitrary SQL, remote scripts, screen-time collection or extra analytics service.
+Tasks, Sport, OKR, Recipes and Wealth publish metrics consumed by Habit Tracker. The [approved contract](decisions/005-integrations-tracking.md) keeps providers within their business domains and composes manifests through the existing registry. No cross-domain imports, arbitrary SQL, remote scripts, screen-time collection or extra analytics service.
 
 ## Shared API {#api-commune}
 
@@ -32,7 +32,7 @@ curl -b cookies.txt -H "X-CSRF-Token: $CSRF" -H 'Content-Type: application/json'
 
 Local dates are inclusive. Events use the half-open UTC interval from first-day midnight to midnight after the last day; 23/25-hour DST days are supported. Dates span 2000–2100, maximum difference 3,660 days, eight filters and 20,000 observations before aggregation. Empty count/sum is zero; average/min/max/latest without values and change with fewer than two observations are missing. Unreconstructible results are unavailable. Sample_count describes calculation observations, not visits.
 
-A Tracking field’s source retains application_id, metric_id, aggregation, filters, plus period tracking/daily/weekly/monthly/yearly. The server derives bounds around the selected day. Within a long entry, daily sources describe that selected day; choose tracking for the whole period. Snapshots explicitly retain bounds. Choose a negative numeric minimum for potentially negative body changes.
+A Habit Tracker field’s source retains application_id, metric_id, aggregation, filters, plus period tracking/daily/weekly/monthly/yearly. The server derives bounds around the selected day. Within a long entry, daily sources describe that selected day; choose tracking for the whole period. Snapshots explicitly retain bounds. Choose a negative numeric minimum for potentially negative body changes.
 
 ## Tasks rules {#regles-de-taches}
 
@@ -118,11 +118,11 @@ Identifiers/units are stable; names, descriptions and filters localize. Discover
 
 ## OKR provider {#fournisseur-objectifs-okr}
 
-okr provides completed, key_results and check_ins, count only. Objective options are owner-limited, including archives; domain/horizon are selection filters. The first two count distinct first successes identified before temporal boundaries; corrections do not move them to later periods. Check_ins counts explicit confirmations/corrections, excluding editor changes. Domain/horizon come from immutable snapshots. Empty counts are zero; current state is never projected into history. Disabling blocks new reads without erasing saved Tracking values. [Examples](okr-api.md#metriques-et-progression).
+okr provides completed, key_results and check_ins, count only. Objective options are owner-limited, including archives; domain/horizon are selection filters. The first two count distinct first successes identified before temporal boundaries; corrections do not move them to later periods. Check_ins counts explicit confirmations/corrections, excluding editor changes. Domain/horizon come from immutable snapshots. Empty counts are zero; current state is never projected into history. Disabling blocks new reads without erasing saved Habit Tracker values. [Examples](okr-api.md#metriques-et-progression).
 
 ## Recipes and shopping source {#source-recettes-et-courses}
 
-recipes provides recipes (created recipes), lists (completed lists), imports (distinct imported list/recipe pairs), templates (templates becoming nonempty). All are historical count-only metrics without filters. They count first confirmations within requested period/timezone, archives included. Reopening/correction never counts twice. No event means zero; disabled means unavailable; Tracking snapshots remain. [Guide](recipes.md#tracking-and-rewards).
+recipes provides recipes (created recipes), lists (completed lists), imports (distinct imported list/recipe pairs), templates (templates becoming nonempty). All are historical count-only metrics without filters. They count first confirmations within requested period/timezone, archives included. Reopening/correction never counts twice. No event means zero; disabled means unavailable; Habit Tracker snapshots remain. [Guide](recipes.md#tracking-and-rewards).
 
 ## Wealth
 
@@ -139,4 +139,4 @@ recipes provides recipes (created recipes), lists (completed lists), imports (di
 
 No filters. Counters use the actual timestamp of the first revision for each report date, within the query timezone; an empty first revision is excluded even if later corrected. A correction cannot become a new activity. Counters return zero for an empty period. `sample_count` is the number of qualifying first reports, including for distinct days.
 
-Balances use the latest revision of each report date within the inclusive date range. These are Europe/Paris calendar dates and do not shift with the query timezone. No projections or extrapolation; an empty confirmed report means zero, an absent report means `missing`. `change` requires two dates, includes changes in account scope, and is not a return. At most 5,000 stored report revisions per owner bound evaluations. Tracking retains saved snapshots until explicit refresh; disabling Wealth blocks new evaluations without deleting snapshots. No XP depends on amounts.
+Balances use the latest revision of each report date within the inclusive date range. These are Europe/Paris calendar dates and do not shift with the query timezone. No projections or extrapolation; an empty confirmed report means zero, an absent report means `missing`. `change` requires two dates, includes changes in account scope, and is not a return. At most 5,000 stored report revisions per owner bound evaluations. Habit Tracker retains saved snapshots until explicit refresh; disabling Wealth blocks new evaluations without deleting snapshots. No XP depends on amounts.

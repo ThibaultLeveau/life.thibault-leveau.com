@@ -92,7 +92,7 @@ test("anonymous browser language and account preference survive sign-in, theme c
   });
   await page.goto("/applications");
   await expect(
-    page.getByRole("heading", { name: "Application library" }),
+    page.getByRole("heading", { level: 1, name: /^Your everyday/ }),
   ).toBeVisible();
   await expect(
     page.getByRole("switch", { name: "Enable Tasks" }),

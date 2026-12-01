@@ -121,7 +121,7 @@
   "timezone": "Timezone",
   "timezone_hint": "E.g. Europe/Paris. Recorded accomplishments keep their original quarter.",
   "settings_saved": "Settings saved.",
-  "quests_link": "My quests in Tracking",
+  "quests_link": "My quests in Habit Tracker",
   "quests_hint": "An objective completed, a key result reached: every step helps you level up.",
   "not_found": "This objective is no longer available.",
   "achievements_count_one": "{{count}} accomplishment to celebrate",

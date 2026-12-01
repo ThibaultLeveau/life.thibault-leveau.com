@@ -146,13 +146,15 @@ Le downgrade vers `0007_hyrox` refuse dès qu’un compte a choisi `en`. Ne pas 
 
 Le dump contient la langue comme le thème. Les traductions des 680 exercices et les messages sont embarqués : conserver l’image et son SHA avec la sauvegarde. La recette conteneur enregistre `en` via l’API avant le dump et compare les préférences restaurées, en plus des cinq tables Sport, des récurrences et de l’historique immuable. Vérifier après restauration la reconnexion, les deux langues, un exercice fourni et un exercice personnel homonyme sur un compte de recette.
 
-## Migration 0009 Suivi
+<a id="migration-0009-suivi"></a>
+
+## Migration 0009 Habitudes
 
 `0009_tracking` ajoute les cinq tables `tracking_trackers`, `tracking_definitions`, `tracking_entries`, `tracking_entry_revisions`, `tracking_settings` et la protection SQL des historiques. Aucun compte, événement Tâches, entraînement ou préférence existante n’est transformé. L’ancienne image peut écrire ses propres tables pendant cette migration additive ; sa sonde ne reconnaît pas la nouvelle révision. Terminer la publication avec la nouvelle image. Aucun secret, service ou volume supplémentaire.
 
 Le dump complet contient définitions datées, valeurs, instantanés de sources, corrections, archives, ordre et fuseaux. Le test de restauration du conteneur compare intégralement les cinq tables avant/après restauration dans une base jetable, ainsi que les autres applications et la révocation des sessions. Après restauration, vérifier une saisie manuelle/automatique, son historique, le calendrier et les XP. Une source inactive doit conserver sa valeur enregistrée sans autoriser de nouveau calcul.
 
-Le downgrade vers `0008_locale` refuse dès qu’une table Suivi contient des données, y compris les réglages. Ne pas supprimer de données ou contourner les triggers pour forcer le retour. Préférer une correction en avant ; sinon restaurer un dump connu et une image compatible selon la procédure complète de cette page. Un simple rollback d’image ne restaure pas les données et refuse une révision inconnue.
+Le downgrade vers `0008_locale` refuse dès qu’une table Habitudes contient des données, y compris les réglages. Ne pas supprimer de données ou contourner les triggers pour forcer le retour. Préférer une correction en avant ; sinon restaurer un dump connu et une image compatible selon la procédure complète de cette page. Un simple rollback d’image ne restaure pas les données et refuse une révision inconnue.
 
 ## Fin de séance Sport incomplète
 
@@ -170,7 +172,7 @@ L’ancienne image ne connaît pas la révision `0010_progression` ; le rollback
 
 ## Migration 0011 OKR
 
-`0011_okr` est additive : objectifs, événements et réglages, sans réécriture de Tâches/Sport/Suivi. L’ancienne image peut continuer à écrire ses propres tables pendant la migration, mais sa sonde refuse la révision inconnue ; publier ensuite la nouvelle image. La rétrogradation refuse toute donnée OKR, y compris un réglage de fuseau, pour ne pas détruire les réalisations. Elle ne sert qu’à un aller/retour sur des tables vides ; une restauration compatible reste nécessaire pour un vrai retour arrière.
+`0011_okr` est additive : objectifs, événements et réglages, sans réécriture de Tâches/Sport/Habitudes. L’ancienne image peut continuer à écrire ses propres tables pendant la migration, mais sa sonde refuse la révision inconnue ; publier ensuite la nouvelle image. La rétrogradation refuse toute donnée OKR, y compris un réglage de fuseau, pour ne pas détruire les réalisations. Elle ne sert qu’à un aller/retour sur des tables vides ; une restauration compatible reste nécessaire pour un vrai retour arrière.
 
 Sauvegarder toute la base avant migration. Restaurer ensemble `okr_objectives`, `okr_events`, `okr_settings`, les utilisateurs/activations et les tables de progression selon la procédure transactionnelle commune. Vérifier parents, identifiants de résultats, valeurs/cibles, versions, dates, archives, instantanés par trimestre et XP dédupliqués. Les événements restaurés doivent refuser UPDATE/DELETE. Les tests conteneur comparent chaque champ des trois tables source/restauration, conservent les quêtes et vérifient ce trigger. Les sessions sont invalidées selon la procédure habituelle.
 
@@ -255,7 +257,7 @@ La colonne nullable `assistant_messages.answer_blocks` conserve les passages de 
 
 ## Intégrations Patrimoine
 
-La révision reste `0021_wealth`. Le dump existant inclut relevés Patrimoine, lignes/préférences/état de reprise de progression et instantanés Suivi. Restaurer et comparer cet ensemble ; répéter la reprise explicite seulement sur un compte isolé nommé pour vérifier la déduplication. Une ancienne image sans ces fournisseurs conserve les lignes mais n’enregistre pas les nouveaux gains Patrimoine et n’évalue pas ses métriques ; republier l’image courante avant de reprendre ces parcours.
+La révision reste `0021_wealth`. Le dump existant inclut relevés Patrimoine, lignes/préférences/état de reprise de progression et instantanés Habitudes. Restaurer et comparer cet ensemble ; répéter la reprise explicite seulement sur un compte isolé nommé pour vérifier la déduplication. Une ancienne image sans ces fournisseurs conserve les lignes mais n’enregistre pas les nouveaux gains Patrimoine et n’évalue pas ses métriques ; republier l’image courante avant de reprendre ces parcours.
 
 ## Migration 0023 — Archives des courses
 

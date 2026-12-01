@@ -1,8 +1,10 @@
-# Suivi : habitudes et objectifs
+<a id="suivi-habitudes-et-objectifs"></a>
+
+# Habitudes : votre rythme au quotidien
 
 [English guide](en/tracking.md)
 
-Activez **Suivi** dans la bibliothèque, puis ouvrez `/tracking`. L’application partage la navigation, le compte, la langue et le thème de Sport. Elle est désactivée par défaut ; la désactiver conserve toutes vos données.
+Activez **Habitudes** dans la bibliothèque, puis ouvrez `/tracking`. L’application partage la navigation, le compte, la langue et le thème de Sport. Elle est désactivée par défaut ; la désactiver conserve toutes vos données.
 
 ## Composer votre suivi
 

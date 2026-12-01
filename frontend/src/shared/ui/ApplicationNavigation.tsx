@@ -1,3 +1,4 @@
+import { ApplicationMark } from "./ApplicationMark";
 import { useEffect, useRef, type ReactNode } from "react";
 import { tr } from "../i18n";
 import { Icon, type IconName } from "./Icon";
@@ -145,7 +146,7 @@ export function ApplicationSidebar({
           </button>
         </div>
         <div className="application-sidebar-label">
-          <Icon name={icon} />
+          <ApplicationMark icon={icon} size={24} />
           {name}
         </div>
         <div className="application-sidebar-links">{children}</div>

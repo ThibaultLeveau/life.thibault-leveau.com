@@ -138,13 +138,15 @@ Adds non-null users.locale default fr with fr/en CHECK after 0007. Existing acco
 
 Downgrade refuses any English account. Never alter preferences to force rollback; use forward correction or matching backup/image. Tests cover no-English round trip and refusal. Dumps preserve locale/theme; exercise/message catalogues are in the image. Container tests save English before backup and compare restored preferences alongside Sport/recurrence/history. On a test account verify login, both languages and supplied/personal same-name exercises.
 
-## Migration 0009 Tracking {#migration-0009-suivi}
+<a id="migration-0009-tracking-migration-0009-suivi"></a>
+
+## Migration 0009 Habit Tracker {#migration-0009-suivi}
 
 Adds trackers, dated definitions, entries, revisions, settings and immutable-history protection. Existing accounts/Tasks events/Sport sessions/preferences remain. Old writes to old tables are compatible during addition, but revision probes reject; finish with new image. No extra secret/service/volume.
 
 Full dumps contain definitions/values/source snapshots/corrections/archives/order/timezones. Container restore compares every field of all five tables, other apps and session revocation. Verify manual/automatic entry, history, calendar and XP after restore. Disabled sources retain saved values while blocking fresh calculation.
 
-Downgrade refuses any Tracking data, including settings. Never delete data or bypass triggers. Prefer forward fix or full known compatible restore; image rollback alone restores no data.
+Downgrade refuses any Habit Tracker data, including settings. Never delete data or bypass triggers. Prefer forward fix or full known compatible restore; image rollback alone restores no data.
 
 ## Incomplete Sport session finish {#fin-de-seance-sport-incomplete}
 
@@ -168,7 +170,7 @@ Back up the whole database. Restore all OKR tables together with users/activatio
 
 ## Per-application progression calendars {#calendriers-de-progression-par-application}
 
-Usage days live in progression_settings.settings.usage_days with the same versions/owner checks. SQL revision remained 0011_okr; no new service/data file. Historical documents lacking the key retain prior behavior. Dumps include calendars/vacations/versions; restore tests include Sunday-only Tracking and Sport three days weekly.
+Usage days live in progression_settings.settings.usage_days with the same versions/owner checks. SQL revision remained 0011_okr; no new service/data file. Historical documents lacking the key retain prior behavior. Dumps include calendars/vacations/versions; restore tests include Sunday-only Habit Tracker and Sport three days weekly.
 
 Matching Alembic revision does not establish compatibility: older images reject usage_days. After saving new settings, **do not automatically roll back to older code**. Prefer forward fix. If essential, use a complete matching backup/image and account for later activity. Do not manually strip preferences or rewrite journals.
 
@@ -248,7 +250,7 @@ The nullable `assistant_messages.answer_blocks` column preserves answer passages
 
 ## Wealth integrations
 
-Revision remains `0021_wealth`. The existing dump includes Wealth reports, its progression rows/preferences/import status and Tracking snapshots. Restore and compare these together; repeat the explicit progression import only on an isolated named account to verify deduplication. An older image without these providers preserves stored rows but does not record new Wealth rewards or evaluate metrics; deploy the current image again before resuming these workflows.
+Revision remains `0021_wealth`. The existing dump includes Wealth reports, its progression rows/preferences/import status and Habit Tracker snapshots. Restore and compare these together; repeat the explicit progression import only on an isolated named account to verify deduplication. An older image without these providers preserves stored rows but does not record new Wealth rewards or evaluate metrics; deploy the current image again before resuming these workflows.
 
 ## Migration 0023 — Shopping archives
 

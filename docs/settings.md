@@ -8,7 +8,7 @@ Depuis l’accueil, utilisez **Réglages** dans la navigation ; depuis la biblio
 
 Le thème **système / clair / sombre** et la langue **français / anglais** sont enregistrés immédiatement pour votre compte. Le thème système suit votre appareil. Les textes personnels ne sont pas traduits.
 
-Le **calendrier de progression** possède son propre fuseau IANA et les périodes de vacances communes. Cliquez sur **Enregistrer mon rythme** pour les conserver. Les vacances neutralisent les jours concernés sans créer d’activité ni supprimer les gains. Ces réglages sont disponibles même si Suivi est désactivé.
+Le **calendrier de progression** possède son propre fuseau IANA et les périodes de vacances communes. Cliquez sur **Enregistrer mon rythme** pour les conserver. Les vacances neutralisent les jours concernés sans créer d’activité ni supprimer les gains. Ces réglages sont disponibles même si l’application Habitudes est désactivée.
 
 
 ![Réglages généraux : apparence, langue, fuseau de progression et vacances.](assets/screenshots/fr/general-settings.png){ loading=lazy }
@@ -25,9 +25,9 @@ La section Général comprend l’encart **Fournisseur IA** partagé avec Recett
 | --- | --- |
 | Tâches | Choix de l’agenda ou d’un espace, période et horizon de 1 à 90 jours, retards, visibilité des tâches terminées, recherche, espace, priorité, étiquette ; par espace : liste/kanban, densité, tri, statut et échéance. Le lien Configurer l’espace ouvre ses nom, description, parent, couleur, sections, colonnes, étiquettes et archives. |
 | Sport | Repos entre les séries, de 0 à 3 600 secondes. |
-| Suivi | Fuseau horaire des occurrences et du calendrier. |
+| Habitudes | Fuseau horaire des occurrences et du calendrier. |
 | Objectifs OKR | Fuseau horaire des horizons et périodes. |
-| Recettes et courses | Calendrier d’utilisation ; les portions, ingrédients, recettes et listes se règlent sur leurs objets. |
+| Cuisine | Calendrier d’utilisation ; les portions, ingrédients, recettes et listes se règlent sur leurs objets. |
 | Patrimoine | Types de comptes/dettes et jours d’utilisation. |
 
 Chaque section présente aussi les **jours d’utilisation** de l’application : au moins un jour, avec raccourcis tous les jours ou lundi–vendredi. Enregistrez chaque formulaire séparément ; changer de section avec un brouillon demande confirmation. Une écriture en cours doit se terminer avant une navigation interne, un changement de langue ou une déconnexion. Le navigateur avertit avant fermeture/rechargement avec une saisie non enregistrée.
@@ -53,7 +53,7 @@ La page compose les API du socle et des applications, sans stockage métier dans
 | Agenda | `GET /api/v1/agenda/view`, `PUT /api/v1/agenda/view` |
 | Vue d’espace | `GET /api/v1/workspaces/{id}/view`, `PUT /api/v1/workspaces/{id}/view` |
 | Sport | `GET /api/v1/sport/settings`, `PUT /api/v1/sport/settings` |
-| Suivi | `GET /api/v1/tracking/settings`, `PUT /api/v1/tracking/settings` |
+| Habitudes | `GET /api/v1/tracking/settings`, `PUT /api/v1/tracking/settings` |
 | Objectifs OKR | `GET /api/v1/okr/settings`, `PUT /api/v1/okr/settings` (`expected_version`) |
 | Patrimoine | `GET /api/v1/wealth/state`, `PUT /api/v1/wealth/types` (`expected_version`) |
 

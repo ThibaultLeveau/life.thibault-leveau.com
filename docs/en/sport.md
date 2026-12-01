@@ -126,7 +126,7 @@ Ratios compare performed and reference quantities in the same unit. Pace is quan
 
 Known references remain fixed for the same program, exercise IDs/types/order and set counts. Editing targets does not replace established references. Changing the structure creates a new family. Without targets or history, initial difficulty is calibrated from your results; it does not compare your fitness with a population norm.
 
-**Historical compatibility.** Previously recorded scores remain unchanged and are labelled historical. They use separate charts and cannot share a Tracking aggregation with the new family. An [explicit API repair](sport-api.md#reparer-les-scores-manquants) fills missing scores of older completed sessions without changing sets, dates, notes, versions or rewards. Reads never write history. Active and cancelled sessions remain unscored. New scores are saved in the completion transaction.
+**Historical compatibility.** Previously recorded scores remain unchanged and are labelled historical. They use separate charts and cannot share a Habit Tracker aggregation with the new family. An [explicit API repair](sport-api.md#reparer-les-scores-manquants) fills missing scores of older completed sessions without changing sets, dates, notes, versions or rewards. Reads never write history. Active and cancelled sessions remain unscored. New scores are saved in the completion transaction.
 
 The score describes **relative measured effort**, not technique, perceived exertion, health or comparisons across people or programs. Raw exercise-chart metrics (volume, reps, duration, distance and pace) stay unchanged: v2 adds a volume-and-pace calculation without mixing physical units.
 
@@ -153,7 +153,7 @@ In Automatic style, removing “Hyrox” from the title hides the branding but p
 
 ## Progress and quests
 
-The top-right badge shows your level, title and streak. Open it for nearby quests; the full wall and journal are in Tracking → Achievements. [Points, 60 quests and streak rules](progression.md).
+The top-right badge shows your level, title and streak. Open it for nearby quests; the full wall and journal are in Habit Tracker → Achievements. [Points, 60 quests and streak rules](progression.md).
 
 ## Views, navigation and quick actions
 

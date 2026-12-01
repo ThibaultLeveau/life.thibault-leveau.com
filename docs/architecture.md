@@ -69,7 +69,7 @@ Les verrous uv/npm sont versionnés. Les images portent le SHA complet des sourc
 
 ## Limites choisies
 
-L'application reste personnelle : pas de partage d'espaces, inscription publique, SSO, synchronisation temps réel ou synchronisation hors ligne. Sport fournit ses statistiques internes ; Suivi exploite les événements de Tâches et les résultats Sport via des fournisseurs de métriques injectés. Aucun temps d’écran n’est collecté. La recherche est une recherche SQL de sous-chaîne, et le frontend charge toutes les tâches de la vue : des volumes importants nécessiteront pagination visuelle/indexation après mesure.
+L'application reste personnelle : pas de partage d'espaces, inscription publique, SSO, synchronisation temps réel ou synchronisation hors ligne. Sport fournit ses statistiques internes ; Habitudes exploite les événements de Tâches et les résultats Sport via des fournisseurs de métriques injectés. Aucun temps d’écran n’est collecté. La recherche est une recherche SQL de sous-chaîne, et le frontend charge toutes les tâches de la vue : des volumes importants nécessiteront pagination visuelle/indexation après mesure.
 
 Les récurrences restent dans `apps/tasks` : `recurrence.py` valide et calcule les dates calendaires avec python-dateutil ; `scheduling.py` analyse les expressions françaises ou anglaises selon le compte. La résolution avance la tâche dans la transaction existante, sans ordonnanceur ni service supplémentaire. Le frontend demande l’analyse et l’aperçu à l’API et ne conserve que le brouillon transitoire.
 
@@ -89,21 +89,23 @@ Voir les [contrats et invariants](donnees.md#activations-des-applications), l’
 
 L’[ADR 004](decisions/004-internationalisation.md) ajoute la langue au compte et i18next/react-i18next au frontend. `platform/i18n/` initialise le moteur ; `shared/locales` possède les textes communs et chaque application ses ressources. `core/i18n.py` fournit le contexte serveur sans importer de métier ; les domaines chargent leurs propres messages. Les métadonnées localisées restent dans les manifestes backend. Le catalogue Sport sépare identifiants et textes, et localise les réponses sans réécrire les instantanés. L’adaptateur `scheduling_english.py` rejoint la grammaire existante. Voir les [contrats et frontières détaillés](internationalisation.md).
 
-## Intégrations et Suivi
+<a id="integrations-et-suivi"></a>
+
+## Intégrations et Habitudes
 
 L’[ADR 005](decisions/005-integrations-tracking.md), approuvé le 16 novembre 2026, étend le manifeste avec `metrics` optionnel. `platform/integrations/` porte les contrats neutres, périodes, découverte, validation et contrôle d’activation ; les implémentations restent dans `apps/tasks/integrations.py` et `apps/sport/integrations.py`. Le registre injecté dans `app.state.applications` est le seul assemblage. Aucun domaine ne lit les tables d’un autre. Les options privées et évaluations exigent source active et propriétaire ; le catalogue ne contient que des métadonnées publiques au compte connecté.
 
 `apps/tracking` possède définitions, révisions, périodes, valeurs, instantanés et historique. Son service calcule scores, XP et calendrier à partir de ces données. Les sources enregistrées sont des instantanés explicitement actualisables ; aucun calcul en arrière-plan ni service supplémentaire. La migration globale `0009_tracking` ajoute cinq tables et protège les historiques contre les modifications/suppressions.
 
-Tâches, Sport et Suivi composent `shared/ui/ApplicationNavigation` avec leurs navigation, menu du compte et actions. Ce composant ne dépend d’aucune application ou service de session. Les requêtes Suivi utilisent le transport commun et `platform/useApiResource` pour annuler/ignorer les lectures obsolètes. Voir [intégrations](integrations.md), [modèle](donnees.md#donnees-de-suivi) et [API](tracking-api.md).
+Tâches, Sport et Habitudes composent `shared/ui/ApplicationNavigation` avec leurs navigation, menu du compte et actions. Ce composant ne dépend d’aucune application ou service de session. Les requêtes Habitudes utilisent le transport commun et `platform/useApiResource` pour annuler/ignorer les lectures obsolètes. Voir [intégrations](integrations.md), [modèle](donnees.md#donnees-de-suivi) et [API](tracking-api.md).
 
-Le client HTTP et les types de métriques réutilisables sont dans `frontend/src/platform/integrations/`. Les composants de configuration et saisie restent propres à Suivi.
+Le client HTTP et les types de métriques réutilisables sont dans `frontend/src/platform/integrations/`. Les composants de configuration et saisie restent propres à Habitudes.
 
 ## Progression commune
 
 L’[ADR 006](decisions/006-progression-applications.md), approuvé le 16 novembre 2026 dans l’issue #58, ajoute `platform/progression` : moteur partagé de niveaux/séries, préférences et journal PostgreSQL. Le manifeste porte un fournisseur optionnel `progression` ; chaque application possède son catalogue et transforme uniquement ses propres données en activités. Le registre reste le seul assemblage. Les confirmations enregistrent leurs faits et gains dans la transaction métier, sans effet de bord sur les lectures HTTP. La reprise historique est une commande explicite pour un compte nommé.
 
-Le frontend `platform/progression` fournit le client API, les réglages et le badge injecté par les Pages dans le slot neutre `status` d’`ApplicationTopbar`. `shared` ne dépend toujours ni du socle ni des applications. Suivi possède la composition du mur et du journal ; le badge des autres applications fonctionne indépendamment de son activation. La progression conserve propriétaire, CSRF, contrôles d’activation et protection des réponses obsolètes. Les jours d’utilisation configurables par application étendent les préférences JSONB et le calcul du module existant ; ils ne changent ni le contrat de fournisseur ni les frontières des applications. Voir [contrats](api.md#progression-par-application), [données](donnees.md#donnees-de-progression) et [guide](progression.md).
+Le frontend `platform/progression` fournit le client API, les réglages et le badge injecté par les Pages dans le slot neutre `status` d’`ApplicationTopbar`. `shared` ne dépend toujours ni du socle ni des applications. Habitudes possède la composition du mur et du journal ; le badge des autres applications fonctionne indépendamment de son activation. La progression conserve propriétaire, CSRF, contrôles d’activation et protection des réponses obsolètes. Les jours d’utilisation configurables par application étendent les préférences JSONB et le calcul du module existant ; ils ne changent ni le contrat de fournisseur ni les frontières des applications. Voir [contrats](api.md#progression-par-application), [données](donnees.md#donnees-de-progression) et [guide](progression.md).
 
 ## Objectifs OKR
 

@@ -162,7 +162,9 @@ Le programme garde sa date lors d’un archivage ou d’une désactivation. `ser
 
 La migration `0008_locale` ajoute la préférence de compte sans modifier les contenus existants. Les écritures partielles de préférences conservent les champs absents. Les 680 exercices Sport restent des ressources embarquées ; leurs identifiants, types et codes de facettes sont indépendants de leurs libellés FR/EN. Une réponse peut présenter un nom traduit sans réécrire `sport_workouts.entries`, `sport_sessions.entries` ou `metrics`, ni changer score, signature, dates ou référence. Les UUID personnels ne sont jamais localisés, même en cas d’homonymie. Les statuts personnalisables déjà en base restent leurs textes historiques. Voir [Internationalisation](internationalisation.md#donnees-et-exploitation).
 
-## Données de Suivi
+<a id="donnees-de-suivi"></a>
+
+## Données d’Habitudes
 
 La migration additive `0009_tracking`, après `0008_locale`, crée :
 
@@ -195,7 +197,7 @@ Les mutations HTTP partagent le verrou de propriétaire existant. Les identifian
 
 Les quêtes et règles sont du code métier fourni par les manifestes, sans code externe. Les agrégations parcourent les activités par lots de 1 000 et ne coupent pas arbitrairement un historique ancien ; le journal et le mur sont paginés. Le coût des résumés et des nouvelles attributions dépend du volume historique : mesurer avant d’introduire une matérialisation ou un ordonnanceur. Le calcul des séries couvre tous les jours depuis la première activité, avec grâce pour aujourd’hui et neutralisation sans incrément des jours non choisis et des vacances. Les calendriers explicites priment sur les anciens indicateurs de week-end ; leur absence conserve le comportement livré auparavant. Les changements recalculent l’historique des séries sans modifier les dates, XP et quêtes déjà acquis. Aucun changement SQL ni migration de données : les anciens documents JSON restent lisibles. Voir la [compatibilité des images](sauvegardes.md#calendriers-de-progression-par-application).
 
-La reprise lit chaque métier par son fournisseur propre. Elle importe uniquement les événements vérifiables : résolutions non annulées lors de l’import, séances terminées avec séries effectuées, saisies actuellement confirmées. L’ancien montant Suivi 10–30 XP est conservé. Une priorité absente d’un ancien événement n’est pas reconstruite. Les quêtes atteintes sont datées de l’import. Voir [exploitation](deploiement.md#livraison-de-la-progression).
+La reprise lit chaque métier par son fournisseur propre. Elle importe uniquement les événements vérifiables : résolutions non annulées lors de l’import, séances terminées avec séries effectuées, saisies actuellement confirmées. L’ancien montant Habitudes 10–30 XP est conservé. Une priorité absente d’un ancien événement n’est pas reconstruite. Les quêtes atteintes sont datées de l’import. Voir [exploitation](deploiement.md#livraison-de-la-progression).
 
 ## Données OKR
 
@@ -269,7 +271,7 @@ La colonne nullable `assistant_messages.answer_blocks` conserve les passages de 
 
 ## Intégrations Patrimoine
 
-Aucune table ni migration supplémentaire : les premières versions de relevés fournissent les faits d’activité, les dernières fournissent les soldes. `progression_activity`, `progression_rewards` et `progression_imports` conservent faits Patrimoine, gains et état de reprise explicite selon les contraintes existantes de propriétaire et d’immutabilité. Les jours restent dans les préférences de progression ; les instantanés Suivi gardent leur provenance. Aucun montant financier ni nom de compte personnel n’est copié dans les faits de progression.
+Aucune table ni migration supplémentaire : les premières versions de relevés fournissent les faits d’activité, les dernières fournissent les soldes. `progression_activity`, `progression_rewards` et `progression_imports` conservent faits Patrimoine, gains et état de reprise explicite selon les contraintes existantes de propriétaire et d’immutabilité. Les jours restent dans les préférences de progression ; les instantanés Habitudes gardent leur provenance. Aucun montant financier ni nom de compte personnel n’est copié dans les faits de progression.
 
 ## Archives des courses terminées
 

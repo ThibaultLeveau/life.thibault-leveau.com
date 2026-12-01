@@ -10,7 +10,7 @@ Le manifeste frontend peut fournir un renderer `Snippet` chargé à la demande, 
 
 ## État disponible
 
-LifeOS possède un socle commun, une bibliothèque avec activation par compte et les applications **Tâches**, **Sport**, **Suivi**, **Objectifs OKR** et **Recettes & Liste de courses**. Ménage et plantes restent des pistes futures. L’[ADR 003](decisions/003-applications-lifeos.md) décrit l’organisation approuvée ; les ADR précédents conservent l’historique du socle et de la persistance.
+LifeOS possède un socle commun, une bibliothèque avec activation par compte et les applications **Tâches**, **Sport**, **Habitudes**, **Objectifs OKR** et **Cuisine**. Ménage et plantes restent des pistes futures. L’[ADR 003](decisions/003-applications-lifeos.md) décrit l’organisation approuvée ; les ADR précédents conservent l’historique du socle et de la persistance.
 
 Toutes les applications suivent les mêmes conventions et isolent leur métier. Les dossiers ne sont pas des copies de Tâches : ils réutilisent connexion, transport API, activation, thème et composants accessibles du socle.
 
@@ -89,7 +89,7 @@ Chaque métrique décrit un identifiant stable, son nom et sa description FR/EN,
 
 Étendre les tests de catalogue, propriétaire, source désactivée, bornes temporelles et erreurs, puis le [catalogue livré](integrations.md). Le cadre `shared/ui/ApplicationNavigation` réutilise sidebar/topbar de Sport via des slots ; conserver la connexion et les gardes de navigation dans la Page et injecter les éléments du compte. Aucun import vers `platform` depuis `shared`.
 
-Le client HTTP et les types de métriques réutilisables sont dans `frontend/src/platform/integrations/`. Les composants de configuration et saisie restent propres à Suivi.
+Le client HTTP et les types de métriques réutilisables sont dans `frontend/src/platform/integrations/`. Les composants de configuration et saisie restent propres à Habitudes.
 
 ## Ajouter la progression d’une application
 
@@ -99,11 +99,11 @@ Déclarer le fournisseur dans le manifeste ; le registre demeure l’unique asse
 
 ## Recettes disponible
 
-**Recettes & Liste de courses** est une application livrée (`recipes`, `/recipes`), désactivée par défaut. Son catalogue bilingue, ses recettes, listes et modèles, son mode magasin et ses fournisseurs Suivi/progression réutilisent les contrats existants. [Guide](recipes.md) et [API](recipes-api.md). Ménage et plantes restent futurs.
+**Cuisine** est une application livrée (`recipes`, `/recipes`), désactivée par défaut. Son catalogue bilingue, ses recettes, listes et modèles, son mode magasin et ses fournisseurs Habitudes/progression réutilisent les contrats existants. [Guide](recipes.md) et [API](recipes-api.md). Ménage et plantes restent futurs.
 
 ## Faire évoluer les documentations
 
-Conserver les neuf guides indépendants déclarés dans `mkdocs.yml` : Technique, Général, Life AI, Tâches, Sport, Suivi, Objectifs OKR, Cook & Shop et Patrimoine. Ajouter chaque page au bon guide et fournir son homologue dans `docs/en/`, au même chemin relatif. Le hook `scripts/documentation.py` conserve les URL publiques et isole navigation/recherche ; les liens explicites entre guides restent possibles. Actualiser les captures fictives FR/EN avec `make docs-screenshots`, leurs légendes, les contrats et les parcours navigateur. La compilation demeure MkDocs dans l’image existante ; aucun service ni stockage supplémentaire.
+Conserver les neuf guides indépendants déclarés dans `mkdocs.yml` : Technique, Général, Life AI, Tâches, Sport, Habitudes, Objectifs OKR, Cuisine et Patrimoine. Ajouter chaque page au bon guide et fournir son homologue dans `docs/en/`, au même chemin relatif. Le hook `scripts/documentation.py` conserve les URL publiques et isole navigation/recherche ; les liens explicites entre guides restent possibles. Actualiser les captures fictives FR/EN avec `make docs-screenshots`, leurs légendes, les contrats et les parcours navigateur. La compilation demeure MkDocs dans l’image existante ; aucun service ni stockage supplémentaire.
 
 ## Panneau de réglages
 

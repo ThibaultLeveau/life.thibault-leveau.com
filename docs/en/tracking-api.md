@@ -1,4 +1,6 @@
-# Tracking API
+<a id="tracking-api"></a>
+
+# Habit Tracker API
 
 `/api/v1/tracking` uses shared session, CSRF and tracking activation. [OpenAPI](/api/docs) supplies exact typed bodies/responses. Owner comes from session, never input. Unknown fields are rejected.
 
@@ -53,7 +55,7 @@ This entry is complete and scores 0/10. Correcting with version 1, water 2 and w
 
 ## Errors and availability {#erreurs-et-disponibilite}
 
-- 401 missing/expired session; 403 invalid CSRF/origin or disabled Tracking.
+- 401 missing/expired session; 403 invalid CSRF/origin or disabled Habit Tracker.
 - 404 another owner’s tracker, unknown reference or no scheduled occurrence.
 - 409 stale version or disabled source during configuration/evaluation.
 - 422 invalid contract, missing required data, future date, volume/period limit or invariant change.

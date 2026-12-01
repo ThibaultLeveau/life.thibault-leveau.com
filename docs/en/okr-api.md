@@ -87,7 +87,7 @@ Use the new version before moving with `{"expected_version":2,"status":"done","p
 }
 ```
 
-Metrics: completed (first completion per objective), key_results (first attainment per result within an objective), check_ins (explicit value confirmations including corrections). Only count is supported. Empty counters equal zero. First occurrence is identified before temporal/domain filtering: another completion is not a new first success. Query timezone determines daily boundaries; immutable snapshots determine domain/horizon. Disabled source returns 409 and preserves Tracking snapshots.
+Metrics: completed (first completion per objective), key_results (first attainment per result within an objective), check_ins (explicit value confirmations including corrections). Only count is supported. Empty counters equal zero. First occurrence is identified before temporal/domain filtering: another completion is not a new first success. Query timezone determines daily boundaries; immutable snapshots determine domain/horizon. Disabled source returns 409 and preserves Habit Tracker snapshots.
 
 Shared `/api/v1/progression/okr`, `/okr/quests` and `/okr/history` expose levels, 60 quests and journal. Stable reward keys are `objective:<uuid>` and `result:<objective_uuid>:<result_uuid>`; corrections, archives and reopening never renew them. Explicit `life backfill-progression <account>` reads only that owner’s events with identical deduplication.
 

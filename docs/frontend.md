@@ -10,7 +10,7 @@ Les tableaux utilisent des en-têtes sémantiques et une région défilante foca
 
 ## Navigation commune des applications
 
-Tâches, Sport, Suivi et Objectifs OKR composent la même `ApplicationSidebar` et la même `ApplicationTopbar` depuis `shared/ui/ApplicationNavigation.tsx`. Le fichier `shared/styles/navigation.css` possède leurs styles : largeur de sidebar de 252 px sur bureau, barre supérieure de 66 px (64 px sur mobile), mêmes liens et états visuels. Les applications fournissent leur nom, icône, fil d’Ariane et liens métier, sans surcharger cet habillage.
+Tâches, Sport, Habitudes et Objectifs OKR composent la même `ApplicationSidebar` et la même `ApplicationTopbar` depuis `shared/ui/ApplicationNavigation.tsx`. Le fichier `shared/styles/navigation.css` possède leurs styles : largeur de sidebar de 252 px sur bureau, barre supérieure de 66 px (64 px sur mobile), mêmes liens et états visuels. Les applications fournissent leur nom, icône, fil d’Ariane et liens métier, sans surcharger cet habillage.
 
 `platform/auth/ApplicationFooter` assemble dans cet ordre la bibliothèque, la documentation courante localisée, le thème, la langue et le compte/déconnexion via `AccountMenu`. Les préférences restent dans l’API commune ; les gardes de brouillon Sport et l’attente des écritures Tâches en arrière-plan sont conservées. Les archives des espaces sont parmi les liens métier. Le prénom et le rechargement global ne figurent plus dans la top bar ; les commandes de récupération après erreur restent dans le contenu métier.
 
@@ -97,11 +97,13 @@ Chaque `manifest.ts` associe seulement l’identifiant à `Page.tsx` via `React.
 
 `SessionProvider` applique `locale` retournée par le serveur, met à jour `html.lang` et remonte l’arbre privé lors d’une bascule. Le transport associe chaque requête à une génération de session/langue et ignore toute réponse devenue obsolète, même après un aller-retour FR → EN → FR. Les préférences sont écrites en série et ne remettent pas les autres champs au défaut. `AccountMenu.beforeSessionChange` attend les écritures Tâches ou consulte la protection des brouillons Sport avant langue/déconnexion. Les formulaires non enregistrés restent transitoires. Voir [Internationalisation](internationalisation.md).
 
-## Cadre Sport / Suivi
+<a id="cadre-sport-suivi"></a>
 
-`shared/ui/ApplicationNavigation` fournit `ApplicationSidebar` et `ApplicationTopbar`, avec navigation mobile accessible via des propriétés. Le footer utilise `platform/auth/ApplicationFooter`. Sport et Suivi l’utilisent ; leurs gardes, données et menus du compte restent dans les Pages. Le CSS commun suit les tokens `--ui-*`. Suivi compose calendrier mensuel/annuel navigable au clavier, saisie guidée et recherche de métriques/options. `platform/useApiResource` annule les lectures démontées et ignore les mutations terminées après démontage ; les brouillons restent transitoires et les écritures utilisent la version serveur.
+## Cadre Sport / Habitudes
 
-Le client HTTP et les types de métriques réutilisables sont dans `frontend/src/platform/integrations/`. Les composants de configuration et saisie restent propres à Suivi.
+`shared/ui/ApplicationNavigation` fournit `ApplicationSidebar` et `ApplicationTopbar`, avec navigation mobile accessible via des propriétés. Le footer utilise `platform/auth/ApplicationFooter`. Sport et Habitudes l’utilisent ; leurs gardes, données et menus du compte restent dans les Pages. Le CSS commun suit les tokens `--ui-*`. Habitudes compose calendrier mensuel/annuel navigable au clavier, saisie guidée et recherche de métriques/options. `platform/useApiResource` annule les lectures démontées et ignore les mutations terminées après démontage ; les brouillons restent transitoires et les écritures utilisent la version serveur.
+
+Le client HTTP et les types de métriques réutilisables sont dans `frontend/src/platform/integrations/`. Les composants de configuration et saisie restent propres à Habitudes.
 
 ### Badge et réussites
 
@@ -124,3 +126,7 @@ Sur mobile, les noms longs d’application sont tronqués visuellement dans le f
 `pages/HomePage` compose navigation commune, `ApplicationCarousel` (cartes existantes, ligne unique, défilement tactile, boutons et flèches/Début/Fin) et carte de conversation. Aucun appel de chat sur le Dashboard. Le shell navigue vers le chemin du manifeste et transmet le texte uniquement en mémoire à `apps/life_ai/Page`. Après chargement des réglages, la Page consomme l’intention et crée/envoie une conversation avec son UUID ; retour, rechargement et React StrictMode ne la relancent pas. Une saisie modifiée pendant le chargement annule l’envoi automatique. Configuration absente ou refus avant admission : brouillon conservé. Session expirée, désactivation ou sortie : aucune intention privée conservée dans le shell.
 
 Les traductions de conversation restent dans `apps/life_ai/locales`, les libellés de fournisseur et contrats de snippets partagés dans le socle. Les Pages reçoivent `ApplicationPageProps`, même si elles ignorent ses champs.
+
+## Identité du store
+
+`shared/ui/ApplicationMark.tsx` dessine les icônes de marque selon la clé `icon` du catalogue existant, avec repli générique pour une clé inconnue. Ce composant ne contient ni nom, ni description, ni route. Les icônes d’action restent dans `Icon`. Les tokens de couleur des marques sont dans `shared/styles/application-mark.css`, les styles de contenu du store dans `pages/library.css`. Les titres et descriptions restent fournis par les manifestes backend. Recherche et filtre de bibliothèque sont transitoires ; toutes les activations utilisent l’API commune.

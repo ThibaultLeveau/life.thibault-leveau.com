@@ -101,17 +101,19 @@ Task-sync tests deliberately hold write responses: multiple actions must render 
 
 No schema/API/recurrence/history changes accompany synchronization. Existing ownership/CSRF/backup/disable tests remain. Task-drag-input covers repeated Enter creation and focus with delayed writes, date errors, title/body dragging, empty sections/cells, cross-workspace drops, API dates/history, off-target drops/Escape/errors. Rectangle selection starts from background; touch scroll/long-hold tests remain.
 
-## Tracking and cross-app metrics {#suivi-et-metriques-inter-applications}
+<a id="tracking-and-cross-app-metrics-suivi-et-metriques-inter-applications"></a>
 
-Integration tests cover local/DST windows, net task completions/undo/manual reschedule/owner filters/disabled sources, Sport aggregations and missing observations. Tracking tests cover periods/strict types/scores/XP/versions/dated definitions/snapshots/archive/reenable/errors/SQL protections. Architecture validates optional providers/shared frame; activation tests enumerate the entire router.
+## Habit Tracker and cross-app metrics {#suivi-et-metriques-inter-applications}
 
-Tracking browser tests cover real API/UI empty/error states, zero/No/corrections, keyboard calendar at 320/390/1440 px, month/year, sources/settings/archive/restore/English/dark. Restore compares all five tables; captures use synthetic data only.
+Integration tests cover local/DST windows, net task completions/undo/manual reschedule/owner filters/disabled sources, Sport aggregations and missing observations. Habit Tracker tests cover periods/strict types/scores/XP/versions/dated definitions/snapshots/archive/reenable/errors/SQL protections. Architecture validates optional providers/shared frame; activation tests enumerate the entire router.
+
+Habit Tracker browser tests cover real API/UI empty/error states, zero/No/corrections, keyboard calendar at 320/390/1440 px, month/year, sources/settings/archive/restore/English/dark. Restore compares all five tables; captures use synthetic data only.
 
 Progression tests cover scales/levels/quests, concurrency/owners/calendars/DST/vacations/backfill, immutable journals and loss refusal, plus provider contracts. Browser flows cover live badge, keyboard panel, wall/filter/settings/draft/error/expiry and FR/EN/themes/320 px. Container acceptance imports twice idempotently, compares four tables and immutable rewards. Old-migration fixtures disable new attribution to isolate old invariants; 0010 tests use real rewards.
 
 ## OKR Goals {#objectifs-okr}
 
-HTTP tests cover progressive detail, parents, month boundaries/leap dates, rising/falling results, order/concurrency, quarter closure timezone, snapshots/reopen/unique rewards, owner/activation/archives/SQL/migration/loss refusal. Common tests cover routes/manifests/providers/translations/quests. Browser tests cover guided API/UI flow, board/retrospective/Tracking, drafts/errors/mobile/keyboard. Shared navigation includes OKR. Restore compares three tables and immutable events. Publication tests use an isolated account.
+HTTP tests cover progressive detail, parents, month boundaries/leap dates, rising/falling results, order/concurrency, quarter closure timezone, snapshots/reopen/unique rewards, owner/activation/archives/SQL/migration/loss refusal. Common tests cover routes/manifests/providers/translations/quests. Browser tests cover guided API/UI flow, board/retrospective/Habit Tracker, drafts/errors/mobile/keyboard. Shared navigation includes OKR. Restore compares three tables and immutable events. Publication tests use an isolated account.
 
 `okr-tree.spec.ts` covers hierarchy, archived context, search, paginated branches, drafts and focus restoration. It also checks 188 × 58 px nodes, local horizontal keyboard/touch scrolling, the compact home list and kanban, preserved filters, API moves and 320 px/desktop layouts in FR/EN and light/dark/system themes. `LIFE_DOCS_ONLY=okr make docs-screenshots` regenerates only OKR screenshots using disposable accounts.
 
@@ -178,11 +180,11 @@ Card regressions also check zero/one task at 320 px without count or expansion, 
 
 ### Wealth provider audit
 
-`test_wealth_integrations.py` verifies first confirmations, concurrent idempotency, empty reports, immutable corrections, confirmation timezones, balance samples, owner isolation, disabled sources, Tracking snapshots, usage days and explicit history import. Life AI tests verify preview rollback and confirmation without duplicate XP. Browser suites cover the shared badge, quest wall, source picker, settings and Wealth cards in FR/EN, all themes and 320/1440 px.
+`test_wealth_integrations.py` verifies first confirmations, concurrent idempotency, empty reports, immutable corrections, confirmation timezones, balance samples, owner isolation, disabled sources, Habit Tracker snapshots, usage days and explicit history import. Life AI tests verify preview rollback and confirmation without duplicate XP. Browser suites cover the shared badge, quest wall, source picker, settings and Wealth cards in FR/EN, all themes and 320/1440 px.
 
 Shared `navigation.spec.ts` and `progression.spec.ts` suites include Wealth alongside the other applications when comparing navigation, badge dimensions, footer, preferences, documentation, sign-out and calendar behavior.
 
-`LIFE_DOCS_ONLY=wealth make docs-screenshots` regenerates only Wealth captures. The Life AI capture uses real Wealth API data and a simulated conversation receipt, without a paid provider call. These captures prove rendering, not model response quality. The container restoration suite compares Wealth and progression tables plus Tracking snapshots.
+`LIFE_DOCS_ONLY=wealth make docs-screenshots` regenerates only Wealth captures. The Life AI capture uses real Wealth API data and a simulated conversation receipt, without a paid provider call. These captures prove rendering, not model response quality. The container restoration suite compares Wealth and progression tables plus Habit Tracker snapshots.
 
 ## Shopping finish and interface
 

@@ -1,8 +1,10 @@
-# Recipes & Shopping Lists
+<a id="recipes-shopping-lists"></a>
+
+# Cooking Planner
 
 [Guide français](../recipes.md) · [API reference](recipes-api.md)
 
-Enable **Recipes & Shopping Lists** in the LifeOS library and open `/recipes`. It uses your shared session, language, theme and navigation. It starts disabled; disabling it preserves every record, date and reward.
+Enable **Cooking Planner** in the LifeOS library and open `/recipes`. It uses your shared session, language, theme and navigation. It starts disabled; disabling it preserves every record, date and reward.
 
 ## Save and scale a recipe
 
@@ -84,13 +86,15 @@ Build a template manually from **My templates → New template**, or choose **Ac
 
 *Template: prepare essentials and create a fresh independent list.*
 
-## Tracking and rewards
+<a id="tracking-and-rewards"></a>
 
-The shared badge shows your level, title, streak and nearby quests. **Tracking → Achievements** includes **60 Recipes quests**: recipes saved, lists completed, distinct list/recipe imports, non-empty templates, active days and streaks, with ten milestones per family.
+## Habit Tracker and rewards
 
-First confirmations earn 25 XP per recipe, 50 XP per fully purchased list, 5 XP per list/recipe import pair and 15 XP per non-empty template. Editing, rechecking, reopening, repeated imports into the same list, archiving and re-enabling never multiply rewards. Separate recipes, templates and lists have independent identities. Quest bonuses, usage-day schedules and holidays use the existing progression settings. The badge works even when Tracking is disabled.
+The shared badge shows your level, title, streak and nearby quests. **Habit Tracker → Achievements** includes **60 Recipes quests**: recipes saved, lists completed, distinct list/recipe imports, non-empty templates, active days and streaks, with ten milestones per family.
 
-Four historical metrics are available to Tracking: recipes saved, shopping lists completed, recipes used for shopping and templates prepared. They count first actions in the requested period and timezone, including archives. Disabling Recipes blocks new evaluations while preserving saved Tracking snapshots.
+First confirmations earn 25 XP per recipe, 50 XP per fully purchased list, 5 XP per list/recipe import pair and 15 XP per non-empty template. Editing, rechecking, reopening, repeated imports into the same list, archiving and re-enabling never multiply rewards. Separate recipes, templates and lists have independent identities. Quest bonuses, usage-day schedules and holidays use the existing progression settings. The badge works even when Habit Tracker is disabled.
+
+Four historical metrics are available to Habit Tracker: recipes saved, shopping lists completed, recipes used for shopping and templates prepared. They count first actions in the requested period and timezone, including archives. Disabling Recipes blocks new evaluations while preserving saved Habit Tracker snapshots.
 
 ## Limits and preservation
 
