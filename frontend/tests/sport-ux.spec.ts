@@ -641,6 +641,9 @@ test("Sport UX : contexte explicite et erreur de préférence sans changement de
   await page.getByLabel("Style du programme").selectOption("standard");
   await expect(page.locator(".sport-hyrox-brand")).toHaveCount(0);
   await page.getByRole("button", { name: "Enregistrer le programme" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Programmes", exact: true }),
+  ).toBeVisible();
   expect(
     (await read<Workout>(page, `/sport/workouts/${source.id}`)).context,
   ).toBe("standard");
