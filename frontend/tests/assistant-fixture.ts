@@ -25,7 +25,7 @@ const english = [
   "OKR Goals",
   "Cooking Planner",
 ];
-const icons = ["check", "dumbbell", "activity", "flag", "cart"];
+const icons = ["check", "dumbbell", "calendar", "flag", "book"];
 export const exampleSnippets: Snippet[] = ids.map((id, i) => ({
   id: `snippet-${id}`,
   application_id: id,
@@ -208,15 +208,19 @@ export async function fixture(page: Page) {
     }
     if (path === "/applications")
       return json(
-        [...ids, "life_ai"].map((id, i) => ({
-          id,
-          name: (session.locale === "en" ? english : names)[i] ?? "Life AI",
-          description: "",
-          icon: icons[i] ?? "sparkles",
-          path: id === "life_ai" ? "/ai" : `/${id}`,
-          enabled: !disabled.has(id),
-          updated_at: now,
-        })),
+        [...ids, "life_ai"]
+          .map((id, i) => ({
+            id,
+            name: (session.locale === "en" ? english : names)[i] ?? "Life AI",
+            description: "",
+            icon: icons[i] ?? "sparkles",
+            path: id === "life_ai" ? "/ai" : `/${id}`,
+            enabled: !disabled.has(id),
+            updated_at: now,
+          }))
+          .sort(
+            (a, b) => Number(b.id === "life_ai") - Number(a.id === "life_ai"),
+          ),
       );
     if (path === "/progression/settings")
       return json({

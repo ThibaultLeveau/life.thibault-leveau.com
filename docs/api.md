@@ -22,6 +22,8 @@ Swagger montre les contrats, mais le navigateur ne peut pas définir lui-même u
 
 ## Bibliothèque et activation
 
+Le catalogue `GET /api/v1/applications` est ordonné par le registre : **Life AI en premier**, puis les autres applications. L’accueil et le sélecteur utilisent cet ordre et les métadonnées retournées, en filtrant `enabled=true`. La recherche du sélecteur est un filtre de présentation transitoire sur ce catalogue ; aucun nouvel endpoint, préférence persistante ou changement de schéma.
+
 | Méthode et chemin sous `/api/v1` | Contrat |
 | --- | --- |
 | `GET /applications` | Liste ordonnée des applications disponibles et de l’état du compte connecté |

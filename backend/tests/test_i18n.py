@@ -94,7 +94,7 @@ def test_anonymous_negotiation_and_authenticated_precedence(client, app):
     language(client, "en")
     result = client.get("/api/v1/applications", headers={"Accept-Language": "fr"})
     assert result.headers["content-language"] == "en"
-    assert result.json()[0]["name"] == "Tasks"
+    assert next(a for a in result.json() if a["id"] == "tasks")["name"] == "Tasks"
     error = client.get("/api/v1/workspaces/00000000-0000-0000-0000-000000000000")
     assert error.status_code == 404
     assert error.json()["detail"] == "Workspace not found."
@@ -322,7 +322,14 @@ def test_language_isolation_under_concurrent_requests(client, app):
 
         def read(connection, name):
             for _ in range(8):
-                assert connection.get("/api/v1/applications").json()[0]["name"] == name
+                assert (
+                    next(
+                        a
+                        for a in connection.get("/api/v1/applications").json()
+                        if a["id"] == "tasks"
+                    )["name"]
+                    == name
+                )
 
         with ThreadPoolExecutor(max_workers=2) as pool:
             requests = [pool.submit(read, client, "Tasks"), pool.submit(read, bob, "Tâches")]

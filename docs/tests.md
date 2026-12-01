@@ -208,6 +208,10 @@ Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Pat
 
 `LIFE_DOCS_ONLY=wealth make docs-screenshots` régénère seulement les captures Patrimoine. La capture Life AI utilise les données réelles de l’API Patrimoine et un reçu de conversation simulé, sans appel fournisseur payant. Ces captures prouvent le rendu, pas la qualité de réponse du modèle. La recette conteneur compare les tables Patrimoine/progression et les instantanés Habitudes restaurés.
 
+## Navigation rapide du Dashboard
+
+`frontend/tests/dashboard.spec.ts` couvre le sélecteur avec 66 applications synthétiques : ordre Life AI, noms/descriptions sans accents, sans résultat, clavier/focus, catalogue actualisé, désactivation, brouillon et expiration. La matrice FR/EN, clair/sombre/système, 1440/320 px contrôle la rangée et le dialogue. `LIFE_DOCS_ONLY=dashboard make docs-screenshots` régénère les captures réelles de l’accueil, du sélecteur (bureau/mobile) et de la bibliothèque sur une base jetable. Les claviers virtuels physiques iOS/Android ne sont pas simulés par ces captures.
+
 ## Fin des courses et interface
 
 `test_recipes.py` couvre fin/archive atomiques, réouverture/restauration, idempotence, versions périmées, archives manuelles et migration conservant historique, achats et XP. `recipes.spec.ts` vérifie la parité API/interface réelle et FR/EN clair/sombre/système à 320 px et sur ordinateur. `LIFE_DOCS_ONLY=shopping make docs-screenshots` régénère les captures courses sur comptes jetables via `capture-shopping.mjs`. Renseigner `LD_LIBRARY_PATH` vers les bibliothèques Chromium si nécessaire sur l’hôte. Les viewports navigateur ne remplacent pas une vérification physique des claviers iOS/Android.

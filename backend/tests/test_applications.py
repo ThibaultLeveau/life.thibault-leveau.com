@@ -36,12 +36,12 @@ def test_catalogue_defaults_and_idempotence(client, engine):
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     assert [(a["id"], a["enabled"]) for a in response.json()] == [
+        ("life_ai", False),
         ("tasks", True),
         ("sport", False),
         ("tracking", False),
         ("okr", False),
         ("recipes", False),
-        ("life_ai", False),
         ("wealth", False),
     ]
     assert response.json()[0]["updated_at"] is None
@@ -85,11 +85,15 @@ def test_activation_auth_validation_and_owner_isolation(client, app):
         )
         assert result.status_code == 200
         bob.headers["X-CSRF-Token"] = result.json()["csrf_token"]
-        assert bob.get("/api/v1/applications").json()[0]["enabled"]
+        assert next(a for a in bob.get("/api/v1/applications").json() if a["id"] == "tasks")[
+            "enabled"
+        ]
         assert bob.get("/api/v1/tasks").status_code == 200
         toggle(bob, False)
         toggle(bob, True)
-    assert not client.get("/api/v1/applications").json()[0]["enabled"]
+    assert not next(a for a in client.get("/api/v1/applications").json() if a["id"] == "tasks")[
+        "enabled"
+    ]
 
 
 def test_every_registered_business_route_is_guarded(client):
@@ -140,14 +144,18 @@ def test_activation_migration_preserves_existing_data_and_refuses_loss(client, e
         config.attributes["connection"] = connection
         command.downgrade(config, "0004_recurrence")
         command.upgrade(config, "head")
-    assert client.get("/api/v1/applications").json()[0]["enabled"]
+    assert next(a for a in client.get("/api/v1/applications").json() if a["id"] == "tasks")[
+        "enabled"
+    ]
     assert client.get(f"/api/v1/tasks/{item['id']}").json() == item
     assert history(client, item) == events
     toggle(client, False)
     with pytest.raises(RuntimeError, match="Activations présentes"), engine.begin() as connection:
         config.attributes["connection"] = connection
         command.downgrade(config, "0004_recurrence")
-    assert not client.get("/api/v1/applications").json()[0]["enabled"]
+    assert not next(a for a in client.get("/api/v1/applications").json() if a["id"] == "tasks")[
+        "enabled"
+    ]
 
 
 def test_activation_database_constraints(client, engine):
