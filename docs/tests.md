@@ -215,3 +215,7 @@ Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Pat
 ## Fin des courses et interface
 
 `test_recipes.py` couvre fin/archive atomiques, réouverture/restauration, idempotence, versions périmées, archives manuelles et migration conservant historique, achats et XP. `recipes.spec.ts` vérifie la parité API/interface réelle et FR/EN clair/sombre/système à 320 px et sur ordinateur. `LIFE_DOCS_ONLY=shopping make docs-screenshots` régénère les captures courses sur comptes jetables via `capture-shopping.mjs`. Renseigner `LD_LIBRARY_PATH` vers les bibliothèques Chromium si nécessaire sur l’hôte. Les viewports navigateur ne remplacent pas une vérification physique des claviers iOS/Android.
+
+## Interface Habitudes
+
+Les parcours `tracking-design.spec.ts` contrôlent Habitudes en FR/EN, clair/sombre/système, de 320 à 1440 px : plusieurs cartes dans le premier écran mobile, calendrier compact avec cibles de 44 px, absence de débordement, navigation clavier et saisie zéro/Non conservée via API. `LIFE_DOCS_ONLY=tracking make docs-screenshots` régénère ses captures FR/EN sur des comptes fictifs isolés.

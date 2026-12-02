@@ -1,5 +1,5 @@
 import { ApplicationMark } from "../../../shared/ui/ApplicationMark";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { tr, formatLocale, type MessageKey } from "../../../shared/i18n";
 import { Icon, type IconName } from "../../../shared/ui/Icon";
 import { ErrorMessage } from "../../../shared/ui/Dialog";
@@ -37,18 +37,31 @@ function ResourceState({
 }
 export function AchievementsView({ revision }: { revision: number }) {
   const live = useProgressionRevision();
+  const picker = useRef<HTMLDivElement>(null);
   const result = useApiResource(progressionApi.all, [revision, live]);
   const [selected, setSelected] = useState(
     () => new URLSearchParams(location.search).get("application") ?? "tracking",
   );
   const app =
     result.data?.find((a) => a.application_id === selected) ?? result.data?.[0];
+  useEffect(() => {
+    const container = picker.current;
+    const selected = container?.querySelector<HTMLElement>(
+      '[aria-pressed="true"]',
+    );
+    if (!container || !selected) return;
+    const parent = container.getBoundingClientRect();
+    const child = selected.getBoundingClientRect();
+    if (child.left < parent.left || child.right > parent.right)
+      container.scrollLeft += child.left - parent.left - 3;
+  }, [app?.application_id]);
   return (
     <div className="progression-achievements">
       <ResourceState {...result} />
       {result.data && (
         <>
           <div
+            ref={picker}
             className="progression-app-picker"
             role="group"
             aria-label={tr("progression_name")}

@@ -6,6 +6,16 @@
 
 Enable **Habit Tracker** in the library, then open `/tracking`. It shares Sport’s navigation, account, language and appearance. It starts disabled; disabling preserves definitions, entries, settings and history.
 
+## Designed for your daily rhythm
+
+The amethyst identity and Habit Tracker logo match the LifeOS Dashboard and Store. Shared navigation stays consistent across applications. **Today** cards bring together the name, period, score and action; the ring summarises completed daily trackers. On mobile, **+** opens “Create a tracker” and compact cards keep several habits in view. Light, dark and system themes remain available.
+
+![Today on mobile: several habits and their actions in view.](../assets/screenshots/en/tracking-today-mobile.png){ loading=lazy width="390" }
+
+On small screens, calendar cells show the day, score and entry state. Scores are out of 10, as indicated in the legend; the denominator and completion count are not repeated in each cell. Select a day to see its score, filled fields, completion percentage and trackers below the grid. Day targets remain at least 44 px wide, including at a 320 px viewport, without horizontal page scrolling.
+
+![Guided mobile entry: one field at a time with explicit saving.](../assets/screenshots/en/tracking-entry-mobile.png){ loading=lazy width="390" }
+
 ## Build a tracker
 
 Choose **My trackers → Create a tracker**, a first day, a time zone and a daily, weekly, monthly or yearly frequency. Weeks start on Monday; months and years use calendar boundaries. An IANA time zone such as `Europe/Paris` handles daylight saving changes. App settings define the dashboard’s day and the default time zone of new trackers.
@@ -45,6 +55,8 @@ The month grid shows goal scores from red through amber to green, independently 
 Longer periods have a separate section and do not colour every day as complete. Daily scores combine the goals scheduled for that day. With no scored answer, the score is unknown. Missing required answers contribute a provisional zero; optional unanswered goals are excluded. Ten is reserved for goals actually achieved.
 
 Statistics show numeric/boolean trends and a data table, with an average across scored entries and a completion rate across all four frequencies. The selected period includes unfinished current periods. You can explore a Tasks or Sport activity metric for the same date range.
+
+On mobile, Achievements uses a horizontally scrolling application picker, a compact level card and side-by-side streak counters to bring the quest wall closer.
 
 Achievements provide 60 quests per application, increasing level costs up to 100, ten titles and an immutable points journal. The shared badge shows your level, title and streak. Choose usage days for each application and global vacation periods in Settings. See the [complete achievements guide](progression.md) for scoring, corrections and historical imports.
 

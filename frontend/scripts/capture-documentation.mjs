@@ -1,4 +1,5 @@
 // Real screenshots of synthetic accounts. Run via scripts/capture-documentation.sh.
+import { captureTracking } from './capture-tracking.mjs';
 import { captureShopping } from './capture-shopping.mjs';
 import { captureWealth } from './capture-wealth.mjs';
 import { chromium, expect } from '@playwright/test';
@@ -51,6 +52,10 @@ try {
     await api('PUT', '/preferences', { locale, theme: 'light' });
     for (const id of ['tasks', 'sport', 'tracking', 'okr', 'recipes', 'life_ai'])
       await api('PUT', `/applications/${id}`, { enabled: true });
+    if (process.env.LIFE_DOCS_ONLY === 'tracking') {
+      await captureTracking({api, page, capture, t, today});
+      await context.close(); continue;
+    }
     if (process.env.LIFE_DOCS_ONLY === 'wealth') {
       await captureWealth({api, page, capture, t, today});
       await context.close(); continue;
@@ -184,13 +189,7 @@ try {
     await capture('sport-catalogue', '/sport?tab=exercises');
     await capture('sport-measurements', '/sport?tab=measurements');
     await capture('sport-statistics', '/sport?tab=statistics');
-    await capture('tracking-today', '/tracking');
-    await capture('tracking-editor', `/tracking?tab=trackers&edit=${data.tracker.id}`);
-    await capture('tracking-calendar', '/tracking?tab=calendar');
-    await capture('tracking-statistics', '/tracking?tab=statistics', async () => {
-      await page.getByRole('combobox', { name: t('Mes suivis', 'My trackers'), exact: true }).selectOption(data.tracker.id);
-      await page.waitForLoadState('networkidle');
-    });
+    if (!onlyOkr) await captureTracking({api, page, capture, t, today});
     await capture('okr-horizons', '/okr');
     await capture('okr-editor', `/okr?edit=${data.goal.id}`);
     await capture('okr-board', '/okr?tab=quarter');
@@ -207,7 +206,6 @@ try {
     await capture('general-navigation-mobile', '/sport', async () => {
       await page.getByRole('button', { name: t('Ouvrir la navigation', 'Open navigation'), exact: true }).click();
     });
-    await capture('tracking-calendar-mobile', '/tracking?tab=calendar');
     await page.setViewportSize({ width: 320, height: 844 });
     await capture('okr-tree-mobile', '/okr?tab=tree');
     await capture('okr-list-mobile', '/okr');

@@ -393,6 +393,16 @@ test("Habitudes : choisir une mesure filtrée, aperçu, sauvegarde et source dé
     .getByRole("button", { name: "Depuis une application", exact: true })
     .click();
   const picker = page.getByRole("dialog", { name: "Relier une application" });
+  await expect(
+    picker
+      .getByRole("button", { name: /^Tâches/ })
+      .locator('[data-mark="check"]'),
+  ).toBeVisible();
+  await expect(
+    picker
+      .getByRole("button", { name: /^Sport/ })
+      .locator('[data-mark="dumbbell"]'),
+  ).toBeVisible();
   await picker.getByRole("button", { name: /^Tâches/ }).click();
   await picker
     .getByRole("searchbox", { name: "Rechercher une mesure" })

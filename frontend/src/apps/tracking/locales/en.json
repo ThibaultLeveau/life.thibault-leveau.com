@@ -160,6 +160,7 @@
   "goal_value": "Goal: {{goal}}",
   "complete_hint": "Fill in every required field. Zero and No are valid answers.",
   "saved_step": "Step saved",
+  "calendar_score_key": "Scores out of 10 · select a day for details",
   "month_view": "Month",
   "year_view": "Year",
   "previous_month": "Previous month",
