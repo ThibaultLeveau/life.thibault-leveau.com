@@ -38,6 +38,7 @@ export function TaskActions({
   today,
   busy,
   children,
+  summary,
   onEdit,
   archived = false,
 }: {
@@ -46,6 +47,7 @@ export function TaskActions({
   today: string;
   busy: boolean;
   children: ReactNode;
+  summary?: ReactNode;
   onEdit: (task: Task) => void;
   archived?: boolean;
 }) {
@@ -210,27 +212,30 @@ export function TaskActions({
           }
         }}
       >
-        <div className="selection-entry">
-          {selecting && (
+        <div className="task-list-heading">
+          {summary}
+          <div className="selection-entry">
+            {selecting && (
+              <button
+                className="text-button"
+                onClick={() => choose(new Set(tasks.map((t) => t.id)))}
+              >
+                {tr("select_all_results", { count: tasks.length })}
+              </button>
+            )}
             <button
               className="text-button"
-              onClick={() => choose(new Set(tasks.map((t) => t.id)))}
+              disabled={busy || !tasks.length}
+              aria-pressed={selecting}
+              onClick={() => {
+                if (selecting) clear();
+                else setSelecting(true);
+              }}
             >
-              {tr("select_all_results", { count: tasks.length })}
+              <Icon name="select" size={16} />
+              {selecting ? tr("exit_selection") : tr("select")}
             </button>
-          )}
-          <button
-            className="text-button"
-            disabled={busy || !tasks.length}
-            aria-pressed={selecting}
-            onClick={() => {
-              if (selecting) clear();
-              else setSelecting(true);
-            }}
-          >
-            <Icon name="select" size={16} />
-            {selecting ? tr("exit_selection") : tr("select")}
-          </button>
+          </div>
         </div>
         <div
           ref={root}

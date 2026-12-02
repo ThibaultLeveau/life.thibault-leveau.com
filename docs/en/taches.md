@@ -4,6 +4,24 @@ Navigation shares its design with Sport. The footer contains the library, Tasks 
 
 Tasks is enabled by default in LifeOS. Open it from Home or enable it again in the [library](applications.md). Disabling Tasks blocks access without changing your records or history.
 
+
+## A compact desktop and mobile interface
+
+Tasks uses the same green logo as the Dashboard and library, with a compact identity, readable titles and grouped controls. Navigation and the footer remain shared across LifeOS.
+
+- **New task** is in the heading; its mobile **+** button keeps an accessible name.
+- In a workspace, **List / Board**, search, filters and **Show** share a compact toolbar. **Import tasks** is inside **Show**, alongside sorting, density and section configuration.
+- In **Upcoming**, the four periods stay on one row. **Custom** opens the custom period; **Search and filter** also contains **Include overdue tasks** and **Show completed tasks**. The API still saves these preferences.
+- The count and selection share one row. Metadata uses the task width; long workspace paths are visually shortened and remain accessible. The board scrolls within its own area without widening the page.
+
+Actions, filters, archives, moves and data keep their [existing APIs](api.md). No new persistent setting, storage or migration. Touch targets remain 44 px, with keyboard access and draft protection preserved.
+
+![Compact agenda at 320 px.](../assets/screenshots/en/tasks-agenda-mobile.png){ loading=lazy }
+
+![Mobile list.](../assets/screenshots/en/tasks-list-mobile.png){ loading=lazy }
+
+![Mobile board in dark mode.](../assets/screenshots/en/tasks-board-mobile.png){ loading=lazy }
+
 ## Immediate interactions
 
 Checking a task shows a short confirmation animation immediately. You can check another task without waiting. Creation, editing, moving, duplication, archiving/restoring, bulk actions and settings also update immediately while saving in the background. Lists, the board and **Upcoming** remain available; the status above the view shows pending saves.
@@ -130,7 +148,7 @@ Preferences are grouped in [General settings](settings.md). An application’s S
 
 ## Importing multiple tasks
 
-In a workspace, choose **Import tasks**. Paste one task per line (blank lines are ignored), or select JSON and paste an array of objects containing `title` and other [API creation fields](api.md#task-import). Optionally select a section. Imports accept 1–100 tasks and the paste field accepts 200,000 characters. Titles are literal: “tomorrow” stays in the title; use JSON `due_date` and `recurrence` to schedule tasks.
+In a workspace, choose **Show → Import tasks**. Paste one task per line (blank lines are ignored), or select JSON and paste an array of objects containing `title` and other [API creation fields](api.md#task-import). Optionally select a section. Imports accept 1–100 tasks and the paste field accepts 200,000 characters. Titles are literal: “tomorrow” stays in the title; use JSON `due_date` and `recurrence` to schedule tasks.
 
 **Review import** shows the destination, count and every entry; **Edit batch** returns to editing before confirmation. An explicit JSON `section_id` overrides the selected section; `workspace_id`, if supplied, must match the displayed workspace. Server validation remains authoritative for dates, statuses, labels and references. An invalid task cancels the entire batch; the draft remains available for correction. Identical titles create separate tasks. Imports are never automatically retried after network errors: check the task list before trying again if the response was lost.
 

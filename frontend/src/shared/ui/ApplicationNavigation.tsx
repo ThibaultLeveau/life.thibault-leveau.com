@@ -146,7 +146,7 @@ export function ApplicationSidebar({
           </button>
         </div>
         <div className="application-sidebar-label">
-          <ApplicationMark icon={icon} size={24} />
+          <ApplicationMark icon={icon} size={32} />
           {name}
         </div>
         <div className="application-sidebar-links">{children}</div>

@@ -570,7 +570,7 @@ test("rectangle : défilement aux bords, annulation, Ctrl-clic et menu borné", 
   const bounds = (await menu.boundingBox())!;
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(1200);
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(800);
-  await page.getByRole("heading", { name: `# ${space.name}` }).click();
+  await page.getByRole("heading", { name: space.name }).click();
   await expect(menu).toHaveCount(0);
   await page.setViewportSize({ width: 800, height: 180 });
   await row(page, tasks[0]).scrollIntoViewIfNeeded();

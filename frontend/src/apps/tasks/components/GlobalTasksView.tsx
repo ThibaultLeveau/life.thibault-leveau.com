@@ -4,6 +4,7 @@ import { activeTasks } from "../optimistic";
 import { useTaskSync } from "../useTaskSync";
 import { workspaceTree } from "../workspaceTree";
 import type { Task } from "../types";
+import { TaskHeading } from "./TaskHeading";
 import { TaskActions } from "./TaskActions";
 import { TaskFilterDisclosure } from "./TaskFilterDisclosure";
 import { TaskContents } from "./TaskContents";
@@ -136,20 +137,22 @@ export function GlobalTasksView({
   }
   return (
     <div className="global-tasks-view">
-      <div className="workspace-heading">
-        <div>
-          <h1>{title}</h1>
-          {mode === "search" && (
-            <p className="workspace-description">{tr("global_search_hint")}</p>
-          )}
-        </div>
+      <TaskHeading
+        title={title}
+        description={mode === "search" ? tr("global_search_hint") : undefined}
+      >
         {!archived && (
-          <button className="primary-button" onClick={onCreate}>
+          <button
+            className="primary-button task-create"
+            onClick={onCreate}
+            aria-label={tr("new_task")}
+            title={tr("new_task")}
+          >
             <Icon name="plus" />
-            {tr("new_task")}
+            <span>{tr("new_task")}</span>
           </button>
         )}
-      </div>
+      </TaskHeading>
       <TaskFilterDisclosure
         alwaysOpen={mode === "search"}
         active={[search, spaceId, priority, labelId].filter(Boolean).length}
@@ -246,9 +249,6 @@ export function GlobalTasksView({
         </div>
       </TaskFilterDisclosure>
       <CompletionNotice completion={completion} />
-      <div className="task-summary" role="status">
-        {tr("result_count", { count: items.length })}
-      </div>
       {!items.length && (
         <p className="empty-filter">
           {tr(
@@ -259,6 +259,11 @@ export function GlobalTasksView({
         </p>
       )}
       <TaskActions
+        summary={
+          <div className="task-summary" role="status">
+            {tr("result_count", { count: items.length })}
+          </div>
+        }
         tasks={items}
         workspaces={workspaces}
         today={today}
@@ -288,9 +293,11 @@ export function GlobalTasksView({
                   className="agenda-task-context"
                   onClick={() => onWorkspace(task.workspace_id)}
                 >
-                  {paths.get(task.workspace_id)}
-                  {task.section_id &&
-                    ` / ${data.sections.find((section) => section.id === task.section_id)?.name ?? "…"}`}
+                  <span className="agenda-context-path">
+                    {paths.get(task.workspace_id)}
+                    {task.section_id &&
+                      ` / ${data.sections.find((section) => section.id === task.section_id)?.name ?? "…"}`}
+                  </span>
                 </button>
               }
             />

@@ -8,6 +8,8 @@ React, TypeScript and Vite retain the existing toolchain. `App.tsx` assembles sh
 
 Tables use semantic column headers and a focusable, localized scrolling region with existing theme tokens. The original API `content` stays unchanged in PostgreSQL: streaming and history use the same renderer, with no new setting, dependency, migration or backup procedure. `assistant.spec.ts` covers rendering, malformed input, SSE chunks, security, FR/EN themes, keyboard scrolling and 320 px layout.
 
+Application identity uses `ApplicationMark` at 32 px in shared navigation, with a sentence-case name and an active green state from LifeOS tokens. Tasks reuses the same mark in `TaskHeading`; content styles remain in `apps/tasks/styles.css`. Secondary actions are grouped without changing API contracts or platform responsibilities.
+
 ## Shared application navigation {#navigation-commune-des-applications}
 
 Tasks, Sport, Habit Tracker, OKR and Recipes compose `ApplicationSidebar` and `ApplicationTopbar` from `shared/ui/ApplicationNavigation.tsx`. `shared/styles/navigation.css` owns styling: 252 px desktop sidebar, 66 px top bar (64 px mobile), identical links and visual states. Applications supply name, icon, breadcrumb and business links without overriding the frame.

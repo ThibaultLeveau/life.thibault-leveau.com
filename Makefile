@@ -27,6 +27,7 @@ check:
 	uv run ruff format --check backend scripts/documentation.py scripts/test-assistant-sources.py
 	npm --prefix frontend run typecheck
 	node --check frontend/scripts/capture-documentation.mjs
+	node --check frontend/scripts/capture-tasks.mjs
 	node --check frontend/scripts/capture-wealth.mjs
 	node --check frontend/scripts/capture-sport.mjs
 	node --check frontend/scripts/capture-shopping.mjs

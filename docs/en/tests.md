@@ -199,3 +199,7 @@ Shared `navigation.spec.ts` and `progression.spec.ts` suites include Wealth alon
 ## Sport visual identity
 
 Sport visual polish (#131) uses the Sport mobile density matrix without loosening density thresholds: common logo, filtered card width, FR/EN and system/light/dark themes. The rest journey checks hiding the idle timer, focus return, the catalogue reminder and resuming training. `LIFE_DOCS_ONLY=sport make docs-screenshots` regenerates Sport captures on synthetic accounts, with multiple classic/HYROX programs and a dark 320 px screen.
+
+## Tasks density and visual identity
+
+`tasks-branding.spec.ts` checks agenda, list and board at 1440, 800, 390 and 320 px in FR/EN and light/dark/system themes: shared logo, two complete simple tasks visible on a small phone, no page overflow, independent 44 px targets checked with centre hit-testing, persisted filters, editing and completion through the API. Existing scenarios cover import, keyboard, selection, dragging and shared navigation. `LIFE_DOCS_ONLY=tasks make docs-screenshots` regenerates eight captures per language on synthetic accounts (desktop and mobile, including a dark board). Chromium emulation is not a physical phone test.

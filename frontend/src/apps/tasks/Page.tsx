@@ -1,3 +1,4 @@
+import { TaskHeading } from "./components/TaskHeading";
 import { ProgressionBadge } from "../../platform/progression/ProgressionBadge";
 import { tr } from "./i18n";
 import { tr as common } from "../../shared/i18n";
@@ -227,7 +228,10 @@ function TasksPage() {
         event.preventDefault();
         searchTasks();
       }
-      if (event.key === "Escape") {
+      if (
+        event.key === "Escape" &&
+        !document.querySelector('dialog[open], [role="dialog"]')
+      ) {
         setSidebarOpen(false);
         setShowFilters(false);
         setShowDisplay(false);
@@ -588,23 +592,23 @@ function TasksPage() {
                   })()}
                 </nav>
               )}
-              <div className="workspace-heading">
-                <div>
-                  <p className="eyebrow">{tr("your_space_your_pace")}</p>
-                  <h1>
-                    <span
-                      className="heading-hash"
-                      style={{ color: workspace.color }}
-                    >
-                      #
-                    </span>
-                    {workspace.name}
-                  </h1>
-                  <p className="workspace-description">
-                    {workspace.description ||
-                      tr("a_little_order_to_keep_what_matters_in_sight")}
-                  </p>
-                </div>
+              <TaskHeading
+                title={workspace.name}
+                description={
+                  workspace.description ||
+                  tr("a_little_order_to_keep_what_matters_in_sight")
+                }
+              >
+                <button
+                  className="primary-button task-create"
+                  disabled={loading}
+                  onClick={() => setEditor("new")}
+                  aria-label={tr("new_task")}
+                  title={tr("new_task")}
+                >
+                  <Icon name="plus" />
+                  <span>{tr("new_task")}</span>
+                </button>
                 <button
                   className="icon-button workspace-config"
                   aria-label={tr("configure_workspace")}
@@ -613,7 +617,7 @@ function TasksPage() {
                 >
                   <Icon name="more" size={22} />
                 </button>
-              </div>
+              </TaskHeading>
               <div className="task-toolbar">
                 <div className="view-switch" aria-label={tr("task_view")}>
                   <button
@@ -654,6 +658,8 @@ function TasksPage() {
                   </TaskFilterDisclosure>
                   <button
                     className={`toolbar-button ${showFilters || hasFilters ? "is-selected" : ""}`}
+                    aria-label={tr("filters")}
+                    title={tr("filters")}
                     aria-expanded={showFilters}
                     onClick={() => {
                       setShowFilters((value) => !value);
@@ -678,6 +684,8 @@ function TasksPage() {
                   </button>
                   <button
                     className="toolbar-button"
+                    aria-label={tr("show")}
+                    title={tr("show")}
                     aria-expanded={showDisplay}
                     onClick={() => {
                       setShowDisplay((value) => !value);
@@ -868,49 +876,15 @@ function TasksPage() {
                     {tr("configure_sections_and_columns")}
                     <Icon name="arrow" size={14} />
                   </button>
+                  <button
+                    className="secondary-button"
+                    disabled={loading}
+                    onClick={() => setImporting(true)}
+                  >
+                    {tr("import_tasks")}
+                  </button>
                 </div>
               )}
-              <div className="task-import-action">
-                <button
-                  className="secondary-button"
-                  disabled={loading}
-                  onClick={() => setImporting(true)}
-                >
-                  {tr("import_tasks")}
-                </button>
-              </div>
-              <div className="task-summary">
-                <span>
-                  {loading
-                    ? tr("loading_tasks")
-                    : tr(hasFilters ? "result_count" : "task_count", {
-                        count: visibleTasks.length,
-                      })}
-                  <span className="summary-dot">·</span>
-                  <button
-                    className="text-button"
-                    onClick={() =>
-                      changeView({ show_completed: !view.show_completed })
-                    }
-                  >
-                    {view.show_completed
-                      ? tr("visible_completed", {
-                          count: visibleTasks.filter(
-                            (task) => task.completed_at,
-                          ).length,
-                        })
-                      : tr("completed_hidden")}
-                  </button>
-                </span>
-                <button
-                  className="text-button"
-                  disabled={loading}
-                  onClick={() => setEditor("new")}
-                >
-                  <Icon name="plus" size={15} />
-                  {tr("new_task")}
-                </button>
-              </div>
               {hiddenCount > 0 && !loading && (
                 <p className="sort-hint">
                   {tr("hidden_tasks", { count: hiddenCount })}{" "}
@@ -962,6 +936,32 @@ function TasksPage() {
                 </div>
               ) : (
                 <TaskActions
+                  summary={
+                    <div className="task-summary">
+                      <span>
+                        {loading
+                          ? tr("loading_tasks")
+                          : tr(hasFilters ? "result_count" : "task_count", {
+                              count: visibleTasks.length,
+                            })}
+                        <span className="summary-dot">·</span>
+                        <button
+                          className="text-button"
+                          onClick={() =>
+                            changeView({ show_completed: !view.show_completed })
+                          }
+                        >
+                          {view.show_completed
+                            ? tr("visible_completed", {
+                                count: visibleTasks.filter(
+                                  (task) => task.completed_at,
+                                ).length,
+                              })
+                            : tr("completed_hidden")}
+                        </button>
+                      </span>
+                    </div>
+                  }
                   key={workspaceId}
                   tasks={visibleTasks}
                   workspaces={workspaces}

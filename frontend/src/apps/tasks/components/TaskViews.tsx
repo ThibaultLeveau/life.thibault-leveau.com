@@ -284,7 +284,7 @@ export function TaskViews(props: Props) {
     ...sections,
   ];
   const grid = {
-    gridTemplateColumns: `repeat(${props.statuses.length}, minmax(260px, 1fr))`,
+    gridTemplateColumns: `repeat(${props.statuses.length}, minmax(280px, 1fr))`,
   } as CSSProperties;
   return (
     <>

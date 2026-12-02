@@ -514,7 +514,7 @@ test("espaces parents : création, déplacement, ordre et archives persistantes"
     expect(space.parent_id).toBe(parentId);
     await expect(dialog).toHaveCount(0);
     await expect(
-      page.getByRole("heading", { name: `# ${name}`, exact: true }),
+      page.getByRole("heading", { name: name, exact: true }),
     ).toBeVisible();
     return space;
   }

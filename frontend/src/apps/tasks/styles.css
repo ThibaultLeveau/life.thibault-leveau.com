@@ -2619,3 +2619,412 @@ button.task-load-more,
   overflow-wrap: anywhere;
   font-size: 12px;
 }
+
+/* Tâches uses its green identity in the content, within the shared LifeOS frame. */
+.task-page-content {
+  --ui-accent: var(--color-accent);
+  --ui-accent-bg: var(--color-active);
+  max-width: 1280px;
+  padding: 28px 40px 64px;
+}
+.task-heading {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.task-heading > .application-mark {
+  margin-top: 5px;
+}
+.task-heading-copy {
+  flex: 1;
+  min-width: 0;
+}
+.task-heading-app {
+  margin: 0 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 650;
+  color: var(--ui-accent);
+}
+.ui-scope .task-heading h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 550;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.task-heading .workspace-description {
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+.task-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.task-heading-actions .workspace-config {
+  margin: 0;
+  width: 44px;
+  height: 44px;
+}
+.task-create {
+  min-height: 44px;
+  border-radius: 10px;
+}
+.task-toolbar {
+  position: relative;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.task-toolbar .toolbar-actions {
+  gap: 4px;
+}
+.task-toolbar .toolbar-button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.task-toolbar .task-filter-disclosure {
+  position: static;
+}
+.task-toolbar .task-filter-panel:not([hidden]) {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: min(360px, 100%);
+  z-index: 4;
+  padding: 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  background: var(--ui-paper);
+  box-shadow: 0 8px 24px #0001;
+}
+.task-toolbar .task-search-field {
+  width: 100%;
+  min-height: 44px;
+}
+.view-switch {
+  border-radius: 10px;
+}
+.view-switch button {
+  min-height: 44px;
+  border-radius: 7px;
+}
+.task-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-block: 8px;
+}
+.task-list-heading .task-summary {
+  flex: 1;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+.task-list-heading .selection-entry {
+  margin: 0 0 0 auto;
+  gap: 8px;
+}
+.task-summary .text-button {
+  font-size: 12px;
+}
+.task-section {
+  margin-bottom: 20px;
+}
+.section-heading {
+  margin-block: 4px;
+  min-height: 40px;
+}
+.section-heading h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.section-count {
+  font-size: 12px;
+}
+.task-row .task-title,
+.task-card .task-title {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 450;
+}
+.task-description,
+.task-meta,
+.agenda-task .task-meta {
+  font-size: 12px;
+}
+.task-row .task-meta,
+.task-card .task-meta {
+  gap: 0 8px;
+  margin-top: 0;
+}
+.task-meta .agenda-task-context {
+  flex: 0 1 auto;
+  min-width: 70px;
+}
+.agenda-view,
+.global-tasks-view {
+  max-width: 1040px;
+  margin-inline: auto;
+}
+.agenda-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ui-border);
+}
+.agenda-controls > .task-filter-disclosure {
+  display: contents;
+}
+.agenda-controls .task-filter-panel {
+  flex-basis: 100%;
+  order: 1;
+}
+.agenda-controls .agenda-periods {
+  margin-right: auto;
+}
+.agenda-controls .agenda-options {
+  margin-bottom: 0;
+}
+.agenda-horizon {
+  margin-top: 12px;
+}
+.agenda-view .agenda-task {
+  align-items: flex-start;
+  min-height: 0;
+}
+.board-navigation {
+  margin-block: 0 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.board-navigation button {
+  flex-shrink: 0;
+}
+.board-columns {
+  margin-bottom: 12px;
+}
+.board-cell {
+  border-radius: 12px;
+}
+.task-card {
+  border-radius: 10px;
+}
+.task-card .task-title {
+  font-size: 14px;
+}
+
+@media (max-width: 800px) {
+  .task-page-content {
+    padding: 20px 20px calc(40px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 600px) {
+  .task-page-content {
+    padding: 12px 14px calc(32px + env(safe-area-inset-bottom));
+  }
+  .task-heading,
+  .global-tasks-view .task-heading {
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .task-heading > .application-mark {
+    width: 36px;
+    height: 36px;
+    margin-top: 4px;
+  }
+  .ui-scope .task-heading h1 {
+    font-size: 23px;
+  }
+  .task-heading-app {
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+  .task-heading .workspace-description {
+    display: none;
+  }
+  .task-heading-actions {
+    gap: 0;
+  }
+  .task-create {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .task-create > span,
+  .task-toolbar .toolbar-button > span:not(.count-badge),
+  .agenda-controls
+    > .task-filter-disclosure
+    > .toolbar-button
+    > span:not(.count-badge) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .task-toolbar {
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+  .task-toolbar .toolbar-actions {
+    width: auto;
+    gap: 0;
+  }
+  .task-toolbar .view-switch button {
+    padding-inline: 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .task-toolbar .toolbar-button {
+    position: relative;
+  }
+  .task-toolbar .count-badge {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .task-list-heading {
+    gap: 0 8px;
+    margin-block: 2px;
+  }
+  .section-heading {
+    margin-block: 0;
+  }
+  .task-list-heading .task-summary {
+    font-size: 11px;
+  }
+  .task-list-heading .task-summary .text-button {
+    font-size: 11px;
+  }
+  .task-list-heading .selection-entry .text-button {
+    font-size: 12px;
+  }
+  .task-summary .summary-dot {
+    padding-inline: 4px;
+  }
+  .agenda-controls {
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+  }
+  .agenda-controls .agenda-periods {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .agenda-periods button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  .agenda-controls .toolbar-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .agenda-view .task-summary > span:last-child {
+    font-size: 11px;
+  }
+  .task-row,
+  .density-compact .task-row,
+  .agenda-view .agenda-task,
+  .task-card {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: start;
+    padding: 4px 0;
+    gap: 0;
+    min-height: 0;
+  }
+  .task-row .task-content,
+  .task-card .task-content {
+    display: contents;
+  }
+  .task-row .task-checkbox,
+  .task-card .task-checkbox {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .task-row .task-title,
+  .task-card .task-title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .task-row .task-more,
+  .task-card .task-more {
+    position: static;
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .task-row .task-description,
+  .task-card .task-description {
+    grid-column: 2 / -1;
+    margin: 0 8px 4px 0;
+  }
+  .task-row .task-meta,
+  .task-card .task-meta {
+    grid-column: 1 / -1;
+    gap: 0 6px;
+    max-width: none;
+    font-size: 11px;
+    padding-inline: 10px;
+  }
+  .task-row:has(.drag-handle) .task-meta,
+  .task-card .task-meta {
+    padding-left: 44px;
+    min-height: 44px;
+  }
+  .task-row .drag-handle,
+  .density-compact .task-row .drag-handle,
+  .task-card .drag-handle {
+    top: auto;
+    bottom: 4px;
+    left: 0;
+  }
+  .task-meta .agenda-task-context {
+    flex: 1 1 70px;
+    max-width: 100%;
+  }
+  .task-meta .task-recurrence {
+    max-width: 100%;
+  }
+}
+
+/* Column shortcuts replace duplicate headings on phones. */
+@media (min-width: 801px) {
+  .board-navigation {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .board-columns {
+    display: none;
+  }
+  .board-navigation {
+    border-bottom: 1px solid var(--ui-border);
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 360px) {
+  .task-heading-app {
+    display: none;
+  }
+  .task-heading-copy {
+    align-self: center;
+  }
+}

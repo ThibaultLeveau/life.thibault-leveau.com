@@ -8,6 +8,8 @@ React, TypeScript et Vite conservent l'outillage du socle. `App.tsx` assemble la
 
 Les tableaux utilisent des en-têtes sémantiques et une région défilante focalisable, localisée, avec les tokens des thèmes existants. Le `content` API original reste inchangé dans PostgreSQL : streaming et historique partagent le rendu, sans nouveau réglage, dépendance, migration ni procédure de sauvegarde. `assistant.spec.ts` couvre rendu, entrées malformées, fragments SSE, sécurité, thèmes FR/EN, défilement clavier et largeur de 320 px.
 
+L’identité de l’application utilise `ApplicationMark` à 32 px dans la navigation commune, avec un nom en casse normale et un état actif vert issu des tokens LifeOS. Tâches réutilise la même marque dans `TaskHeading` ; ses styles de contenu restent dans `apps/tasks/styles.css`. Les actions secondaires sont regroupées sans changer les contrats API ni les responsabilités du socle.
+
 ## Navigation commune des applications
 
 Tâches, Sport, Habitudes et Objectifs OKR composent la même `ApplicationSidebar` et la même `ApplicationTopbar` depuis `shared/ui/ApplicationNavigation.tsx`. Le fichier `shared/styles/navigation.css` possède leurs styles : largeur de sidebar de 252 px sur bureau, barre supérieure de 66 px (64 px sur mobile), mêmes liens et états visuels. Les applications fournissent leur nom, icône, fil d’Ariane et liens métier, sans surcharger cet habillage.

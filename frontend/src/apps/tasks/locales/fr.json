@@ -595,5 +595,6 @@
   "assistant_edit_task": "Modifier la tâche",
   "assistant_no_sections": "Aucune section dans ce résultat.",
   "assistant_manage_spaces": "Gérer les espaces et sections",
-  "assistant_updated_since_answer": "Actualisée depuis cette réponse"
+  "assistant_updated_since_answer": "Actualisée depuis cette réponse",
+  "custom_period_short": "Autre"
 }
