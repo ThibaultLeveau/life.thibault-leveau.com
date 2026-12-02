@@ -182,9 +182,7 @@
   "legend_partial": "Saisie partielle",
   "legend_missing": "Sans saisie",
   "day_detail": "Détail du jour",
-  "day_empty": "Aucun suivi quotidien prévu.",
-  "long_periods": "Les objectifs au long cours",
-  "long_periods_hint": "Les suivis de semaine, de mois et d’année ont leur propre échéance.",
+  "day_empty": "Aucun suivi prévu à cette date.",
   "open_month": "Ouvrir {{month}}",
   "provisional": "En cours",
   "completion_rate": "Régularité de saisie",
@@ -274,5 +272,6 @@
   "assistant_value_mode_at_least": "Au moins",
   "assistant_value_mode_at_most": "Au plus",
   "assistant_value_mode_between": "Entre",
-  "assistant_value_mode_equals": "Exactement"
+  "assistant_value_mode_equals": "Exactement",
+  "calendar_all_frequencies": "Tous vos suivis apparaissent sur les dates de leur période. Sélectionnez un jour pour retrouver les suivis quotidiens, hebdomadaires, mensuels et annuels."
 }

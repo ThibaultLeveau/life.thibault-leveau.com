@@ -123,9 +123,14 @@ provider = ActionProvider(
             name="current",
             description="Read tracker occurrences for a date, or today in each tracker's timezone.",
             input_model=arguments(
-                "TrackingCurrent", day=(date | None, None), include_archived=(bool, False)
+                "TrackingCurrent",
+                day=(date | None, None),
+                include_archived=(bool, False),
+                include_future=(bool, False),
             ),
-            handler=lambda c, a: svc.current(c.db, c.user, a.day, a.include_archived),
+            handler=lambda c, a: svc.current(
+                c.db, c.user, a.day, a.include_archived, a.include_future
+            ),
             method="GET",
             path="/tracking/current",
             output_model=list[s.Occurrence],

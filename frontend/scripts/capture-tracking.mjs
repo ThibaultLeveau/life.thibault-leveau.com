@@ -20,7 +20,13 @@ export async function captureTracking({ api, page, capture, t, today }) {
       { id: 'movement', label: t('Minutes actives', 'Active minutes'), kind: 'duration', goal: { target: 30, tolerance: 30 } },
     ] },
     { name: t('Faire le point', 'Weekly reflection'), frequency: 'weekly', fields: [
-      { id: 'reflection', label: t('Ce que je retiens', 'What I learned'), kind: 'note' },
+      { id: 'reflection', label: t('Bilan réalisé', 'Reflection completed'), kind: 'boolean', goal: { mode: 'equals', target: true } },
+    ] },
+    { name: t('Sorties du mois', 'Monthly outings'), frequency: 'monthly', fields: [
+      { id: 'outings', label: t('Sorties', 'Outings'), goal: { target: 4, tolerance: 4 } },
+    ] },
+    { name: t('Lectures de l’année', 'Yearly reading'), frequency: 'yearly', fields: [
+      { id: 'books', label: t('Livres lus', 'Books read'), goal: { target: 12, tolerance: 12 } },
     ] },
   ];
   const trackers = [];
@@ -48,6 +54,17 @@ export async function captureTracking({ api, page, capture, t, today }) {
       }
     }
   }
+  const saved = new Set();
+  for (let offset = -28; offset <= 0; offset++) {
+    for (const [index, values] of [[3, { reflection: true }], [4, { outings: 3 }], [5, { books: 8 }]]) {
+      const path = `/tracking/trackers/${trackers[index].id}/entries/${day(offset)}`;
+      const occurrence = await api('GET', path);
+      const key = `${index}:${occurrence.period_start}`;
+      if (saved.has(key)) continue;
+      saved.add(key);
+      await api('PUT', path, { expected_version: occurrence.entry?.version ?? 0, complete: true, values });
+    }
+  }
   const ready = (selector) => async () => {
     await expect(page.locator(selector).first()).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.tracking-loading')).toHaveCount(0, { timeout: 30_000 });
@@ -66,6 +83,11 @@ export async function captureTracking({ api, page, capture, t, today }) {
     await expect(page.locator('.tracking-loading')).toHaveCount(0, { timeout: 30_000 });
   };
   await capture('tracking-calendar', '/tracking?tab=calendar', calendar);
+  await capture('tracking-calendar-year', '/tracking?tab=calendar', async () => {
+    await ready('.tracking-day')();
+    await page.getByRole('button', { name: t('Année', 'Year'), exact: true }).click();
+    await expect(page.locator('.tracking-mini-month')).toHaveCount(12);
+  });
   await capture('tracking-statistics', '/tracking?tab=statistics', async () => {
     await page.locator('.tracking-stat-filters select').selectOption(trackers[0].id);
     await expect(page.locator('.tracking-trend').first()).toBeVisible({ timeout: 30_000 });

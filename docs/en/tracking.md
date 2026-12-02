@@ -52,13 +52,21 @@ Errors preserve your input. Concurrent edits return a conflict: reload and apply
 
 The month grid shows goal scores from red through amber to green, independently of the completion check and completed-tracker count. **A fully entered day may score 0/10.** Dashed days have no entry; partial days, rest days and future days have distinct states. Select a day to view or amend entries; arrow keys and Home/End navigate the grid. Focus stays on the selected day when crossing into another month. The year view shows twelve mini-calendars. On mobile, day details appear below the grid. Archived trackers remain available in the filter.
 
-Longer periods have a separate section and do not colour every day as complete. Daily scores combine the goals scheduled for that day. With no scored answer, the score is unknown. Missing required answers contribute a provisional zero; optional unanswered goals are excluded. Ten is reserved for goals actually achieved.
+Both **Month** and **Year** grids include **all four frequencies**. Each date combines the daily trackers scheduled that day with the weekly, monthly and yearly periods covering it, starting on the tracker’s first day. Filters apply to every frequency, including archived trackers.
+
+For example, the **16–22 November** weekly entry appears on all seven dates; **30 November–6 December** appears in both months. Day details show each tracker’s name, frequency, full date range, score and action. Every date in a period opens **the same entry**, so a correction updates the whole period. Its displayed score describes the saved period, not separate activity on every day.
+
+Future periods remain visible, with entry disabled until they begin in the tracker’s time zone. A future date within an already started period opens that period at today’s local date. Dates before the tracker’s first day stay empty. Statistics count each period once; the display does not multiply entries, points or streaks.
+
+A cell’s score combines the weighted goals of every tracker covering that date. With no scored answer, the score is unknown. Missing required answers contribute a provisional zero; optional unanswered goals are excluded. Ten is reserved for goals actually achieved.
 
 Statistics show numeric/boolean trends and a data table, with an average across scored entries and a completion rate across all four frequencies. The selected period includes unfinished current periods. You can explore a Tasks or Sport activity metric for the same date range.
 
 On mobile, Achievements uses a horizontally scrolling application picker, a compact level card and side-by-side streak counters to bring the quest wall closer.
 
 Achievements provide 60 quests per application, increasing level costs up to 100, ten titles and an immutable points journal. The shared badge shows your level, title and streak. Choose usage days for each application and global vacation periods in Settings. See the [complete achievements guide](progression.md) for scoring, corrections and historical imports.
+
+![Year: all twelve months include trackers of every frequency.](../assets/screenshots/en/tracking-calendar-year.png){ loading=lazy }
 
 ![Calendar: colors and scores distinguish recorded periods.](../assets/screenshots/en/tracking-calendar.png){ loading=lazy }
 
