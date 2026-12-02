@@ -14,7 +14,7 @@ Tâches reprend son logo vert de l’accueil et de la bibliothèque, avec une si
 - Dans **À venir**, les quatre périodes restent sur une ligne. **Autre** ouvre la période personnalisée ; **Rechercher et filtrer** contient aussi **Inclure les retards** et **Afficher les tâches terminées**. Ces préférences restent enregistrées par l’API.
 - Le compteur et la sélection partagent une ligne. Les métadonnées disposent de la largeur de la tâche ; les chemins d’espace longs sont abrégés visuellement et restent accessibles. Le kanban défile dans sa propre zone, sans élargir la page.
 
-Les actions, filtres, archives, déplacements et données conservent leurs [API existantes](api.md). Aucun nouveau réglage persistant, stockage ou migration. Les cibles tactiles de 44 px, le clavier et les protections de brouillon sont conservés.
+Les messages de confirmation apparaissent en bas de l’écran pour laisser les actions de l’en-tête accessibles. Les actions, filtres, archives, déplacements et données conservent leurs [API existantes](api.md). Aucun nouveau réglage persistant, stockage ou migration. Les cibles tactiles de 44 px, le clavier et les protections de brouillon sont conservés.
 
 ![Agenda compact à 320 px.](assets/screenshots/fr/tasks-agenda-mobile.png){ loading=lazy }
 

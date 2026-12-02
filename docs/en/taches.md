@@ -14,7 +14,7 @@ Tasks uses the same green logo as the Dashboard and library, with a compact iden
 - In **Upcoming**, the four periods stay on one row. **Custom** opens the custom period; **Search and filter** also contains **Include overdue tasks** and **Show completed tasks**. The API still saves these preferences.
 - The count and selection share one row. Metadata uses the task width; long workspace paths are visually shortened and remain accessible. The board scrolls within its own area without widening the page.
 
-Actions, filters, archives, moves and data keep their [existing APIs](api.md). No new persistent setting, storage or migration. Touch targets remain 44 px, with keyboard access and draft protection preserved.
+Confirmation messages appear at the bottom of the screen so heading actions remain accessible. Actions, filters, archives, moves and data keep their [existing APIs](api.md). No new persistent setting, storage or migration. Touch targets remain 44 px, with keyboard access and draft protection preserved.
 
 ![Compact agenda at 320 px.](../assets/screenshots/en/tasks-agenda-mobile.png){ loading=lazy }
 

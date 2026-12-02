@@ -3028,3 +3028,13 @@ button.task-load-more,
     align-self: center;
   }
 }
+
+/* Feedback stays clear of the primary actions in the heading. */
+.task-page-content > .task-sync-feedback .task-sync-status:not(:empty) {
+  top: auto;
+  bottom: max(18px, env(safe-area-inset-bottom));
+}
+.task-page-content:has(> .task-sync-feedback .task-sync-status:not(:empty))
+  > .task-feedback-toast {
+  display: none;
+}

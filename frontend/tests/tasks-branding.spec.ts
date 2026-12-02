@@ -164,6 +164,36 @@ for (const locale of ["fr", "en"]) {
           ).completed_at,
       )
       .not.toBeNull();
+    // A persisted archive notice must not cover the heading actions.
+    await page.setViewportSize({ width: fr ? 1440 : 320, height: 900 });
+    await api("PUT", `/workspaces/${space.id}/view`, {
+      layout: "list",
+    });
+    await page.goto(`/tasks?space=${space.id}`);
+    await page.locator(`[data-task-id="${tasks[1].id}"] .task-more`).click();
+    await page
+      .getByRole("menuitem", { name: fr ? "Archiver" : "Archive", exact: true })
+      .click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: fr ? "Archiver" : "Archive", exact: true })
+      .click();
+    await expect(page.locator(".task-sync-status")).toHaveAttribute(
+      "data-pending", "0",
+    );
+    await expect(
+      page.locator(".task-sync-status").getByRole("button", {
+        name: fr ? "Fermer le message" : "Close message",
+      }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", {
+        name: fr ? "Configurer l’espace" : "Configure workspace",
+        exact: true,
+      })
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
     await api("PUT", "/preferences", { locale: "fr", theme: "system" });
   });
 }
