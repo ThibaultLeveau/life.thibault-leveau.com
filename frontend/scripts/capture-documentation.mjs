@@ -39,7 +39,7 @@ try {
       else await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       if (prepare) await prepare();
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `${root}/${locale}/${name}.png`, animations: 'disabled', fullPage: name.endsWith('settings') || name.startsWith('okr-tree') || name === 'wealth-overview' || name === 'general-library' || name === 'general-store-mobile' });
+      await page.screenshot({ path: `${root}/${locale}/${name}.png`, animations: 'disabled', fullPage: name.startsWith('tracking-calendar') || name.endsWith('settings') || name.startsWith('okr-tree') || name === 'wealth-overview' || name === 'general-library' || name === 'general-store-mobile' });
       console.log(`${locale}/${name}.png`);
     };
     if (!process.env.LIFE_DOCS_ONLY) await capture('general-login', '/tasks');

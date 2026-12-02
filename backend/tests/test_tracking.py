@@ -1,6 +1,6 @@
 """Tracking API parity, scoring, ownership, snapshots, schedules and safe migrations."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
@@ -11,6 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from test_tasks import create_space, create_task, mutate
 
+from life_app.apps.tracking import service as tracking_service
 from life_app.cli import migration_config
 from life_app.core.database import utcnow
 
@@ -205,10 +206,10 @@ def test_periods_and_weekday_fields(client, frequency):
     current = call(c, "GET", "/current")
     assert current[0]["period_start"] <= str(day()) <= current[0]["period_end"]
     save(c, t, {"water": 2, "walk": True})
-    if frequency != "daily":
-        assert (
-            call(c, "GET", f"/calendar?since={day()}&until={day()}")["days"][0]["state"] == "rest"
-        )
+    summary = call(c, "GET", f"/calendar?since={day()}&until={day()}")["days"][0]
+    assert summary["state"] == "complete"
+    assert summary["score"] == 10
+    assert summary["expected"] == summary["completed"] == 1
     other = (day().weekday() + 1) % 7
     tracker(c, fields=[{"id": "rest", "label": "Rest", "kind": "boolean", "weekdays": [other]}])
     assert len(call(c, "GET", "/current")) == 1
@@ -374,3 +375,150 @@ def test_long_period_cannot_be_started_before_tracker_start_date(client):
         status=422,
     )
     call(client, "POST", f"/trackers/{t['id']}/entries/{canonical}/preview", status=422)
+
+
+@pytest.fixture
+def calendar_clock(monkeypatch):
+    monkeypatch.setattr(tracking_service, "today", lambda timezone: date(2026, 12, 2))
+
+
+def test_calendar_weekly_dates_start_boundary_and_unique_statistics(client, calendar_clock):
+    t = tracker(client, frequency="weekly", start_date="2026-11-18")
+    first = call(
+        client,
+        "PUT",
+        f"/trackers/{t['id']}/entries/2026-11-18",
+        {
+            "values": {"water": 1, "walk": True},
+            "complete": True,
+        },
+    )
+    call(
+        client,
+        "PUT",
+        f"/trackers/{t['id']}/entries/2026-11-23",
+        {
+            "values": {"water": 0, "walk": False},
+            "complete": True,
+        },
+    )
+    query = f"?since=2026-11-01&until=2026-12-06&tracker_id={t['id']}"
+    cal = call(client, "GET", "/calendar" + query)
+    days = {d["date"]: d for d in cal["days"]}
+    assert all(days[f"2026-11-{n:02}"]["state"] == "rest" for n in range(1, 18))
+    for n in range(18, 23):
+        assert days[f"2026-11-{n}"]["score"] == 7.5
+        assert days[f"2026-11-{n}"]["completed"] == 1
+    for n in range(23, 30):
+        assert days[f"2026-11-{n}"]["score"] == 0
+        assert days[f"2026-11-{n}"]["state"] == "complete"
+    assert days["2026-11-30"]["state"] == "missing"
+    assert days["2026-12-03"]["state"] == "future"
+    assert len(cal["periods"]) == 3
+    assert cal["periods"][-1]["period_end"] == "2026-12-06"
+    for selected in ["2026-11-18", "2026-11-20", "2026-11-22"]:
+        occurrence = call(client, "GET", f"/current?day={selected}")[0]
+        assert occurrence["entry"]["id"] == first["id"]
+        assert occurrence["period_start"] == "2026-11-16"
+    assert call(client, "GET", "/current?day=2026-11-17") == []
+    before_start = call(
+        client, "GET", f"/statistics?since=2026-11-01&until=2026-11-17&tracker_id={t['id']}"
+    )
+    assert before_start["calendar"]["periods"] == []
+    assert before_start["completion_rate"] is None
+    assert before_start["average_score"] is None
+    assert before_start["trends"] == []
+    stats = call(client, "GET", "/statistics" + query)
+    assert stats["calendar"] == cal
+    assert stats["completion_rate"] == 66.7
+    assert stats["average_score"] == 3.75
+    assert stats["achievements"]["completed_periods"] == 2
+    assert stats["achievements"]["best_streak"] == 0
+
+
+@pytest.mark.parametrize(
+    "frequency,start,end",
+    [
+        ("weekly", "2026-12-28", "2027-01-03"),
+        ("monthly", "2026-12-01", "2026-12-31"),
+        ("yearly", "2026-01-01", "2026-12-31"),
+    ],
+)
+def test_calendar_long_periods_future_dates_and_year_boundaries(
+    client, calendar_clock, frequency, start, end
+):
+    t = tracker(client, frequency=frequency, start_date="2026-12-02")
+    selected = "2026-12-31"
+    query = f"?since=2026-12-01&until=2027-01-03&tracker_id={t['id']}"
+    cal = call(client, "GET", "/calendar" + query)
+    assert cal["days"][0]["state"] == "rest"
+    assert cal["days"][1]["expected"] == 1
+    assert cal["days"][-1]["expected"] == 1
+    assert all(d["state"] == "future" for d in cal["days"][2:])
+    occurrence = call(client, "GET", f"/current?day={selected}&include_future=true")[0]
+    assert occurrence["period_start"] == start and occurrence["period_end"] == end
+    assert occurrence["tracker_id"] == t["id"]
+    if frequency == "weekly":
+        assert call(client, "GET", f"/current?day={selected}") == []
+    call(
+        client,
+        "PUT",
+        f"/trackers/{t['id']}/entries/{selected}",
+        {
+            "values": {"water": 2, "walk": True},
+            "complete": True,
+        },
+        422,
+    )
+
+
+def test_calendar_all_frequencies_weights_filters_and_archive(client, calendar_clock):
+    trackers = [
+        tracker(client, frequency=f, start_date="2026-11-01")
+        for f in ["daily", "weekly", "monthly", "yearly"]
+    ]
+    for t in trackers:
+        call(
+            client,
+            "PUT",
+            f"/trackers/{t['id']}/entries/2026-11-20",
+            {
+                "values": {"water": 2, "walk": True},
+                "complete": t["frequency"] != "monthly",
+            },
+        )
+    query = "?since=2026-11-20&until=2026-11-20"
+    cal = call(client, "GET", "/calendar" + query)
+    d = cal["days"][0]
+    assert d["expected"] == 4 and d["completed"] == 3 and d["state"] == "partial"
+    assert d["score"] == 10 and d["fields"] == d["filled"] == 8
+    assert call(client, "GET", "/statistics" + query)["completion_rate"] == 75
+    for t in trackers:
+        filtered = call(client, "GET", "/calendar" + query + f"&tracker_id={t['id']}")
+        assert filtered["days"][0]["expected"] == 1
+        archived = call(
+            client,
+            "PUT",
+            f"/trackers/{t['id']}/archive",
+            {
+                "archived": True,
+                "expected_version": t["version"],
+            },
+        )
+        assert call(client, "GET", "/calendar" + query + f"&tracker_id={t['id']}") == filtered
+        details = call(client, "GET", "/current?day=2026-11-20&include_archived=true")
+        assert any(o["tracker_id"] == t["id"] for o in details)
+        call(
+            client,
+            "PUT",
+            f"/trackers/{t['id']}/archive",
+            {
+                "archived": False,
+                "expected_version": archived["version"],
+            },
+        )
+    before = call(client, "GET", "/calendar" + query)
+    client.put("/api/v1/applications/tracking", json={"enabled": False})
+    call(client, "GET", "/calendar" + query, status=403)
+    client.put("/api/v1/applications/tracking", json={"enabled": True})
+    assert call(client, "GET", "/calendar" + query) == before

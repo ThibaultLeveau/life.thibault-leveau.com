@@ -431,7 +431,7 @@ def write_entry(db, user, definitions, item, day, payload):
     return result
 
 
-def current(db, user, day=None, include_archived=False):
+def current(db, user, day=None, include_archived=False, include_future=False):
     if day and not date(2000, 1, 1) <= day <= date(2100, 12, 31):
         raise HTTPException(422, tr("invalid"))
     items = trackers(db, user) + (trackers(db, user, True) if include_archived else [])
@@ -450,7 +450,9 @@ def current(db, user, day=None, include_archived=False):
             )
         )
         occurrence = resolve(item, revs[item.id], ref, entry)
-        if occurrence and occurrence.period_start <= today(occurrence.definition.timezone):
+        if occurrence and (
+            include_future or occurrence.period_start <= today(occurrence.definition.timezone)
+        ):
             result.append(occurrence)
     return result
 
@@ -469,7 +471,41 @@ def entries(db, user, since=None, until=None, tracker_id=None):
     return rows
 
 
-def calendar(db, user, since, until, tracker_id=None):
+def day_summary(day, now, occurrences):
+    expected = len(occurrences)
+    complete = sum(o.entry is not None and o.entry.status == "complete" for o in occurrences)
+    fields = sum(sum(f.required for f in o.fields) for o in occurrences)
+    filled = sum(o.entry.filled for o in occurrences if o.entry)
+    goals = [
+        (f, o.entry.values.get(f.id) if o.entry else None)
+        for o in occurrences
+        for f in o.fields
+        if f.goal
+    ]
+    state = (
+        "rest"
+        if not expected
+        else "future"
+        if day > now
+        else "complete"
+        if complete == expected
+        else "partial"
+        if any(o.entry for o in occurrences)
+        else "missing"
+    )
+    return s.DaySummary(
+        date=day,
+        state=state,
+        completed=complete,
+        expected=expected,
+        filled=filled,
+        fields=fields,
+        score=goal_score(goals),
+    )
+
+
+def calendar_data(db, user, since, until, tracker_id=None):
+    """All-frequency display and daily-only counts for statistics/legacy streaks."""
     try:
         Evaluation(application_id="tracking", metric_id="calendar", since=since, until=until)
     except ValidationError:
@@ -488,58 +524,38 @@ def calendar(db, user, since, until, tracker_id=None):
     saved = {(e.tracker_id, e.period_start): e for e in entries(db, user, since, until, tracker_id)}
     now = today(settings(db, user).timezone)
     days = []
+    daily_days = []
     long_periods = {}
     cursor = since
     while cursor <= until:
         occurrences = []
         for item in items:
             start, _ = period(cursor, item.definition["frequency"])
-            if (item.id, start) in long_periods:
-                continue
-            occurrence = resolve(item, revs[item.id], cursor, saved.get((item.id, start)))
+            occurrence = long_periods.get((item.id, start))
             if occurrence is None:
+                occurrence = resolve(item, revs[item.id], cursor, saved.get((item.id, start)))
+            if occurrence is None or occurrence.definition.start_date > until:
                 continue
             if occurrence.definition.frequency != "daily":
                 long_periods[(item.id, start)] = occurrence
-            else:
+            # A first weekly/monthly/yearly period can begin before the tracker itself.
+            if cursor >= occurrence.definition.start_date:
                 occurrences.append(occurrence)
-        expected = len(occurrences)
-        complete = sum(o.entry is not None and o.entry.status == "complete" for o in occurrences)
-        field_count = sum(sum(f.required for f in o.fields) for o in occurrences)
-        filled = sum(o.entry.filled for o in occurrences if o.entry)
-        goals = [
-            (f, o.entry.values.get(f.id) if o.entry else None)
-            for o in occurrences
-            for f in o.fields
-            if f.goal
-        ]
-        score = goal_score(goals)
-        state = (
-            "rest"
-            if not expected
-            else "future"
-            if cursor > now
-            else "complete"
-            if complete == expected
-            else "partial"
-            if any(o.entry for o in occurrences)
-            else "missing"
-        )
-        days.append(
-            s.DaySummary(
-                date=cursor,
-                state=state,
-                completed=complete,
-                expected=expected,
-                filled=filled,
-                fields=field_count,
-                score=score,
-            )
+        days.append(day_summary(cursor, now, occurrences))
+        daily_days.append(
+            day_summary(cursor, now, [o for o in occurrences if o.definition.frequency == "daily"])
         )
         cursor += timedelta(days=1)
-    return s.Calendar(
-        since=since, until=until, today=now, days=days, periods=list(long_periods.values())
+    return (
+        s.Calendar(
+            since=since, until=until, today=now, days=days, periods=list(long_periods.values())
+        ),
+        daily_days,
     )
+
+
+def calendar(db, user, since, until, tracker_id=None):
+    return calendar_data(db, user, since, until, tracker_id)[0]
 
 
 def achievements(db, user):
@@ -547,7 +563,7 @@ def achievements(db, user):
     xp = sum(e.xp for e in saved)
     perfect = sum(e.score == 10 for e in saved)
     now = today(settings(db, user).timezone)
-    days = calendar(db, user, now - timedelta(days=365), now).days
+    _, days = calendar_data(db, user, now - timedelta(days=365), now)
     streak = best = run = 0
     for d in days:
         if d.state == "rest":
@@ -589,8 +605,9 @@ def achievements(db, user):
 
 
 def statistics(db, user, since, until, tracker_id=None):
-    cal = calendar(db, user, since, until, tracker_id)
-    past = [d for d in cal.days if d.date <= cal.today]
+    cal, daily_days = calendar_data(db, user, since, until, tracker_id)
+    # Long periods appear on several dates but still count exactly once.
+    past = [d for d in daily_days if d.date <= cal.today]
     expected = sum(d.expected for d in past)
     completed = sum(d.completed for d in past)
     long_periods = [
@@ -599,12 +616,17 @@ def statistics(db, user, since, until, tracker_id=None):
     expected += len(long_periods)
     completed += sum(o.entry is not None and o.entry.status == "complete" for o in long_periods)
     scores = [
-        entry_output(e).score for e in entries(db, user, since, min(until, cal.today), tracker_id)
+        entry_output(e).score
+        for e in entries(db, user, since, min(until, cal.today), tracker_id)
+        if max(e.period_start, date.fromisoformat(e.definition["start_date"]))
+        <= min(until, cal.today)
     ]
     scores = [score for score in scores if score is not None]
     trends = defaultdict(list)
     if tracker_id:
         for entry in entries(db, user, since, until, tracker_id):
+            if max(entry.period_start, date.fromisoformat(entry.definition["start_date"])) > until:
+                continue
             for field in s.TrackerInput.model_validate(entry.definition).fields:
                 value = entry.values.get(field.id)
                 if value is not None and field.kind not in {"note", "choice"}:

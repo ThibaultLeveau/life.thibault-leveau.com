@@ -205,8 +205,12 @@ class Calendar(Contract):
     since: date
     until: date
     today: date
-    days: list[DaySummary]
-    periods: list[Occurrence]
+    days: list[DaySummary] = Field(
+        description="All scheduled tracker frequencies covering each date, from their first day."
+    )
+    periods: list[Occurrence] = Field(
+        description="Unique weekly, monthly and yearly occurrences overlapping the date range."
+    )
 
 
 class Badge(Contract):

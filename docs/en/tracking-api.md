@@ -13,8 +13,8 @@
 | `PUT /trackers/order` | `{ids:["uuid",…]}`, exact active set |
 | `PUT /trackers/{id}/archive` | Strict archived boolean and expected_version |
 | `GET /settings`, `PUT /settings` | Dashboard timezone and creation default |
-| `GET /current?day=YYYY-MM-DD&include_archived=false` | Periods containing day; absent means today in each timezone |
-| `GET /calendar?since=…&until=…&tracker_id=…` | Daily days and long occurrences separately |
+| `GET /current?day=YYYY-MM-DD&include_archived=false&include_future=false` | Periods containing day; absent means today in each timezone |
+| `GET /calendar?since=…&until=…&tracker_id=…` | All-frequency date summaries and unique long periods |
 | `GET /statistics?since=…&until=…&tracker_id=…` | Calendar, consistency, average score, achievements and selected tracker trends |
 | `GET /achievements` | Legacy recalculated entry XP/five badges; new wall uses /progression |
 | `GET /trackers/{id}/entries/{day}` | Occurrence, applicable definition and possible entry |
@@ -23,6 +23,10 @@
 | `GET /trackers/{id}/entries/{day}/history?limit=30&offset=0` | Corrections by descending version; max 100/page |
 
 Day selects the period. Multiple days of one week address the same entry, unique per tracker/period start. Future periods cannot be entered. Calendar filters accept archived trackers; include_archived exposes past occurrences.
+
+`calendar.days` aggregates every occurrence covering each date after `start_date`: `expected`/`completed` count trackers, `fields`/`filled` count required answers, and `score` combines weighted goals. Long periods appear on multiple dates; `calendar.periods` retains one occurrence per tracker/period start. The same contract applies to `statistics.calendar`, while completion rates, averages, points and streaks still count periods without multiplying them. Future dates keep the `future` state even when a started period has a score.
+
+`GET /current?day=…&include_archived=true&include_future=true` provides all-frequency details including upcoming periods. `include_future` defaults to `false` and never permits future writes. The interface disables periods that have not started; for a future date inside a current period, it opens the entry at today in the tracker’s time zone. Session, activation and ownership checks are unchanged. No migration or new storage: existing PostgreSQL backup/restore procedures preserve the same data.
 
 ## Definitions and values {#definitions-et-valeurs}
 
