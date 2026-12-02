@@ -158,7 +158,7 @@ export function CalendarView({
         </div>
       </div>
       <label className="tracking-calendar-filter">
-        {tr("trackers")}
+        <span className="sr-only">{tr("trackers")}</span>
         <select value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="">{tr("all_trackers")}</option>
           {trackers.map((t) => (
@@ -300,6 +300,7 @@ export function CalendarView({
                   )}
                 </div>
                 <div className="tracking-calendar-legend">
+                  <p className="tracking-calendar-score-key">{tr("calendar_score_key")}</p>
                   <div className="tracking-gradient-legend">
                     <span>{tr("legend_low")}</span>
                     <span className="tracking-gradient" />

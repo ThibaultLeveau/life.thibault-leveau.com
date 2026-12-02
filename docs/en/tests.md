@@ -196,6 +196,10 @@ Shared `navigation.spec.ts` and `progression.spec.ts` suites include Wealth alon
 
 `test_recipes.py` covers atomic completion/archive, reopen/restore, idempotency, stale versions, manual archives and the migration preserving history, purchases and XP. `recipes.spec.ts` exercises real API/UI parity and FR/EN light/dark/system at 320 px and desktop. `LIFE_DOCS_ONLY=shopping make docs-screenshots` regenerates shopping captures on disposable accounts, using `capture-shopping.mjs`. Set `LD_LIBRARY_PATH` to the installed Chromium libraries if required on the host. Browser viewport checks do not replace physical iOS/Android keyboard testing.
 
+## Habit Tracker interface
+
+`tracking-design.spec.ts` checks Habit Tracker in FR/EN and light/dark/system themes from 320 to 1440 px: multiple cards in the first mobile viewport, a compact calendar with 44 px targets, no page overflow, keyboard navigation and zero/No entries persisted through the API. `LIFE_DOCS_ONLY=tracking make docs-screenshots` regenerates its FR/EN screenshots on isolated synthetic accounts.
+
 ## Sport visual identity
 
 Sport visual polish (#131) uses the Sport mobile density matrix without loosening density thresholds: common logo, filtered card width, FR/EN and system/light/dark themes. The rest journey checks hiding the idle timer, focus return, the catalogue reminder and resuming training. `LIFE_DOCS_ONLY=sport make docs-screenshots` regenerates Sport captures on synthetic accounts, with multiple classic/HYROX programs and a dark 320 px screen.

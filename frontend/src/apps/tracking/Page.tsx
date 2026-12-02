@@ -1,3 +1,4 @@
+import { ApplicationMark } from "../../shared/ui/ApplicationMark";
 import { AchievementsView } from "./components/Achievements";
 import { ProgressionBadge } from "../../platform/progression/ProgressionBadge";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -178,31 +179,34 @@ export function Page() {
         />
         <div className="tracking-content">
           <div className="tracking-page-heading">
-            <div>
-              <p className="eyebrow">
-                {view.tab === "today" && !view.edit
-                  ? dateLabel(today, {
-                      weekday: "long",
-                      day: "numeric",
-                      month: "long",
-                    })
-                  : tr("eyebrow")}
-              </p>
-              <h1 ref={heading} tabIndex={-1}>
-                {title}
-              </h1>
-              {!view.edit && (
-                <p className="muted">{tr(`${view.tab}_subtitle`)}</p>
-              )}
+            <div className="tracking-heading-identity">
+              <ApplicationMark icon="calendar" size={48} />
+              <div>
+                <p className="eyebrow">
+                  {view.tab === "today" && !view.edit
+                    ? dateLabel(today, {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long",
+                      })
+                    : tr("eyebrow")}
+                </p>
+                <h1 ref={heading} tabIndex={-1}>
+                  {title}
+                </h1>
+                {!view.edit && (
+                  <p className="muted">{tr(`${view.tab}_subtitle`)}</p>
+                )}
+              </div>
             </div>
             {!view.edit &&
               (view.tab === "today" || view.tab === "trackers") && (
                 <button
-                  className="primary-button"
+                  className="primary-button tracking-create"
                   onClick={() => choose("trackers", "new")}
                 >
                   <Icon name="plus" />
-                  {tr("new_tracker")}
+                  <span>{tr("new_tracker")}</span>
                 </button>
               )}
           </div>
@@ -313,6 +317,7 @@ function Today({
   );
   const daily =
     result.data?.filter((o) => o.definition.frequency === "daily") ?? [];
+  const completed = daily.filter((o) => o.entry?.status === "complete").length;
   return (
     <>
       <LoadState {...result} />
@@ -337,23 +342,41 @@ function Today({
           <>
             {daily.length > 0 && (
               <div className="tracking-today-summary">
-                <span className="tracking-today-symbol">
-                  <Icon name="sun" size={30} />
+                <span className="tracking-today-ring" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none">
+                    <circle
+                      cx="24"
+                      cy="24"
+                      r="21"
+                      stroke="var(--ui-border)"
+                      strokeWidth="3"
+                    />
+                    <circle
+                      cx="24"
+                      cy="24"
+                      r="21"
+                      stroke="var(--ui-accent)"
+                      strokeWidth="3"
+                      pathLength="100"
+                      strokeDasharray={`${(100 * completed) / daily.length} 100`}
+                      strokeLinecap="round"
+                      transform="rotate(-90 24 24)"
+                    />
+                  </svg>
+                  <strong>
+                    {completed}
+                    <small>/{daily.length}</small>
+                  </strong>
                 </span>
                 <div>
                   <strong>{tr("current_progress")}</strong>
                   <p>
                     {tr("completed_count", {
-                      count: daily.filter((o) => o.entry?.status === "complete")
-                        .length,
+                      count: completed,
                       total: daily.length,
                     })}
                   </p>
                 </div>
-                <span className="tracking-today-fraction">
-                  {daily.filter((o) => o.entry?.status === "complete").length}
-                  <small>/{daily.length}</small>
-                </span>
               </div>
             )}
             {(["daily", "weekly", "monthly", "yearly"] as const).map(

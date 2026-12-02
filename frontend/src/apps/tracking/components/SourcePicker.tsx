@@ -1,3 +1,5 @@
+import { useApplications } from "../../../platform/applications/ApplicationProvider";
+import { ApplicationMark } from "../../../shared/ui/ApplicationMark";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, ErrorMessage } from "../../../shared/ui/Dialog";
 import { Icon } from "../../../shared/ui/Icon";
@@ -130,6 +132,7 @@ export function SourcePicker({
   onClose: () => void;
 }) {
   const sources = useResource(integrationApi.sources, []);
+  const { items: applications } = useApplications();
   const [app, setApp] = useState(initial?.application_id ?? ""),
     [metricId, setMetricId] = useState(initial?.metric_id ?? ""),
     [search, setSearch] = useState("");
@@ -222,7 +225,13 @@ export function SourcePicker({
               }}
             >
               <span className="tracking-source-symbol">
-                <Icon name={s.id === "sport" ? "flag" : "check"} size={24} />
+                <ApplicationMark
+                  icon={
+                    applications?.find((item) => item.id === s.id)?.icon ??
+                    "grid"
+                  }
+                  size={40}
+                />
               </span>
               <span>
                 <strong>{s.name}</strong>

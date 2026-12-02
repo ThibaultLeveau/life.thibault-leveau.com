@@ -6,6 +6,12 @@
 
 Activez **Habitudes** dans la bibliothèque, puis ouvrez `/tracking`. L’application partage la navigation, le compte, la langue et le thème de Sport. Elle est désactivée par défaut ; la désactiver conserve toutes vos données.
 
+## Une interface à votre rythme
+
+L’identité améthyste et le logo Habitudes reprennent ceux de l’accueil et du Store LifeOS. La navigation commune reste identique aux autres applications. Sur **Aujourd’hui**, les cartes regroupent nom, période, score et action ; l’anneau résume les suivis quotidiens terminés. Sur mobile, le bouton **+** ouvre « Créer un suivi » et les cartes compactes laissent plusieurs habitudes visibles. Les thèmes clair, sombre et système restent disponibles.
+
+![Aujourd’hui sur mobile : plusieurs habitudes et leurs actions visibles.](assets/screenshots/fr/tracking-today-mobile.png){ loading=lazy width="390" }
+
 ## Composer votre suivi
 
 Dans **Mes suivis → Créer un suivi**, choisissez un nom, un premier jour et une fréquence : quotidien, hebdomadaire (lundi–dimanche), mensuel ou annuel. Le fuseau IANA, par exemple `Europe/Paris`, définit vos journées, même pendant un changement d’heure. Les réglages de l’application définissent le fuseau du tableau de bord et le défaut des nouveaux suivis.
@@ -15,7 +21,7 @@ Ajoutez jusqu’à 30 données :
 | Type | Exemple | Saisie |
 | --- | --- | --- |
 | Nombre | Eau bue, pages lues | Valeur décimale et unité libre |
-| Oui / Non | Sortir marcher | Deux grandes commandes ; Non est une réponse |
+| Oui / Non | Sortir marcher | Deux commandes tactiles ; Non est une réponse |
 | Durée | Lecture, sommeil | Heures et minutes ; conservation en minutes |
 | Échelle | Énergie de 0 à 10 | Boutons si l’intervalle comporte au plus 11 entiers |
 | Choix | Humeur | De 2 à 20 choix personnels |
@@ -56,15 +62,17 @@ Une erreur de sauvegarde conserve le formulaire et affiche le problème. Une mod
 
 *Aujourd’hui : commencer ou reprendre la saisie des périodes prévues.*
 
+![Saisie guidée mobile : une donnée à la fois, avec sauvegarde explicite.](assets/screenshots/fr/tracking-entry-mobile.png){ loading=lazy width="390" }
+
 ## Lire le calendrier
 
-La vue **Mois** montre simultanément :
+La vue **Mois** montre :
 
 - Le résultat sur 10, du rouge au vert en passant par l’ambre.
 - La coche et le nombre de suivis terminés : une saisie complète peut avoir **0/10**.
 - Les jours sans saisie en pointillés, les saisies partielles et les jours sans suivi prévu.
 
-Choisissez un jour pour voir les réponses et reprendre une saisie passée. Les flèches du clavier naviguent entre les jours ; Début/Fin naviguent dans la semaine. Le focus est conservé sur le jour choisi lors du passage à un autre mois. La vue **Année** affiche douze mini-calendriers ; choisir un mois revient à son détail. Le filtre permet de retrouver aussi les suivis archivés. Sur mobile, le détail vient sous la grille et les commandes restent accessibles sans défilement horizontal de la page.
+Choisissez un jour pour voir les réponses et reprendre une saisie passée. Les flèches du clavier naviguent entre les jours ; Début/Fin naviguent dans la semaine. Le focus est conservé sur le jour choisi lors du passage à un autre mois. La vue **Année** affiche douze mini-calendriers ; choisir un mois revient à son détail. Le filtre permet de retrouver aussi les suivis archivés. Sur mobile, les cases compactes affichent le jour, le score sur 10 et l’état de saisie. Le dénominateur « /10 » et le nombre de suivis terminés ne sont pas répétés dans chaque case ; la légende indique l’échelle et le panneau du jour présente les données renseignées, le pourcentage et chaque suivi. Le détail vient sous la grille. Les cibles des jours mesurent au moins 44 px, y compris à 320 px de largeur, sans défilement horizontal de la page.
 
 Les suivis hebdomadaires, mensuels et annuels apparaissent dans **Les objectifs au long cours**. Ils ne rendent pas artificiellement tous les jours d’un mois verts. Les couleurs quotidiennes portent sur les suivis quotidiens prévus ce jour-là.
 
@@ -75,6 +83,8 @@ Le score est la moyenne pondérée des objectifs. Sans aucune réponse évaluée
 *Calendrier : les couleurs et scores distinguent les périodes renseignées.*
 
 ## Progresser et conserver l’historique
+
+Sur mobile, Réussites conserve un sélecteur d’applications défilant horizontalement, une carte de niveau compacte et les compteurs de série côte à côte ; le mur des quêtes reste accessible plus rapidement.
 
 Les statistiques montrent vos mesures dans le temps et une table des valeurs. Vous pouvez explorer une mesure de Tâches ou Sport sur la période choisie.
 
