@@ -48,6 +48,28 @@ const create = async (title: string, extra = {}) => {
 };
 const read = async (id: string) =>
   (await auth.request.get(`/api/v1/notes/pages/${id}`)).json();
+const boardDocument = () => ({
+  type: "doc",
+  content: [
+    {
+      type: "kanban",
+      attrs: {
+        columns: [
+          {
+            id: "todo",
+            title: "À faire",
+            cards: [
+              { id: "first", text: "Première idée" },
+              { id: "second", text: "Deuxième idée" },
+            ],
+          },
+          { id: "doing", title: "En cours", cards: [] },
+          { id: "done", title: "Terminé", cards: [] },
+        ],
+      },
+    },
+  ],
+});
 function fields(p: Record<string, unknown>) {
   return Object.fromEntries(
     [
@@ -64,6 +86,306 @@ function fields(p: Record<string, unknown>) {
     ].map((k) => [k, p[k]]),
   );
 }
+
+test("kanban: insert, edit, drag between columns and reorder with API persistence", async ({
+  page,
+}) => {
+  const note = await create("Kanban interactions", { full_width: true });
+  await page.goto(`/notes?page=${note.id}`);
+  await page.getByRole("textbox", { name: "Contenu de la page" }).click();
+  await page.keyboard.type("/kanban");
+  await page.keyboard.press("Enter");
+  const board = page.getByRole("region", { name: "Tableau Kanban" });
+  await expect(board.locator(".notes-kanban-column")).toHaveCount(3);
+  const todo = board.getByRole("region", { name: "À faire", exact: true });
+  const doing = board.getByRole("region", { name: "En cours", exact: true });
+  for (const text of ["Plan the weekend", "Book the train"]) {
+    await todo
+      .getByRole("button", { name: "Ajouter une carte", exact: true })
+      .click();
+    await page.getByRole("textbox", { name: "Texte de la carte" }).fill(text);
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Ajouter une carte", exact: true })
+      .click();
+  }
+  const source = await todo
+    .getByRole("button", { name: "Plan the weekend", exact: true })
+    .boundingBox();
+  const target = await doing.locator(".notes-kanban-cards").boundingBox();
+  await page.mouse.move(source!.x + 25, source!.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(source!.x + 40, source!.y + 24, { steps: 4 });
+  await page.mouse.move(target!.x + 60, target!.y + 25, { steps: 18 });
+  await page.mouse.up();
+  await expect(
+    doing.getByRole("button", { name: "Plan the weekend", exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (await read(note.id)).content.content.find(
+          (node: { type: string }) => node.type === "kanban",
+        )?.attrs.columns[1].cards[0]?.text,
+    )
+    .toBe("Plan the weekend");
+  await doing
+    .getByRole("button", { name: "Plan the weekend", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Texte de la carte" })
+    .fill("Plan the weekend\nOne text field");
+  await page
+    .getByRole("combobox", { name: "Colonne", exact: true })
+    .selectOption({ label: "À faire" });
+  await page
+    .getByRole("combobox", { name: "Position", exact: true })
+    .selectOption({ label: "Avant Book the train" });
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Enregistrer", exact: true })
+    .click();
+  await expect(todo.locator(".notes-kanban-text").first()).toHaveText(
+    "Plan the weekend\nOne text field",
+  );
+  const from = await todo.locator(".notes-kanban-grip").last().boundingBox();
+  const to = await todo.locator(".notes-kanban-card").first().boundingBox();
+  await page.mouse.move(from!.x + 22, from!.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(from!.x + 30, from!.y + 22, { steps: 4 });
+  await page.mouse.move(to!.x + 50, to!.y + 3, { steps: 15 });
+  await page.mouse.up();
+  await expect(todo.locator(".notes-kanban-text").first()).toHaveText(
+    "Book the train",
+  );
+  await expect(page.locator(".notes-save-status")).toHaveText("Enregistré");
+  await page.reload();
+  await expect(todo.locator(".notes-kanban-text").first()).toHaveText(
+    "Book the train",
+  );
+  await board.getByRole("button", { name: "Ajouter une colonne" }).click();
+  await page.getByRole("textbox", { name: "Nom de la colonne" }).fill("Ideas");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Enregistrer", exact: true })
+    .click();
+  await expect(board.locator(".notes-kanban-column")).toHaveCount(4);
+  await board
+    .getByRole("button", { name: "Actions de la colonne : Ideas" })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Nom de la colonne" })
+    .fill("Someday");
+  await page
+    .getByRole("combobox", { name: "Position", exact: true })
+    .selectOption({ label: "Avant À faire" });
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Enregistrer", exact: true })
+    .click();
+  await expect(board.locator(".notes-kanban-column").first()).toHaveAttribute(
+    "aria-label",
+    "Someday",
+  );
+  await expect(page.locator(".notes-save-status")).toHaveText("Enregistré");
+  const saved = await read(note.id);
+  expect(
+    saved.content.content
+      .find((node: { type: string }) => node.type === "kanban")
+      .attrs.columns[1].cards.map((card: { text: string }) => card.text),
+  ).toEqual(["Book the train", "Plan the weekend\nOne text field"]);
+});
+
+test("kanban: keyboard controls, draft protection, failure recovery, deletion and locked view", async ({
+  page,
+}) => {
+  const note = await create("Kanban recovery", { content: boardDocument() });
+  await page.goto(`/notes?page=${note.id}`);
+  const grip = page.getByRole("button", {
+    name: "Déplacer la carte : Première idée",
+    exact: true,
+  });
+  await grip.focus();
+  await page.keyboard.press("Enter");
+  const text = page.getByRole("textbox", { name: "Texte de la carte" });
+  await expect(text).toBeFocused();
+  await text.fill("Brouillon conservé");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.keyboard.press("Escape");
+  await expect(text).toHaveValue("Brouillon conservé");
+  await page.route(`**/api/v1/notes/pages/${note.id}`, async (route) =>
+    route.request().method() === "PUT"
+      ? route.fulfill({
+          status: 503,
+          json: { detail: "Temporary board failure" },
+        })
+      : route.continue(),
+  );
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Enregistrer", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", {
+      name: "Déplacer la carte : Brouillon conservé",
+      exact: true,
+    }),
+  ).toBeFocused();
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "Le service est momentanément indisponible" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Brouillon conservé", exact: true }),
+  ).toBeVisible();
+  await page.unroute(`**/api/v1/notes/pages/${note.id}`);
+  await page.keyboard.press("Control+s");
+  await expect(page.locator(".notes-save-status")).toHaveText("Enregistré");
+  await page
+    .getByRole("button", { name: "Brouillon conservé", exact: true })
+    .click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .getByRole("button", { name: "Supprimer la carte", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Brouillon conservé", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Annuler la modification", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Brouillon conservé", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".notes-save-status")).toHaveText("Enregistré");
+  const fresh = await read(note.id);
+  await auth.request.put(`/api/v1/notes/pages/${note.id}`, {
+    headers,
+    data: { ...fields(fresh), expected_version: fresh.version, locked: true },
+  });
+  await page.reload();
+  await expect(page.locator(".notes-kanban-text").first()).toHaveText(
+    "Brouillon conservé",
+  );
+  await expect(page.locator(".notes-kanban button")).toHaveCount(0);
+});
+
+test("kanban: mobile horizontal swipe, touch drag, themes and languages at 320px", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const note = await create("Mobile Kanban", {
+    content: boardDocument(),
+    full_width: true,
+  });
+  const mobile = await browser.newContext({
+    baseURL: process.env.LIFE_E2E_URL ?? "http://127.0.0.1:18106",
+    viewport: { width: 320, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await mobile.addCookies(cookies);
+  const page = await mobile.newPage();
+  try {
+    for (const locale of ["fr", "en"])
+      for (const theme of ["light", "dark", "system"]) {
+        await auth.request.put("/api/v1/preferences", {
+          headers,
+          data: { locale, theme },
+        });
+        await page.emulateMedia({
+          colorScheme: "dark",
+          reducedMotion: "reduce",
+        });
+        await page.goto(`/notes?page=${note.id}`);
+        await expect(page.locator(".notes-kanban-card")).toHaveCount(2);
+        const measures = await page.evaluate(() => {
+          const board = document.querySelector<HTMLElement>(
+            ".notes-kanban-scroll",
+          )!;
+          return {
+            page: document.documentElement.scrollWidth,
+            viewport: innerWidth,
+            board: board.clientWidth,
+            content: board.scrollWidth,
+            controls: [...board.querySelectorAll("button")].map((button) => ({
+              width: button.getBoundingClientRect().width,
+              height: button.getBoundingClientRect().height,
+            })),
+          };
+        });
+        expect(measures.page).toBeLessThanOrEqual(measures.viewport);
+        expect(measures.content).toBeGreaterThan(measures.board);
+        expect(
+          measures.controls.every(
+            (control) => control.width >= 44 && control.height >= 44,
+          ),
+        ).toBeTruthy();
+      }
+    const cdp = await mobile.newCDPSession(page);
+    const board = page.locator(".notes-kanban-scroll");
+    await board.scrollIntoViewIfNeeded();
+    const bounds = await board.boundingBox();
+    const touch = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      touchX = 0,
+      touchY = 0,
+    ) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: touchX, y: touchY }],
+      });
+    const swipeY = bounds!.y + 25;
+    await touch("touchStart", 270, swipeY);
+    for (let offset = 0; offset < 190; offset += 20)
+      await touch("touchMove", 270 - offset, swipeY);
+    await touch("touchEnd");
+    await expect
+      .poll(() => board.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(80);
+    await page.reload();
+    await expect(page.locator(".notes-save-status")).toHaveText("Saved");
+    await board.scrollIntoViewIfNeeded();
+    const grip = await page.locator(".notes-kanban-grip").first().boundingBox();
+    await touch("touchStart", grip!.x + 22, grip!.y + 22);
+    await expect(page.locator(".notes-kanban-overlay")).toBeVisible();
+    await touch("touchMove", grip!.x + 10, grip!.y + 22);
+    await touch("touchMove", 300, grip!.y + 25);
+    await expect
+      .poll(() => board.evaluate((element) => element.scrollLeft), {
+        intervals: [16],
+      })
+      .toBeGreaterThan(200);
+    await touch("touchMove", 160, grip!.y + 25);
+    const destination = await board
+      .locator(".notes-kanban-column")
+      .nth(1)
+      .boundingBox();
+    await touch(
+      "touchMove",
+      Math.min(290, Math.max(30, destination!.x + 60)),
+      destination!.y + 65,
+    );
+    await expect(board.locator(".notes-kanban-column").nth(1)).toHaveClass(
+      /is-over/,
+    );
+    await touch("touchEnd");
+    await expect
+      .poll(
+        async () =>
+          (await read(note.id)).content.content[0].attrs.columns[1].cards
+            .length,
+      )
+      .toBe(1);
+  } finally {
+    await mobile.close();
+    await auth.request.put("/api/v1/preferences", {
+      headers,
+      data: { locale: "fr", theme: "light" },
+    });
+  }
+});
 
 test("write, format, slash commands, table, undo and persist across reload", async ({
   page,

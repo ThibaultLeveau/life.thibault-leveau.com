@@ -21,6 +21,7 @@ BLOCKS = {
     "details",
     "callout",
     "image",
+    "kanban",
 }
 INLINE = {"text", "hardBreak"}
 MARKS = {"bold", "italic", "strike", "underline", "code", "highlight", "link"}
@@ -83,11 +84,54 @@ def validate_document(doc):
             "codeBlock": {"language"},
             "details": {"open"},
             "image": {"src", "alt", "title", "width", "height"},
+            "kanban": {"columns"},
             "tableCell": {"colspan", "rowspan", "colwidth", "align"},
             "tableHeader": {"colspan", "rowspan", "colwidth", "align"},
         }.get(kind, set())
         if set(attrs) - allowed:
             fail()
+        if kind == "kanban":
+            columns = attrs.get("columns")
+            if not isinstance(columns, list) or not 1 <= len(columns) <= 20:
+                fail()
+            identifiers = set()
+            card_count = 0
+
+            def identifier(value):
+                if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", value):
+                    fail()
+                if value in identifiers:
+                    fail()
+                identifiers.add(value)
+
+            def label(value, limit):
+                if (
+                    not isinstance(value, str)
+                    or not value.strip()
+                    or len(value) > limit
+                    or any(ord(char) < 32 and char not in "\n\t" for char in value)
+                ):
+                    fail()
+                return len(value)
+
+            for column in columns:
+                if not isinstance(column, dict) or set(column) != {"id", "title", "cards"}:
+                    fail()
+                identifier(column["id"])
+                characters += label(column["title"], 100)
+                if not isinstance(column["cards"], list):
+                    fail()
+                card_count += len(column["cards"])
+                if card_count > 500:
+                    raise ValueError(tr("document_limit"))
+                for card in column["cards"]:
+                    if not isinstance(card, dict) or set(card) != {"id", "text"}:
+                        fail()
+                    identifier(card["id"])
+                    characters += label(card["text"], 2000)
+            count += len(columns) + card_count
+            if count > 10_000:
+                raise ValueError(tr("document_limit"))
         if kind == "heading" and (
             type(attrs.get("level")) is not int or attrs["level"] not in (1, 2, 3)
         ):
@@ -268,6 +312,15 @@ def plain_text(doc):
             return node["text"]
         if node["type"] == "hardBreak":
             return "\n"
+        if node["type"] == "kanban":
+            return (
+                "\n".join(
+                    value
+                    for column in node["attrs"]["columns"]
+                    for value in [column["title"], *(card["text"] for card in column["cards"])]
+                )
+                + "\n"
+            )
         value = "".join(extract(c) for c in node.get("content", []))
         return value + ("\n" if node["type"] in BLOCKS else "")
 

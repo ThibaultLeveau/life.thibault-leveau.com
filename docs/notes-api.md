@@ -30,6 +30,22 @@ Le document est un arbre JSON Tiptap borné, jamais du HTML : racine `doc` avec 
 
 Le serveur valide grammaire, attributs autorisés, tableaux rectangulaires, profondeurs et volumes. Les liens acceptent `https`, `http`, `mailto` ou `/notes?page=<UUID>` du même compte ; les images seulement `/api/v1/notes/images/<UUID>` du propriétaire. Aucun HTML, style arbitraire, JavaScript, URL data ou téléchargement distant. `target` et `rel` des liens sont normalisés. Les références à d'autres comptes ne révèlent pas leurs contenus.
 
+## Contrat Kanban
+
+Le bloc `kanban` s'utilise dans `content` des créations et sauvegardes de page, y compris via Life AI. Il n'a pas d'enfants `content` ni de marques. Ses seuls attributs sont `columns` : une liste ordonnée de 1 à 20 objets `{id,title,cards}`. `cards` est une liste ordonnée d'objets `{id,text}` ; chaque carte possède **un seul texte brut**. Les identifiants de colonnes et cartes sont distincts dans chaque tableau : 1–64 lettres ASCII, chiffres, `_` ou `-`. Titres non blancs de 100 caractères au plus, cartes non blanches de 2 000 caractères au plus et 500 cartes au total par tableau ; champs supplémentaires refusés. Ces textes et objets comptent dans les plafonds globaux de 200 000 caractères, 10 000 nœuds, profondeur 16 et 1 Mo JSON.
+
+Exemple de `content`, utilisable dans `POST /pages` avec un nouvel `id` :
+
+```json
+{"type":"doc","content":[{"type":"kanban","attrs":{"columns":[
+  {"id":"todo","title":"À faire","cards":[{"id":"idea","text":"Préparer le week-end"}]},
+  {"id":"doing","title":"En cours","cards":[]},
+  {"id":"done","title":"Terminé","cards":[]}
+]}}]}
+```
+
+Pour déplacer/réordonner, lire la page, modifier l'ordre des tableaux JSON (retirer une carte de sa colonne puis l'insérer une seule fois à destination), et renvoyer **tous** ses champs dans `PUT /pages/{id}` avec `expected_version`. Ajouter, renommer et supprimer utilisent ce même contrat atomique. Un document invalide renvoie 422 sans écriture ; version périmée ou page verrouillée/archivée : 409. Les titres/cartes alimentent recherche et extraits. JSON, duplication, versions et sauvegardes préservent les identifiants et l'ordre. Markdown convertit les colonnes en titres et les cartes en listes textuelles ; son réimport n'infère pas un tableau.
+
 ## Exemple indépendant de l'interface
 
 Après la connexion décrite dans l'API commune, utiliser le cookie et le jeton de la session :

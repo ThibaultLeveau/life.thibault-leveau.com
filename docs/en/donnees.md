@@ -279,6 +279,8 @@ Migration `0023_shopping_archives` adds the invariant completed ⇒ archived to 
 
 ## Notes
 
+The `kanban` block keeps ordered columns and `{id,text}` cards in existing `notes_pages.content` JSON and `notes_revisions` snapshots. No new SQL schema or storage. Moving a card is an atomic page update with version checks; search includes column names and card text. IDs are local to the board and preserved in copies, without cross-page relationships. Card/column deletion, reordering, locking, archiving, and deactivation follow the page lifecycle. [Contract and limits](notes-api.md#kanban-contract).
+
 Additive migration `0024_notes` creates `notes_workspaces` (account version/preferences), `notes_pages` (tree, validated JSON, searchable text, presentation, version, dates and archive), `notes_revisions` (immutable snapshots by version), `notes_links` (internal references) and `notes_images` (private WebP bytes). Composite foreign keys enforce ownership of parents, revisions and links. A trigger rejects revision updates/deletions. Services validate cycles, depth, quotas and image references.
 
 Archive status is inherited from ancestors without rewriting children. Revision restoration adds a snapshot without moving the page. Copies redirect links inside the copied subtree. Disabling/re-enabling preserves all tables. Images and history are not automatically purged. [API](notes-api.md) and [backup](sauvegardes.md#notes).

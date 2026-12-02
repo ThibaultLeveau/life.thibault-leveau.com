@@ -259,6 +259,8 @@ Take the normal dump before migration. Historical completion dates, purchases, e
 
 ## Notes
 
+Kanban boards are included in existing backed-up JSON and revisions, without an SQL migration. The restore scenario preserves a synthetic board and checks exact column order, IDs, and multiline text after page restoration/reactivation. Once a `kanban` block has been saved, do not deploy an older Notes image that lacks support: it may reject the document or remove the block in its editor. Use a compatible image; rolling back data requires an explicitly coordinated restore. JSON exports retain the board; Markdown retains only headings and text.
+
 The standard PostgreSQL dump includes all five `notes_*` tables, JSON documents, binary images and every revision. No external files, extra volume or dedicated secret. Back up before `0024_notes`. The previous image remains compatible with these additive tables but does not expose Notes. Downgrade refuses existing Notes pages, preferences or images to prevent silent loss.
 
 Restore into a disposable database, run a compatible image and verify tree/order, writing/formatting, tags/favorites/templates, private images/backlinks, history/restoration, inherited archives, settings and disable/re-enable preservation. Compare UUIDs, dates, versions and bytes before/after. The container test keeps a synthetic page and image in the dump and reads them after restoration. Single-page Markdown/JSON exports do not replace this complete backup. Monitor immutable history growth and the 100 MB image limit per account.

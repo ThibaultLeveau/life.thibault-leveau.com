@@ -118,7 +118,11 @@ page = request('/notes/pages', {'id': str(uuid4()), 'title': 'Notes restore fixt
     'favorite': True, 'tags': ['Restoration'], 'content': {'type': 'doc', 'content': [
         {'type': 'paragraph', 'content': [{'type': 'text', 'text': 'A preserved reference',
             'marks': [{'type': 'link', 'attrs': {'href': '/notes?page=' + child['id']}}]}]},
-        {'type': 'image', 'attrs': {'src': image['src'], 'alt': 'Synthetic backup image'}}
+        {'type': 'image', 'attrs': {'src': image['src'], 'alt': 'Synthetic backup image'}},
+        {'type': 'kanban', 'attrs': {'columns': [
+            {'id': 'todo', 'title': 'To do', 'cards': []},
+            {'id': 'done', 'title': 'Done', 'cards': [{'id': 'card', 'text': 'Preserved card\nOne text'}]}
+        ]}}
     ]}}, headers=headers)
 request('/notes/pages/' + child['id'] + '/location', {
     'expected_version': child['version'], 'parent_id': page['id']}, 'PUT', headers)
@@ -387,6 +391,10 @@ with TestClient(create_app(settings), base_url=str(settings.public_base_url)) as
         json={"expected_version": root["version"], "archived": False})
     assert restored.status_code == 200
     note = restored.json()
+    assert note["content"]["content"][2]["attrs"]["columns"] == [
+        {"id": "todo", "title": "To do", "cards": []},
+        {"id": "done", "title": "Done", "cards": [{"id": "card", "text": "Preserved card\nOne text"}]},
+    ]
     image = client.get(note["content"]["content"][1]["attrs"]["src"])
     assert image.status_code == 200 and image.headers["content-type"] == "image/webp"
     revisions = client.get("/api/v1/notes/pages/" + root["id"] + "/revisions").json()

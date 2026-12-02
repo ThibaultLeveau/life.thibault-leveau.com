@@ -24,6 +24,7 @@ import { Icon } from "../../../shared/ui/Icon";
 import { notesApi } from "../api";
 import { tr, type MessageKey } from "../i18n";
 import type { PageSummary } from "../types";
+import { Kanban, initialColumns } from "./Kanban";
 
 const Callout = Node.create({
   name: "callout",
@@ -53,6 +54,7 @@ const blocks = [
   "details",
   "codeBlock",
   "table",
+  "kanban",
   "horizontalRule",
   "image",
 ] as const;
@@ -70,6 +72,7 @@ const symbols: Record<Block, string> = {
   details: "▸",
   codeBlock: "</>",
   table: "▦",
+  kanban: "▥",
   horizontalRule: "—",
   image: "▧",
 };
@@ -157,6 +160,7 @@ export function RichEditor({
       DetailsSummary,
       DetailsContent,
       Callout,
+      Kanban.configure({ onBusy: (busy) => callbacks.current.onBusy?.(busy) }),
       Image.configure({
         allowBase64: false,
         HTMLAttributes: { loading: "lazy", decoding: "async" },
@@ -270,6 +274,7 @@ export function RichEditor({
   }, [content, editor]);
   useEffect(() => {
     editor?.setEditable(!readOnly, false);
+    editor?.commands.setMeta("notesReadOnly", readOnly);
   }, [editor, readOnly]);
   useEffect(() => {
     const close = (event: Event) => {
@@ -316,6 +321,10 @@ export function RichEditor({
     else if (block === "callout") chain.toggleWrap("callout").run();
     else if (block === "table")
       chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+    else if (block === "kanban")
+      chain
+        .insertContent({ type: "kanban", attrs: { columns: initialColumns() } })
+        .run();
   }
   const matching = blocks.filter(
     (block) =>

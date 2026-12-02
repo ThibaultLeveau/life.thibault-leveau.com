@@ -30,6 +30,22 @@ Documents are bounded Tiptap JSON trees, never HTML. A `doc` root contains at le
 
 The server validates grammar, allowed attributes, rectangular tables, depth and size. Links accept `https`, `http`, `mailto`, or owned `/notes?page=<UUID>` references. Images only accept owned `/api/v1/notes/images/<UUID>` paths. No HTML, arbitrary styles, JavaScript, data URLs or remote downloads. Link `target`/`rel` are normalized. References to other accounts do not disclose their contents.
 
+## Kanban contract
+
+The `kanban` block is accepted in page creation/save `content`, including through Life AI. It has no `content` children or marks. Its only attribute is `columns`: an ordered array of 1–20 `{id,title,cards}` objects. `cards` is an ordered array of `{id,text}` objects; each card has **one plain-text field**. Column and card IDs are unique within each board: 1–64 ASCII letters, digits, `_`, or `-`. Titles must be nonblank and at most 100 characters; card text must be nonblank and at most 2,000 characters, with at most 500 cards per board. Extra fields are rejected. Text and objects count toward the document's overall 200,000-character, 10,000-node, depth-16, and 1 MB JSON limits.
+
+Example `content`, usable in `POST /pages` with a new `id`:
+
+```json
+{"type":"doc","content":[{"type":"kanban","attrs":{"columns":[
+  {"id":"todo","title":"To do","cards":[{"id":"idea","text":"Plan the weekend"}]},
+  {"id":"doing","title":"In progress","cards":[]},
+  {"id":"done","title":"Done","cards":[]}
+]}}]}
+```
+
+To move/reorder, read the page, change the array order (remove a card from its column and insert it exactly once at the destination), then send **all** page fields to `PUT /pages/{id}` with `expected_version`. Adding, renaming, and deleting use this same atomic contract. Invalid documents return 422 without writes; stale versions or locked/archived pages return 409. Titles/cards feed search and excerpts. JSON, duplication, revisions, and backups preserve IDs and order. Markdown converts columns to headings and cards to text lists; reimport does not infer a board.
+
 ## Example without the interface
 
 After signing in as described in the common API, use the session cookie and CSRF token:

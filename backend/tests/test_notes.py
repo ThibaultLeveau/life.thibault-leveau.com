@@ -2,6 +2,7 @@
 
 import base64
 import io
+from copy import deepcopy
 from uuid import uuid4
 
 import pytest
@@ -12,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 
 from life_app.apps.notes import models as m
 from life_app.apps.notes import schemas as s
+from life_app.apps.notes.documents import validate_document
 from life_app.apps.registry import APPLICATIONS
 from life_app.platform.assistant.definition import ActionContext
 from life_app.platform.auth.models import User
@@ -45,6 +47,158 @@ def save(client, page, **patch):
     payload = {key: page[key] for key in s.PageFields.model_fields}
     payload.update(patch, expected_version=page["version"])
     return request(client, "PUT", f"/pages/{page['id']}", payload)
+
+
+def kanban_document():
+    return {
+        "type": "doc",
+        "content": [
+            {
+                "type": "kanban",
+                "attrs": {
+                    "columns": [
+                        {
+                            "id": "todo",
+                            "title": "To do",
+                            "cards": [
+                                {"id": "first", "text": "First idea\nOne text only"},
+                                {"id": "second", "text": "Second idea"},
+                            ],
+                        },
+                        {"id": "done", "title": "Done", "cards": []},
+                    ]
+                },
+            }
+        ],
+    }
+
+
+def test_kanban_api_moves_history_export_search_ownership_and_reactivation(client, app):
+    original = kanban_document()
+    page = create(client, "Board", content=original)
+    assert request(client, "GET", "/search?q=first%20idea")["total"] == 1
+    changed = deepcopy(original)
+    columns = changed["content"][0]["attrs"]["columns"]
+    columns[1]["cards"].append(columns[0]["cards"].pop(0))
+    columns[0]["title"] = "Later"
+    moved = save(client, page, content=changed)
+    assert request(client, "GET", f"/pages/{page['id']}")["content"] == changed
+    exported = request(client, "GET", f"/pages/{page['id']}/export")
+    assert exported["document"]["content"] == changed
+    assert "### Later\n\n- Second idea" in exported["markdown"]
+    assert "### Done\n\n- First idea\n  One text only" in exported["markdown"]
+    copied = create(
+        client,
+        "JSON import",
+        **{key: value for key, value in exported["document"].items() if key != "title"},
+    )
+    assert copied["content"] == changed
+    stale = {key: page[key] for key in s.PageFields.model_fields}
+    request(client, "PUT", f"/pages/{page['id']}", {**stale, "expected_version": 1}, 409)
+    with TestClient(app) as other:
+        session = other.post(
+            "/api/v1/auth/session", json={"username": "bob", "password": "synthetic-test-password"}
+        ).json()
+        other.headers["X-CSRF-Token"] = session["csrf_token"]
+        other.put("/api/v1/applications/notes", json={"enabled": True})
+        request(other, "GET", f"/pages/{page['id']}", status=404)
+        request(other, "PUT", f"/pages/{page['id']}", {**stale, "expected_version": 2}, 404)
+    archived = request(
+        client, "PUT", f"/pages/{page['id']}/archive", {"expected_version": 2, "archived": True}
+    )
+    client.put("/api/v1/applications/notes", json={"enabled": False})
+    request(client, "GET", f"/pages/{page['id']}", status=403)
+    client.put("/api/v1/applications/notes", json={"enabled": True})
+    restored = request(
+        client,
+        "PUT",
+        f"/pages/{page['id']}/archive",
+        {"expected_version": archived["version"], "archived": False},
+    )
+    assert restored["content"] == moved["content"]
+    history = request(client, "GET", f"/pages/{page['id']}/revisions")
+    restored = request(
+        client,
+        "POST",
+        f"/pages/{page['id']}/revisions/{history[-1]['id']}/restore",
+        {"expected_version": restored["version"]},
+    )
+    assert restored["content"] == original
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        [],
+        None,
+        "columns",
+        [{}],
+        [{"id": "column", "title": "", "cards": []}],
+        [{"id": "column", "title": "X" * 101, "cards": []}],
+        [{"id": "column", "title": "Title", "cards": None}],
+        [{"id": "bad id", "title": "Title", "cards": []}],
+        [{"id": "column", "title": "Title", "cards": [], "color": "red"}],
+        [{"id": "column", "title": "Title", "cards": [{"id": "card", "text": " "}]}],
+        [{"id": "column", "title": "Title", "cards": [{"id": "card", "text": "X" * 2001}]}],
+        [{"id": "column", "title": "Title", "cards": [{"id": "card", "text": "\x00"}]}],
+        [
+            {
+                "id": "column",
+                "title": "Title",
+                "cards": [{"id": "card", "text": {"title": "Nested"}}],
+            }
+        ],
+        [
+            {
+                "id": "column",
+                "title": "Title",
+                "cards": [{"id": "card", "text": "One", "description": "Two"}],
+            }
+        ],
+        [{"id": "column", "title": "Title", "cards": [{"id": "column", "text": "Duplicate id"}]}],
+        [{"id": str(index), "title": "Title", "cards": []} for index in range(21)],
+        [
+            {
+                "id": "column",
+                "title": "Title",
+                "cards": [{"id": str(index), "text": "Card"} for index in range(501)],
+            }
+        ],
+        [
+            {"id": str(index), "title": "Title", "cards": [{"id": "repeated", "text": "Card"}]}
+            for index in range(2)
+        ],
+        [{"id": "repeated", "title": "Title", "cards": []} for index in range(2)],
+        [
+            {
+                "id": "column",
+                "title": "Title",
+                "cards": [{"id": str(index), "text": "X" * 2000} for index in range(101)],
+            }
+        ],
+    ],
+)
+def test_kanban_closed_contract_and_limits(invalid):
+    with pytest.raises(ValueError):
+        validate_document(
+            {"type": "doc", "content": [{"type": "kanban", "attrs": {"columns": invalid}}]}
+        )
+
+
+def test_kanban_invalid_save_is_atomic(client):
+    page = create(client, content=kanban_document())
+    content = kanban_document()
+    content["content"][0]["attrs"]["columns"][0]["cards"][0]["description"] = "Extra text"
+    fields = {key: page[key] for key in s.PageFields.model_fields}
+    request(
+        client,
+        "PUT",
+        f"/pages/{page['id']}",
+        {**fields, "content": content, "expected_version": 1},
+        422,
+    )
+    assert request(client, "GET", f"/pages/{page['id']}") == page
+    assert len(request(client, "GET", f"/pages/{page['id']}/revisions")) == 1
 
 
 def test_writing_history_conflict_recovery_and_noop(client):
