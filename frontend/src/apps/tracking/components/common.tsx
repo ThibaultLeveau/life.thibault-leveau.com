@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ErrorMessage } from "../../../shared/ui/Dialog";
+import { ApplicationMark } from "../../../shared/ui/ApplicationMark";
 import { Icon } from "../../../shared/ui/Icon";
 import { tr } from "../i18n";
 import { dateLabel, number } from "../dates";
@@ -46,7 +47,7 @@ export function Empty({
   return (
     <div className="tracking-empty">
       <span className="tracking-empty-icon">
-        <Icon name="calendar" size={28} />
+        <ApplicationMark icon="calendar" size={48} />
       </span>
       <h2>{title}</h2>
       <p>{children}</p>
@@ -95,43 +96,42 @@ export function OccurrenceCard({
   return (
     <article className={`tracking-occurrence ${done ? "is-complete" : ""}`}>
       <div className="tracking-occurrence-heading">
-        <span className="tracking-frequency">
-          {tr(item.definition.frequency)}
-        </span>
-        {done && (
-          <span className="tracking-complete-label">
-            <Icon name="check" size={14} />
-            {tr("done")}
-          </span>
-        )}
-      </div>
-      <h3>{item.definition.name}</h3>
-      <p className="muted tracking-period">
-        {dateLabel(item.period_start)}
-        {item.period_end !== item.period_start && (
-          <> — {dateLabel(item.period_end)}</>
-        )}
-      </p>
-      <div className="tracking-occurrence-result">
+        <div>
+          <h3>{item.definition.name}</h3>
+          <p className="muted tracking-period">
+            {dateLabel(item.period_start)}
+            {item.period_end !== item.period_start && (
+              <> — {dateLabel(item.period_end)}</>
+            )}
+          </p>
+        </div>
         <Score value={entry?.score ?? null} />
-        <span className="muted">
-          {tr("fields_count", { filled: entry?.filled ?? 0, total: expected })}
-        </span>
       </div>
-      <div className="tracking-progress">
+      <div className="tracking-progress" aria-hidden="true">
         <span
           style={{
             width: `${expected ? (100 * (entry?.filled ?? 0)) / expected : done ? 100 : 0}%`,
           }}
         />
       </div>
-      <button
-        className={done ? "secondary-button" : "primary-button"}
-        onClick={onOpen}
-      >
-        {tr(done ? "review" : entry ? "resume" : "start")}
-        <Icon name="arrow" size={16} />
-      </button>
+      <div className="tracking-occurrence-footer">
+        <span className={done ? "tracking-complete-label" : "muted"}>
+          {done ? (
+            <>
+              <Icon name="check" size={16} />
+              {tr("done")}
+            </>
+          ) : (
+            tr("fields_count", { filled: entry?.filled ?? 0, total: expected })
+          )}
+        </span>
+        <button
+          className={done ? "secondary-button" : "primary-button"}
+          onClick={onOpen}
+        >
+          {tr(done ? "review" : entry ? "resume" : "start")}
+        </button>
+      </div>
     </article>
   );
 }

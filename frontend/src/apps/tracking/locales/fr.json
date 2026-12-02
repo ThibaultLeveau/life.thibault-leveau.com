@@ -160,6 +160,7 @@
   "goal_value": "Objectif : {{goal}}",
   "complete_hint": "Toutes les données obligatoires doivent être renseignées. Zéro et Non sont des réponses valides.",
   "saved_step": "Étape enregistrée",
+  "calendar_score_key": "Scores sur 10 · sélectionnez un jour pour le détail",
   "month_view": "Mois",
   "year_view": "Année",
   "previous_month": "Mois précédent",

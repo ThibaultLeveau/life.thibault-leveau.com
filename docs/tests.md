@@ -192,6 +192,12 @@ Les migrations et la rotation atomique des credentials sont vérifiées sur Post
 
 `backend/tests/test_wealth.py` couvre centimes, échéances de fin de mois, intérêts, corrections, atomicité, idempotence, propriétaires, activation, contraintes et downgrade. `frontend/tests/wealth.spec.ts` vérifie saisie groupée, types dans le formulaire, estimation/correction, retrait/réintégration, brouillons/erreurs/conflits et FR/EN/thèmes à 320 px. Les parcours partagés vérifient navigation et documentation ; le test de conteneur compare les quatre tables après restauration et contrôle les triggers. Les captures Patrimoine utilisent uniquement les comptes fictifs du générateur documentaire.
 
+### Branding et proportions Life AI
+
+`frontend/tests/assistant-layout.spec.ts` contrôle l’accueil et la conversation en FR/EN, clair/sombre/système, à 320 × 568, 390 × 844 et 1440 × 1000 px. Il vérifie le titre et les suggestions visibles sans défilement initial, la saisie, les cibles de 44 px, le préremplissage sans envoi et l’absence de débordement horizontal. Les parcours tactiles couvrent quatre pièces jointes, un long brouillon, une réduction simulée du viewport à 360 px et une configuration fournisseur absente. La matrice existante `assistant.spec.ts` conserve historique, mémoire, tableaux, dictée, sources et protection des brouillons.
+
+`LIFE_DOCS_ONLY=life-ai make docs-screenshots` régénère l’accueil bureau/mobile clair et sombre et les cartes Tâches FR/EN sur la base jetable habituelle. Les réponses des cartes sont simulées, leurs données métier proviennent de l’API ; aucun appel fournisseur payant. Ces contrôles ne remplacent pas un essai sur un clavier physique iOS/Android.
+
 ## Intégration Tâches / Life AI
 
 `test_assistant_task_views.py` vérifie les métadonnées paginées, propriétaires, activation, périodes/filtres et archives effectives. `assistant-tasks.spec.ts` couvre les cartes en FR/EN, thèmes clair/sombre/système et 320/1440 px, résolution sans double écriture, récurrence/annulation, conflits, brouillons, édition, archivage/restauration, structure, pagination et erreurs. Les fixtures remplacent le réseau, les tests HTTP utilisent PostgreSQL réel.
@@ -218,11 +224,9 @@ Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Pat
 
 `test_recipes.py` couvre fin/archive atomiques, réouverture/restauration, idempotence, versions périmées, archives manuelles et migration conservant historique, achats et XP. `recipes.spec.ts` vérifie la parité API/interface réelle et FR/EN clair/sombre/système à 320 px et sur ordinateur. `LIFE_DOCS_ONLY=shopping make docs-screenshots` régénère les captures courses sur comptes jetables via `capture-shopping.mjs`. Renseigner `LD_LIBRARY_PATH` vers les bibliothèques Chromium si nécessaire sur l’hôte. Les viewports navigateur ne remplacent pas une vérification physique des claviers iOS/Android.
 
-## Branding et proportions Life AI
+## Interface Habitudes
 
-`frontend/tests/assistant-layout.spec.ts` contrôle l’accueil et la conversation en FR/EN, clair/sombre/système, à 320 × 568, 390 × 844 et 1440 × 1000 px. Il vérifie le titre et les suggestions visibles sans défilement initial, la saisie, les cibles de 44 px, le préremplissage sans envoi et l’absence de débordement horizontal. Les parcours tactiles couvrent quatre pièces jointes, un long brouillon, une réduction simulée du viewport à 360 px et une configuration fournisseur absente. La matrice existante `assistant.spec.ts` conserve historique, mémoire, tableaux, dictée, sources et protection des brouillons.
-
-`LIFE_DOCS_ONLY=life-ai make docs-screenshots` régénère l’accueil bureau/mobile clair et sombre et les cartes Tâches FR/EN sur la base jetable habituelle. Les réponses des cartes sont simulées, leurs données métier proviennent de l’API ; aucun appel fournisseur payant. Ces contrôles ne remplacent pas un essai sur un clavier physique iOS/Android.
+Les parcours `tracking-design.spec.ts` contrôlent Habitudes en FR/EN, clair/sombre/système, de 320 à 1440 px : plusieurs cartes dans le premier écran mobile, calendrier compact avec cibles de 44 px, absence de débordement, navigation clavier et saisie zéro/Non conservée via API. `LIFE_DOCS_ONLY=tracking make docs-screenshots` régénère ses captures FR/EN sur des comptes fictifs isolés.
 
 ## Identité visuelle Sport
 

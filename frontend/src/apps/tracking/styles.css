@@ -1,3 +1,88 @@
+/* Habitudes' amethyst identity stays inside its content and dialogs. */
+.tracking-content,
+.app-dialog:has(.tracking-entry, .tracking-source) {
+  --ui-accent: #5948ad;
+  --ui-accent-bg: #f1eefb;
+  --ui-button-text: #fff;
+}
+:root[data-theme="dark"]
+  :is(.tracking-content, .app-dialog:has(.tracking-entry, .tracking-source)) {
+  --ui-accent: #c4b8ff;
+  --ui-accent-bg: #302a43;
+  --ui-button-text: #211b35;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])
+    :is(.tracking-content, .app-dialog:has(.tracking-entry, .tracking-source)) {
+    --ui-accent: #c4b8ff;
+    --ui-accent-bg: #302a43;
+    --ui-button-text: #211b35;
+  }
+}
+.tracking-heading-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.tracking-heading-identity > div {
+  min-width: 0;
+}
+.tracking-heading-identity > .application-mark {
+  filter: drop-shadow(0 4px 8px #45389a20);
+}
+.tracking-page-heading h1,
+.tracking-page-heading p {
+  overflow-wrap: anywhere;
+}
+.tracking-today-ring {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.tracking-today-ring > * {
+  grid-area: 1 / 1;
+}
+.tracking-today-ring svg {
+  width: 48px;
+  height: 48px;
+}
+.tracking-today-ring strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.tracking-today-ring small {
+  font-size: 12px;
+  color: var(--ui-muted);
+  font-weight: 400;
+}
+.tracking-occurrence-heading > div {
+  min-width: 0;
+}
+.tracking-occurrence-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+.tracking-occurrence-footer > span {
+  font-size: 13px;
+}
+.tracking-occurrence-footer button {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.tracking-occurrence.is-complete {
+  background: color-mix(in srgb, var(--tracking-green) 3%, var(--ui-paper));
+}
+.tracking-calendar-score-key {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ui-muted);
+}
 .tracking-shell {
   display: flex;
   min-height: 100svh;
@@ -10,7 +95,7 @@
 }
 .tracking-content {
   margin: 0 auto;
-  padding: 44px 48px 80px;
+  padding: 32px 40px 64px;
 }
 @media (max-width: 1050px) {
   .tracking-content {
@@ -52,16 +137,17 @@
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  margin-bottom: 36px;
+  margin-bottom: 28px;
 }
 .tracking-page-heading .eyebrow {
-  margin: 0 0 10px;
+  margin: 0 0 5px;
+  color: var(--ui-accent);
 }
 .tracking-page-heading h1 {
-  font-size: 34px;
+  font-size: 32px;
   letter-spacing: -0.045em;
-  line-height: 1.2;
-  margin: 0 0 10px;
+  line-height: 1.15;
+  margin: 0 0 6px;
 }
 .tracking-page-heading h1:focus,
 .tracking-entry-field h2:focus {
@@ -134,19 +220,14 @@
   }
 }
 .tracking-empty {
-  padding: 70px 24px;
+  padding: 40px 24px;
   text-align: center;
-  border: 1px dashed var(--ui-border);
-  border-radius: 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--ui-accent-bg), var(--ui-paper) 70%);
 }
 .tracking-empty-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 18px;
-  background: var(--ui-accent-bg);
-  color: var(--ui-accent);
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
 }
 .tracking-empty h2 {
   font-size: 22px;
@@ -170,12 +251,12 @@
 }
 .tracking-today-summary {
   display: flex;
-  gap: 20px;
+  gap: 16px;
   align-items: center;
-  padding: 24px 28px;
-  background: var(--ui-sidebar);
-  border: 1px solid var(--ui-border);
-  border-radius: 12px;
+  padding: 16px 20px;
+  background: linear-gradient(110deg, var(--ui-accent-bg), var(--ui-paper));
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 20%, var(--ui-border));
+  border-radius: 16px;
 }
 .tracking-today-symbol,
 .tracking-source-symbol,
@@ -193,61 +274,46 @@
   margin: 5px 0 0;
   color: var(--ui-muted);
 }
-.tracking-today-fraction {
-  margin-left: auto;
-  font-size: 40px;
-  font-weight: 600;
-  letter-spacing: -0.06em;
-}
-.tracking-today-fraction small {
-  font-size: 22px;
-  color: var(--ui-muted);
-  font-weight: 400;
-}
+
 .tracking-current-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
 }
 .tracking-occurrence {
-  padding: 24px;
+  padding: 20px;
   border: 1px solid var(--ui-border);
-  border-radius: 12px;
+  border-radius: 16px;
+  background: var(--ui-paper);
+  box-shadow: 0 3px 14px #00000003;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .tracking-occurrence-heading {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
 }
 .tracking-complete-label {
   display: inline-flex;
   gap: 4px;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--tracking-green);
 }
 .tracking-occurrence h3 {
-  font-size: 20px;
-  margin: 22px 0 6px;
+  font-size: 18px;
+  line-height: 1.35;
+  margin: 0 0 6px;
   overflow-wrap: anywhere;
 }
 .tracking-period {
   font-size: 12px;
-  margin: 0 0 22px;
+  margin: 0;
 }
-.tracking-occurrence-result {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-top: auto;
-}
-.tracking-occurrence-result > .muted {
-  font-size: 11px;
-}
+
 .tracking-progress {
   height: 5px;
   background: var(--ui-hover);
@@ -261,12 +327,9 @@
   border-radius: inherit;
 }
 .tracking-occurrence > .tracking-progress {
-  margin: 14px 0 20px;
+  margin: 18px 0 14px;
 }
-.tracking-occurrence > button {
-  width: 100%;
-  justify-content: space-between;
-}
+
 .tracking-score {
   display: inline-flex;
   align-items: baseline;
@@ -295,9 +358,9 @@
 .tracking-tracker-list > article {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   border-bottom: 1px solid var(--ui-border);
-  padding: 24px 0;
+  padding: 18px 0;
 }
 .tracking-tracker-name {
   flex: 1;
@@ -305,8 +368,8 @@
   overflow-wrap: anywhere;
 }
 .tracking-tracker-name h2 {
-  font-size: 18px;
-  margin: 0 0 6px;
+  font-size: 16px;
+  margin: 0 0 4px;
 }
 .tracking-tracker-name p,
 .tracking-tracker-name small {
@@ -360,8 +423,8 @@
   flex-direction: row !important;
   gap: 9px !important;
   align-items: center;
-  min-height: 36px;
-  font-size: 12px;
+  min-height: 44px;
+  font-size: 14px;
   color: var(--ui-text) !important;
 }
 .tracking-editor-basics {
@@ -467,8 +530,8 @@
   border: 0;
   background: transparent;
   border-radius: 6px;
-  min-height: 34px;
-  font-size: 12px;
+  min-height: 44px;
+  font-size: 14px;
 }
 .tracking-segmented button[aria-pressed="true"] {
   background: var(--ui-paper);
@@ -515,7 +578,7 @@
   margin: 0;
 }
 .tracking-weekdays span {
-  width: 42px;
+  width: 44px;
   min-height: 44px;
   display: grid;
   place-items: center;
@@ -684,11 +747,13 @@
 .tracking-step-progress {
   display: flex;
   gap: 6px;
-  margin: 18px 0;
+  margin: 4px 0;
+  overflow-x: auto;
 }
 .tracking-step-progress > button {
   flex: 1;
-  height: 22px;
+  height: 44px;
+  min-width: 44px;
   border: 0;
   background: linear-gradient(var(--ui-border), var(--ui-border)) center/100%
     4px no-repeat;
@@ -702,7 +767,7 @@
   background-size: 100% 6px;
 }
 .tracking-entry-field {
-  padding: 25px 0 20px;
+  padding: 12px 0;
 }
 .tracking-entry-field h2 {
   font-size: 29px;
@@ -715,8 +780,8 @@
   gap: 8px;
   align-items: center;
   color: var(--ui-muted);
-  margin: 0 0 30px;
-  font-size: 13px;
+  margin: 0 0 16px;
+  font-size: 14px;
 }
 .tracking-number {
   position: relative;
@@ -742,12 +807,12 @@
   margin: 24px 0;
 }
 .tracking-boolean button {
-  padding: 26px;
+  padding: 16px;
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 14px;
-  font-size: 18px;
+  gap: 12px;
+  font-size: 16px;
 }
 .tracking-choices {
   display: grid;
@@ -881,13 +946,13 @@
   transform: rotate(180deg);
 }
 .tracking-calendar-filter {
-  max-width: 260px;
-  margin-bottom: 24px;
+  max-width: 320px;
+  margin-bottom: 18px;
 }
 .tracking-calendar-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 250px;
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 24px;
   align-items: start;
 }
 .tracking-weekday-labels {
@@ -909,8 +974,8 @@
   justify-content: space-between;
   align-items: stretch;
   min-width: 0;
-  min-height: 92px;
-  padding: 10px 9px 7px;
+  min-height: 84px;
+  padding: 8px;
   border: 1px solid transparent;
   border-radius: 10px;
   color: var(--ui-text);
@@ -950,7 +1015,7 @@
   box-shadow: inset 0 0 0 1px var(--ui-muted);
 }
 .tracking-day.is-selected {
-  box-shadow: 0 0 0 2px var(--ui-text);
+  box-shadow: 0 0 0 2px var(--ui-accent);
 }
 .tracking-day-head {
   display: flex;
@@ -1315,10 +1380,10 @@
   color: var(--ui-muted);
 }
 .tracking-stat-filters {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin: 20px 0 25px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: 12px;
+  margin: 0 0 20px;
 }
 .tracking-stat-filters label {
   flex: 1 1 160px;
@@ -1485,116 +1550,215 @@
 }
 @media (max-width: 700px) {
   .tracking-page-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 20px;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .tracking-heading-identity {
+    gap: 12px;
+  }
+  .tracking-heading-identity > .application-mark {
+    width: 38px;
+    height: 38px;
   }
   .tracking-page-heading h1 {
-    font-size: 30px;
+    font-size: 26px;
   }
-  .tracking-page-heading > .primary-button {
-    align-self: flex-start;
+  .tracking-page-heading .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .tracking-page-heading .muted {
+    font-size: 13px;
+  }
+  .tracking-create {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .tracking-create > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
   .tracking-field-builder {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
   .tracking-field-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tracking-field-editor {
-    padding: 20px;
+    padding: 18px;
+    gap: 18px;
   }
   .tracking-year {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
-  .tracking-stats-summary > div {
-    padding: 18px 14px;
-  }
-  .tracking-stats-summary > div > strong {
-    font-size: 24px;
-  }
-  .tracking-level {
-    flex-wrap: wrap;
-    gap: 18px;
-    padding: 24px;
-  }
-  .tracking-streak {
-    flex-basis: 100%;
-    text-align: left;
-    padding: 20px 0 0;
-    border-top: 1px solid var(--ui-border);
-  }
   .tracking-tracker-list > article {
     flex-wrap: wrap;
+    gap: 12px;
+    padding-block: 14px;
+  }
+  .tracking-tracker-name {
+    flex-basis: calc(100% - 64px);
   }
   .tracking-tracker-actions {
     margin-left: auto;
   }
-  .tracking-tracker-name {
-    flex-basis: calc(100% - 70px);
+  .tracking-stat-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tracking-stat-filters > label:last-child {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 560px) {
+  .tracking-content {
+    padding: 20px 16px 40px;
+  }
   .tracking-content :is(input:not([type="checkbox"]), select, textarea),
   .tracking-source :is(input:not([type="checkbox"]), select, textarea) {
     font-size: 16px !important;
   }
-  .tracking-month-grid {
-    gap: 5px;
+  .tracking-page-heading {
+    align-items: flex-start;
+    margin-bottom: 20px;
   }
-  .tracking-day {
-    min-height: 80px;
-    padding: 8px 4px 5px;
-    border-radius: 7px;
+  .tracking-heading-identity {
+    align-items: flex-start;
   }
-  .tracking-day-value strong {
+  .tracking-heading-identity > .application-mark {
+    width: 32px;
+    height: 32px;
+    margin-top: 2px;
+  }
+  .tracking-page-heading h1 {
+    font-size: 24px;
+  }
+  .tracking-page-heading .eyebrow {
+    margin-bottom: 4px;
+  }
+  .tracking-today-summary {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .tracking-today-summary strong {
+    font-size: 14px;
+  }
+  .tracking-today-summary p {
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .tracking-today-ring strong {
     font-size: 18px;
   }
-  .tracking-day-value small {
-    font-size: 8px;
+  .tracking-current-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
-  .tracking-day-head {
-    font-size: 10px;
+  .tracking-section-heading {
+    margin: 22px 0 12px;
+  }
+  .tracking-section-heading h2 {
+    font-size: 16px;
+  }
+  .tracking-occurrence {
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+  .tracking-occurrence h3 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .tracking-occurrence > .tracking-progress {
+    margin: 12px 0 10px;
+  }
+  .tracking-occurrence .tracking-score strong {
+    font-size: 20px;
+  }
+  .tracking-calendar-toolbar {
+    gap: 8px;
+    margin-bottom: 12px;
   }
   .tracking-calendar-title {
+    width: 100%;
+    justify-content: space-between;
     gap: 4px;
   }
   .tracking-calendar-title h2 {
-    font-size: 19px;
-  }
-  .tracking-calendar-filter {
-    max-width: none;
+    min-width: 0;
+    font-size: 18px;
   }
   .tracking-calendar-toolbar > .tracking-inline {
     width: 100%;
     justify-content: space-between;
   }
-  .tracking-calendar-legend {
-    margin-top: 20px;
+  .tracking-calendar-filter {
+    max-width: none;
+    margin-bottom: 16px;
   }
-  .tracking-status-legend {
-    gap: 10px;
-    font-size: 9px;
+  .tracking-weekday-labels {
+    font-size: 12px;
+    padding-bottom: 10px;
   }
-  .tracking-gradient-legend {
-    font-size: 9px;
+  .tracking-month-grid {
+    gap: 4px;
   }
-  .tracking-today-summary {
-    padding: 20px 16px;
-    gap: 14px;
+  .tracking-day {
+    min-height: 54px;
+    padding: 4px;
+    border-radius: 7px;
   }
-  .tracking-today-symbol {
+  .tracking-day-head {
+    font-size: 12px;
+  }
+  .tracking-day-head > svg {
+    width: 11px;
+    height: 11px;
+  }
+  .tracking-day-value {
+    min-height: 18px;
+    margin: 2px 0 0;
+  }
+  .tracking-day-value strong,
+  .tracking-day-value.is-precise strong {
+    font-size: 14px;
+    letter-spacing: -0.03em;
+  }
+  .tracking-day-value small,
+  .tracking-day-completion {
     display: none;
   }
-  .tracking-current-grid {
-    grid-template-columns: 1fr;
+  .tracking-calendar-legend {
+    margin-top: 16px;
+    gap: 10px;
   }
-  .tracking-occurrence {
-    padding: 20px;
+  .tracking-status-legend,
+  .tracking-gradient-legend {
+    font-size: 12px;
+    gap: 10px;
   }
-  .tracking-page-heading {
-    margin-bottom: 28px;
+  .tracking-day-detail {
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .tracking-day-detail h2 {
+    font-size: 18px;
+  }
+  .tracking-detail-score .tracking-score strong {
+    font-size: 30px;
+  }
+  .tracking-detail-score > span:last-child {
+    max-width: 130px;
+    text-align: right;
   }
   .tracking-mini-month {
     padding: 12px 9px;
@@ -1607,7 +1771,7 @@
     font-size: 13px;
   }
   .tracking-mini-heading .tracking-score > span {
-    font-size: 9px;
+    font-size: 11px;
   }
   .tracking-mini-grid {
     gap: 3px;
@@ -1623,16 +1787,12 @@
     flex-basis: 100%;
   }
   .tracking-field-editor {
-    padding: 18px 14px;
+    padding: 16px 12px;
   }
   .tracking-field-list > button {
     padding: 10px 8px;
     gap: 7px;
-    font-size: 12px;
-  }
-  .tracking-order {
-    width: 22px;
-    height: 22px;
+    font-size: 13px;
   }
   .tracking-kinds {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1640,28 +1800,28 @@
   .tracking-source .tracking-form-grid {
     grid-template-columns: 1fr;
   }
-  .tracking-source-preview {
-    flex-wrap: wrap;
-  }
+  .tracking-source-preview,
   .tracking-source-chip {
     flex-wrap: wrap;
   }
   .tracking-editor-footer .tracking-inline {
     width: 100%;
-    flex-direction: column-reverse;
-    align-items: stretch;
+    justify-content: space-between;
   }
   .tracking-entry {
-    padding: 18px 16px 12px;
+    padding: 14px 16px 10px;
   }
   .tracking-entry-field {
-    padding: 18px 0;
+    padding: 8px 0;
   }
   .tracking-entry-field h2 {
-    font-size: 27px;
+    font-size: 23px;
+    margin: 8px 0;
   }
   .tracking-entry-footer {
     flex-direction: column-reverse;
+    gap: 8px;
+    padding-top: 12px;
   }
   .tracking-entry-footer .primary-button {
     justify-content: center;
@@ -1670,86 +1830,78 @@
   .tracking-entry-footer .tracking-inline {
     justify-content: space-between;
   }
+  .tracking-number {
+    margin: 16px 0;
+  }
   .tracking-number input {
-    font-size: 36px !important;
+    font-size: 30px !important;
+    padding: 12px !important;
   }
   .tracking-entry-top {
     gap: 6px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .tracking-automatic-value {
-    padding: 20px;
+    padding: 16px;
   }
   .tracking-history > div {
     flex-wrap: wrap;
   }
   .tracking-stats-summary {
     grid-template-columns: 1fr;
+    margin-bottom: 24px;
   }
   .tracking-stats-summary > div {
+    padding: 14px 16px;
     border-right: 0;
     border-bottom: 1px solid var(--ui-border);
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
   }
-  .tracking-trend {
-    padding: 18px 14px;
+  .tracking-stats-summary > div > strong,
+  .tracking-stats-summary .tracking-score.is-large strong {
+    font-size: 24px;
   }
-  .tracking-badges {
-    grid-template-columns: 1fr;
+  .tracking-trend {
+    padding: 16px 12px;
+  }
+  .tracking-empty {
+    padding: 28px 18px;
+  }
+  .tracking-empty h2 {
+    font-size: 20px;
+    margin-top: 16px;
   }
 }
 @media (max-width: 360px) {
   .tracking-content {
     padding-inline: 12px;
   }
+  /* Seven 44px day targets fit at 320px without shrinking touch areas. */
+  .tracking-month {
+    margin-inline: -6px;
+  }
   .tracking-month-grid {
-    gap: 4px;
+    gap: 0;
   }
-  .tracking-day-value strong {
-    font-size: 16px;
+  .tracking-day {
+    border-radius: 5px;
   }
-  .tracking-day-value small {
-    font-size: 8px;
-  }
-  .tracking-day-head svg {
-    width: 10px;
-  }
-  .tracking-day-detail {
-    padding: 20px 16px;
-  }
-  .tracking-day-detail h2 {
-    font-size: 20px;
+  .tracking-day.is-selected {
+    box-shadow: inset 0 0 0 2px var(--ui-accent);
   }
   .tracking-segmented button {
-    padding: 8px 9px;
+    padding-inline: 10px;
   }
-}
-
-@media (max-width: 560px) {
-  .tracking-day {
-    min-height: 94px;
+  .tracking-occurrence {
+    padding-inline: 12px;
   }
-  .tracking-day-value {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    line-height: 1.15;
-    gap: 0;
-    min-height: 36px;
+  .tracking-occurrence-footer {
+    gap: 8px;
   }
-  .tracking-day-value small,
-  .tracking-day-completion,
-  .tracking-day-head {
-    font-size: 11px;
-  }
-  .tracking-status-legend,
-  .tracking-gradient-legend {
-    font-size: 11px;
-  }
-  .tracking-calendar-legend {
-    gap: 14px;
+  .tracking-stat-filters input {
+    padding-inline: 8px;
   }
 }
 
@@ -1781,24 +1933,6 @@
 .tracking-day.state-future {
   background: color-mix(in srgb, var(--ui-sidebar) 55%, transparent);
 }
-@media (max-width: 560px) {
-  .tracking-page-heading {
-    margin-bottom: 22px;
-  }
-  .tracking-calendar-toolbar {
-    gap: 12px;
-  }
-}
-@media (max-width: 560px) {
-  .tracking-day-value.is-precise strong {
-    font-size: 14px;
-  }
-}
-@media (max-width: 359px) {
-  .tracking-day-value.is-precise strong {
-    font-size: 12px;
-  }
-}
 .tracking-trend-track.is-signed {
   position: relative;
 }
@@ -1811,4 +1945,100 @@
 }
 .tracking-trend-track.is-signed > i {
   position: absolute;
+}
+
+/* Keep the application-specific achievements content within a mobile viewport. */
+@media (max-width: 600px) {
+  .tracking-content .progression-app-picker {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 3px 3px 8px;
+    margin-bottom: 16px;
+    overscroll-behavior-x: contain;
+  }
+  .tracking-content .progression-app-picker button {
+    display: grid;
+    grid-template-columns: 24px auto;
+    flex: 0 0 auto;
+    gap: 2px 8px;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .tracking-content .progression-app-picker .application-mark {
+    grid-row: 1 / 3;
+  }
+  .tracking-content .progression-app-picker small {
+    grid-column: 2;
+    text-align: left;
+  }
+  .tracking-content .progression-hero {
+    padding: 16px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+  .tracking-content .progression-hero-main {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .tracking-content .progression-emblem {
+    width: 48px;
+    height: 60px;
+    border-radius: 14px 14px 20px 20px;
+  }
+  .tracking-content .progression-emblem span {
+    font-size: 24px;
+  }
+  .tracking-content .progression-emblem svg {
+    width: 16px;
+    height: 16px;
+  }
+  .tracking-content .progression-hero-copy {
+    width: auto;
+  }
+  .tracking-content .progression-hero-copy .progression-eyebrow {
+    display: none;
+  }
+  .tracking-content .progression-hero h2 {
+    font-size: 20px;
+    margin: 0 0 6px;
+  }
+  .tracking-content .progression-hero-copy > p:not(.progression-eyebrow) {
+    margin: 0 0 10px;
+  }
+  .tracking-content .progression-hero-next {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding-top: 12px;
+    min-width: 0;
+  }
+  .tracking-content .progression-hero-next > span {
+    grid-column: 1 / -1;
+  }
+  .tracking-content .progression-hero-next > strong {
+    margin: 0;
+    font-size: 15px;
+  }
+  .tracking-content .progression-hero-next > p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .tracking-content .progression-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tracking-content .progression-stats article {
+    padding: 12px;
+  }
+  .tracking-content .progression-stats article > strong {
+    font-size: 24px;
+  }
+  .tracking-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .tracking-editor-basics > .tracking-form-grid > label:last-child,
+  .tracking-field-editor > .tracking-form-grid > label:first-child {
+    grid-column: 1 / -1;
+  }
 }

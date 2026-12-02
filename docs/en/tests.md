@@ -170,6 +170,12 @@ Migration and atomic credential rotation run on real PostgreSQL. Container accep
 
 `backend/tests/test_wealth.py` covers cents, month-end schedules, interest, corrections, atomicity, idempotency, ownership, activation, constraints and downgrade. `frontend/tests/wealth.spec.ts` covers bulk entry, inline types, estimates/corrections, removal/restoration, drafts/errors/conflicts and FR/EN/themes at 320 px. Shared suites check navigation and documentation; container tests compare all four restored tables and check triggers. Wealth screenshots use only the documentation generator’s fictional accounts.
 
+### Life AI branding and proportions
+
+`frontend/tests/assistant-layout.spec.ts` checks the welcome screen and conversation in FR/EN, light/dark/system themes, at 320 × 568, 390 × 844 and 1440 × 1000 px. It verifies the heading and suggestions remain visible without initial scrolling, the composer, 44 px targets, draft prefill without sending, and no horizontal page overflow. Touch flows cover four attachments, a long draft, a simulated viewport reduction to 360 px and missing provider configuration. Existing `assistant.spec.ts` coverage retains history, memory, tables, dictation, sources and draft protection.
+
+`LIFE_DOCS_ONLY=life-ai make docs-screenshots` regenerates desktop/mobile light and dark welcome screens and FR/EN Tasks cards on the usual disposable database. Card replies are simulated while their business data comes from the API; no paid provider call is made. These checks do not replace testing a physical iOS/Android keyboard.
+
 ## Tasks / Life AI integration
 
 `test_assistant_task_views.py` checks paginated metadata, owners, activation, period filters and effective archives. `assistant-tasks.spec.ts` covers FR/EN cards, light/dark/system themes and 320/1440 px, completion without duplicate writes, recurrence/undo, conflicts, drafts, editing, archiving/restoration, structure, pagination and errors. Browser fixtures substitute network responses; HTTP tests use real PostgreSQL.
@@ -196,11 +202,9 @@ Shared `navigation.spec.ts` and `progression.spec.ts` suites include Wealth alon
 
 `test_recipes.py` covers atomic completion/archive, reopen/restore, idempotency, stale versions, manual archives and the migration preserving history, purchases and XP. `recipes.spec.ts` exercises real API/UI parity and FR/EN light/dark/system at 320 px and desktop. `LIFE_DOCS_ONLY=shopping make docs-screenshots` regenerates shopping captures on disposable accounts, using `capture-shopping.mjs`. Set `LD_LIBRARY_PATH` to the installed Chromium libraries if required on the host. Browser viewport checks do not replace physical iOS/Android keyboard testing.
 
-## Life AI branding and proportions
+## Habit Tracker interface
 
-`frontend/tests/assistant-layout.spec.ts` checks the welcome screen and conversation in FR/EN, light/dark/system themes, at 320 × 568, 390 × 844 and 1440 × 1000 px. It verifies the heading and suggestions remain visible without initial scrolling, the composer, 44 px targets, draft prefill without sending, and no horizontal page overflow. Touch flows cover four attachments, a long draft, a simulated viewport reduction to 360 px and missing provider configuration. Existing `assistant.spec.ts` coverage retains history, memory, tables, dictation, sources and draft protection.
-
-`LIFE_DOCS_ONLY=life-ai make docs-screenshots` regenerates desktop/mobile light and dark welcome screens and FR/EN Tasks cards on the usual disposable database. Card replies are simulated while their business data comes from the API; no paid provider call is made. These checks do not replace testing a physical iOS/Android keyboard.
+`tracking-design.spec.ts` checks Habit Tracker in FR/EN and light/dark/system themes from 320 to 1440 px: multiple cards in the first mobile viewport, a compact calendar with 44 px targets, no page overflow, keyboard navigation and zero/No entries persisted through the API. `LIFE_DOCS_ONLY=tracking make docs-screenshots` regenerates its FR/EN screenshots on isolated synthetic accounts.
 
 ## Sport visual identity
 
