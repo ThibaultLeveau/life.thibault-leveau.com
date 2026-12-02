@@ -30,6 +30,7 @@ check:
 	node --check frontend/scripts/capture-tasks.mjs
 	node --check frontend/scripts/capture-notes.mjs
 	node --check frontend/scripts/capture-wealth.mjs
+	node --check frontend/scripts/capture-vault.mjs
 	node --check frontend/scripts/capture-sport.mjs
 	node --check frontend/scripts/capture-recipes.mjs
 	node --check frontend/scripts/capture-shopping.mjs

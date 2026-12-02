@@ -4,7 +4,7 @@
 
 L’[ADR 011](decisions/011-dashboard-life-ai.md), approuvé dans l’issue #104, sépare le Dashboard `/` et l’application activable Life AI `/ai`. `apps/life_ai` possède conversations, historique, mémoire, sources, dictée, orchestration et reçus. `platform/assistant` conserve les contrats de capacités/snippets, capacités LifeOS, fournisseurs, chiffrement, configuration commune et génération structurée utilisée par Recettes. PostgreSQL et les tables historiques restent inchangés ; aucun service, framework ou stockage supplémentaire.
 
-Le coordinateur appelle seulement les spécialistes utiles : sept spécialistes métier et un spécialiste `lifeos` pour le socle. Les manifestes exposent 143 capacités métier ; `platform/assistant/common.py` fournit 11 capacités de bibliothèque/activation, préférences, progression et intégrations. Chaque application exposant des capacités possède `assistant.py` et fournit `ActionProvider` via son manifeste ; les capacités réutilisent schémas, propriétaires, versions, événements et progression du métier. Le socle découvre les contrats injectés sans importer les applications. Les snippets utilisent des renderers React métier chargés par le registre frontend, avec données structurées versionnées et aucun code généré exécuté.
+Le coordinateur appelle seulement les spécialistes utiles : huit spécialistes métier et un spécialiste `lifeos` pour le socle. Les manifestes exposent 152 capacités métier ; `platform/assistant/common.py` fournit 11 capacités de bibliothèque/activation, préférences, progression et intégrations. Chaque application exposant des capacités possède `assistant.py` et fournit `ActionProvider` via son manifeste ; les capacités réutilisent schémas, propriétaires, versions, événements et progression du métier. Le socle découvre les contrats injectés sans importer les applications. Les snippets utilisent des renderers React métier chargés par le registre frontend, avec données structurées versionnées et aucun code généré exécuté.
 
 La requête de message libère son verrou propriétaire avant l’appel fournisseur. Chaque action ouvre une transaction courte, revalide session/activation/version et enregistre mutation et reçu ensemble. Les aperçus simulent l’action dans un savepoint annulé ; la confirmation exécute la proposition validée, sous contrôle de version. Les historiques de conversation, résumés et souvenirs sont distincts. Voir [API Assistant](assistant-api.md), [données](donnees.md#assistant-ia) et [configuration](configuration.md).
 
@@ -119,7 +119,7 @@ Les lignes de courses et modèles acceptent aussi des articles libres depuis `00
 
 ## Documentations séparées
 
-Les dix guides FR/EN partagent la compilation MkDocs et le service statique existants. `mkdocs.yml` associe les pages à leur guide ; le hook `scripts/documentation.py` fournit un menu, des liens précédent/suivant et un index de recherche propres au guide et à sa langue. Le lien de traduction cible la même page ; l’annuaire est accessible explicitement. Les sources et URL existantes restent stables, les traductions techniques suivent `docs/en/`. Aucun changement de service, de stockage ou de frontière métier.
+Les onze guides FR/EN partagent la compilation MkDocs et le service statique existants. `mkdocs.yml` associe les pages à leur guide ; le hook `scripts/documentation.py` fournit un menu, des liens précédent/suivant et un index de recherche propres au guide et à sa langue. Le lien de traduction cible la même page ; l’annuaire est accessible explicitement. Les sources et URL existantes restent stables, les traductions techniques suivent `docs/en/`. Aucun changement de service, de stockage ou de frontière métier.
 
 ## Réglages généraux
 
@@ -151,3 +151,7 @@ Les associations sont propres à `apps/life_ai` : `answers.py` valide les réfé
 ## Notes
 
 L’[ADR 012](decisions/012-editeur-notes.md) approuve Tiptap open source dans le module Notes. `/notes` suit les mêmes registres et contrôles ; pages, révisions et images restent dans PostgreSQL. Aucun stockage ou service supplémentaire. [Guide](notes.md) · [API](notes-api.md).
+
+## Coffre documentaire
+
+`apps/vault` suit ADR 003/004/007/008/009 : tables privées dans PostgreSQL existant, aucun nouveau service, stockage externe ni frontière. Six tables conservent dossiers, documents, versions binaires bornées, événements, réservations temporaires et préférence de vue. Les fichiers sont traités dans un processus jetable propre au métier, sans import de Life AI. Les neuf capacités assistant exposent uniquement les métadonnées ; import et contenu binaire restent des routes techniques directes. Pas de fournisseur de progression pour le simple stockage. [Guide](vault.md), [API](vault-api.md).

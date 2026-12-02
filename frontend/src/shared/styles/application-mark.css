@@ -38,3 +38,8 @@
   --mark-start: #6b8974;
   --mark-end: #345743;
 }
+
+[data-mark="vault"] {
+  --mark-start: #568ca1;
+  --mark-end: #254c72;
+}

@@ -78,6 +78,14 @@ Pages, rédaction par blocs, modèles et historique.
 
 </div>
 
+<div markdown>
+
+[Documents](vault.md)
+
+Coffre privé, dossiers, recherche, aperçus et versions.
+
+</div>
+
 </div>
 
 ## Documentation technique
