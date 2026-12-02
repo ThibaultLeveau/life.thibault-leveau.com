@@ -344,15 +344,13 @@ test("kanban: mobile horizontal swipe, touch drag, themes and languages at 320px
     await expect
       .poll(() => board.evaluate((element) => element.scrollLeft))
       .toBeGreaterThan(80);
-    await board.evaluate((element) => {
-      element.scrollLeft = 0;
-    });
-    await page.waitForTimeout(300);
+    await page.reload();
+    await expect(page.locator(".notes-save-status")).toHaveText("Saved");
+    await board.scrollIntoViewIfNeeded();
     const grip = await page.locator(".notes-kanban-grip").first().boundingBox();
     await touch("touchStart", grip!.x + 22, grip!.y + 22);
-    await page.waitForTimeout(280);
-    await touch("touchMove", grip!.x + 10, grip!.y + 22);
     await expect(page.locator(".notes-kanban-overlay")).toBeVisible();
+    await touch("touchMove", grip!.x + 10, grip!.y + 22);
     await touch("touchMove", 300, grip!.y + 25);
     await expect
       .poll(() => board.evaluate((element) => element.scrollLeft), {
