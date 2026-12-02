@@ -1,13 +1,34 @@
 import { tr, type MessageKey } from "../i18n";
-import { Icon, type IconName } from "../../../shared/ui/Icon";
+import { ApplicationMark } from "../../../shared/ui/ApplicationMark";
+import { Icon } from "../../../shared/ui/Icon";
 import type { Application } from "../../../platform/applications/types";
-const suggestions: { key: MessageKey; icon: IconName; application: string }[] =
-  [
-    { key: "assistant_prompt_day", icon: "calendar", application: "tasks" },
-    { key: "assistant_prompt_goals", icon: "flag", application: "okr" },
-    { key: "assistant_prompt_meals", icon: "cart", application: "recipes" },
-    { key: "assistant_prompt_memory", icon: "memory", application: "" },
-  ];
+
+const suggestions: {
+  key: MessageKey;
+  label: MessageKey;
+  application: string;
+}[] = [
+  {
+    key: "assistant_prompt_day",
+    label: "assistant_idea_day",
+    application: "tasks",
+  },
+  {
+    key: "assistant_prompt_goals",
+    label: "assistant_idea_goals",
+    application: "okr",
+  },
+  {
+    key: "assistant_prompt_meals",
+    label: "assistant_idea_meals",
+    application: "recipes",
+  },
+  {
+    key: "assistant_prompt_memory",
+    label: "assistant_idea_memory",
+    application: "",
+  },
+];
 export function Welcome({
   applications,
   onPrompt,
@@ -17,10 +38,13 @@ export function Welcome({
 }) {
   return (
     <section className="assistant-welcome">
-      <span className="assistant-emblem">
-        <Icon name="sparkles" size={32} />
-      </span>
-      <p className="assistant-eyebrow">{tr("assistant_eyebrow")}</p>
+      <div className="assistant-welcome-brand">
+        <ApplicationMark icon="sparkles" size={56} />
+        <div>
+          <p className="assistant-wordmark">Life AI</p>
+          <p className="assistant-eyebrow">{tr("assistant_eyebrow")}</p>
+        </div>
+      </div>
       <h1>{tr("assistant_welcome")}</h1>
       <p className="assistant-intro">{tr("assistant_intro")}</p>
       <div className="assistant-suggestions">
@@ -36,9 +60,19 @@ export function Welcome({
               key={suggestion.key}
               onClick={() => onPrompt(tr(suggestion.key))}
             >
-              <Icon name={suggestion.icon} />
-              <span>{tr(suggestion.key)}</span>
-              <Icon name="arrow" size={15} />
+              {suggestion.application ? (
+                <ApplicationMark
+                  icon={
+                    applications.find(
+                      (app) => app.id === suggestion.application,
+                    )!.icon
+                  }
+                  size={28}
+                />
+              ) : (
+                <Icon name="memory" size={22} />
+              )}
+              <span>{tr(suggestion.label)}</span>
             </button>
           ))}
       </div>
