@@ -43,6 +43,7 @@ def test_catalogue_defaults_and_idempotence(client, engine):
         ("okr", False),
         ("recipes", False),
         ("wealth", False),
+        ("vault", False),
     ]
     assert response.json()[0]["updated_at"] is None
     off = toggle(client, False)

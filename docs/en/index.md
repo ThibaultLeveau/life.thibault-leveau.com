@@ -70,6 +70,14 @@ Accounts, debts, balance reports and charts.
 
 </div>
 
+<div markdown>
+
+[Documents](vault.md)
+
+Private vault, folders, search, previews and versions.
+
+</div>
+
 </div>
 
 ## Technical documentation

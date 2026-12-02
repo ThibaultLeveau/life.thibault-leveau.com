@@ -216,3 +216,7 @@ Sport visual polish (#131) uses the Sport mobile density matrix without loosenin
 ## Cooking Planner visual review
 
 `recipes-design.spec.ts` covers catalogues, details, editors, shopping, archives and import in FR/EN, light/dark/system themes, desktop and 320 px. It checks useful content placement, creation touch targets, long titles and units, API servings, keyboard menus, drafts and empty/error states. Existing journeys cover import, shopping, archives and preparation with the mobile keyboard. `LIFE_DOCS_ONLY=recipes make docs-screenshots` regenerates FR/EN Cooking Planner screenshots on disposable synthetic accounts without external navigation or provider calls.
+
+## Documents
+
+`test_vault.py` covers search/versions, downloads, ownership, CSRF, quotas, admission, invalid formats, atomic conflicts, folders/cycles, trash and activation. Contract tests cover every disabled route and technical assistant exclusions. `vault.spec.ts` verifies real flows, drafts, errors, keyboard and FR/EN light/dark/system at 320 px. `LIFE_DOCS_ONLY=vault make docs-screenshots` regenerates synthetic screenshots. Chromium screenshots do not replace physical phone testing.

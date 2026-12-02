@@ -12,6 +12,32 @@ export function ApplicationMark({
 }) {
   const id = useId();
   const marks: Record<string, ReactNode> = {
+    vault: (
+      <>
+        <rect
+          x="18"
+          y="15"
+          width="38"
+          height="43"
+          rx="6"
+          stroke="white"
+          strokeWidth="4"
+        />
+        <path
+          d="M26 16v41"
+          stroke="white"
+          strokeOpacity=".45"
+          strokeWidth="4"
+        />
+        <circle cx="41" cy="36" r="9" stroke="white" strokeWidth="4" />
+        <path
+          d="M41 32v8m-4-4h8"
+          stroke="white"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </>
+    ),
     check: (
       <>
         <path

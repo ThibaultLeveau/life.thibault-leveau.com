@@ -103,6 +103,11 @@ extra:
       en: Cooking Planner · Recipes and shopping
       chapters:
         - {file: recipes.md, fr: Guide recettes et courses, en: Recipes and shopping guide}
+    - id: vault
+      fr: Documents
+      en: Documents
+      chapters:
+        - {file: vault.md, fr: Guide Documents, en: Documents guide}
     - id: technical
       fr: Documentation technique
       en: Technical documentation
@@ -127,6 +132,7 @@ extra:
             - {file: sport-api.md, fr: API Sport, en: Sport API}
             - {file: tracking-api.md, fr: API Habitudes, en: Habit Tracker API}
             - {file: okr-api.md, fr: API Objectifs OKR, en: OKR Goals API}
+            - {file: vault-api.md, fr: API Documents, en: Documents API}
             - {file: wealth-api.md, fr: API Patrimoine, en: Wealth API}
             - {file: recipes-api.md, fr: API Recettes et courses, en: Recipes and shopping API}
             - {file: integrations.md, fr: Intégrations de données, en: Data integrations}

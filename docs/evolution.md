@@ -103,7 +103,7 @@ Déclarer le fournisseur dans le manifeste ; le registre demeure l’unique asse
 
 ## Faire évoluer les documentations
 
-Conserver les neuf guides indépendants déclarés dans `mkdocs.yml` : Technique, Général, Life AI, Tâches, Sport, Habitudes, Objectifs OKR, Cuisine et Patrimoine. Ajouter chaque page au bon guide et fournir son homologue dans `docs/en/`, au même chemin relatif. Le hook `scripts/documentation.py` conserve les URL publiques et isole navigation/recherche ; les liens explicites entre guides restent possibles. Actualiser les captures fictives FR/EN avec `make docs-screenshots`, leurs légendes, les contrats et les parcours navigateur. La compilation demeure MkDocs dans l’image existante ; aucun service ni stockage supplémentaire.
+Conserver les dix guides indépendants déclarés dans `mkdocs.yml` : Technique, Général, Life AI, Tâches, Sport, Habitudes, Objectifs OKR, Cuisine, Patrimoine et Documents. Ajouter chaque page au bon guide et fournir son homologue dans `docs/en/`, au même chemin relatif. Le hook `scripts/documentation.py` conserve les URL publiques et isole navigation/recherche ; les liens explicites entre guides restent possibles. Actualiser les captures fictives FR/EN avec `make docs-screenshots`, leurs légendes, les contrats et les parcours navigateur. La compilation demeure MkDocs dans l’image existante ; aucun service ni stockage supplémentaire.
 
 ## Panneau de réglages
 
@@ -128,3 +128,7 @@ Suivre l’[ADR 011](decisions/011-dashboard-life-ai.md) : le Dashboard assemble
 **Patrimoine** (`wealth`, `/wealth`) suit le contrat standard ; aucun changement d’architecture. Les sept capacités API/assistant utilisent les services du module et confirment les écritures. Aucun score n’est attribué aux montants. Le neuvième guide utilisateur FR/EN est déclaré dans `mkdocs.yml`. [Guide](wealth.md).
 
 Patrimoine fournit désormais aussi huit métriques via l’ADR 005 et 60 quêtes via l’ADR 006, badge et calendrier communs. Récompenser les confirmations, jamais les montants ; distinguer dates de relevés et instants réels d’activité. Aucun changement architectural supplémentaire.
+
+## Documents disponible
+
+**Documents** (`vault`, `/vault`) suit le contrat d’application standard et stocke ses binaires bornés dans PostgreSQL existant, comme les sources déjà approuvées. Ajouter les nouveaux formats seulement avec validation isolée, budgets, documentation et tests hostiles. Le coffre ne dépend d’aucune autre application et n’attribue pas de progression au simple stockage. [Guide](vault.md), [API](vault-api.md).

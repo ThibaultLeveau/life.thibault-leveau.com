@@ -275,3 +275,7 @@ No additional table or migration: first report revisions provide activity facts,
 ## Completed shopping archives
 
 Migration `0023_shopping_archives` adds the invariant completed ⇒ archived to `recipes_lists`. Existing completed active lists receive an archive timestamp, a new version and an immutable `archived` snapshot in the account language; their original completion date, items and earlier events remain unchanged. No reward is replayed. Reopening/restoring clears current completion/archive timestamps together and records compensating events, retaining purchases and previous dates in history. Manual archives never imply completion. PostgreSQL backups include all of these fields and events.
+
+## Document vault
+
+Additive migration `0024_vault`: `vault_folders`, `vault_documents`, `vault_revisions`, `vault_events`, `vault_uploads`, `vault_preferences`. Composite foreign keys prevent cross-owner references. Revisions retain BYTEA originals, SHA-256, database-checked byte length, MIME, name and bounded extracted text. Document deletion cascades to revisions/events; nonempty folders are protected. Metadata uses versions and atomic batches under the owner lock; `deleted_at` is reversible with no automatic purge. Reservations expire after five minutes. Constraints enforce positive versions, bounded tags, file size and revision numbers; services prevent cycles and quota overflows. The API never edits/deletes individual revisions. Downgrade refuses retained content or preferences. [API](vault-api.md).

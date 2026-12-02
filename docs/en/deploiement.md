@@ -376,3 +376,7 @@ Publish validated `main` with `scripts/deploy.sh` and its normal backup. There i
 ## Shopping lists and archives
 
 After review, checks, CI and merge, prebuild the three images at the validated main SHA, then stop only `web` for the migration window and run `scripts/deploy.sh`. Its normal backup precedes `0023_shopping_archives`; cached builds keep this window short. Do not remove volumes. Verify the three running image SHAs, schema revision, health probes, HTTPS `/recipes`, OpenAPI and FR/EN guides. On a synthetic account: add/check/finish, disappearance from active lists, archived detail, reopen preserving purchases, copy with cleared checks, manual archive/restore and mobile 320 px/keyboard. Record backup, SHA and results in issue #125.
+
+## Documents delivery
+
+After review, CI and merge, publish validated `main` with `scripts/deploy.sh`. Backup precedes `0024_vault`, an additive migration compatible with existing app writes. No new secret, service or volume. Verify all three image SHAs, revision, probes, `/vault`, OpenAPI and FR/EN guides/APIs over HTTPS. On a synthetic account, verify activation, upload, organization, search, preview, byte-for-byte download, replacement/version, trash/restore, disabling/re-enabling, 320 px mobile and keyboard. Record backup, SHA and evidence in issue #145.

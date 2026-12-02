@@ -380,3 +380,7 @@ Publier `main` validé via `scripts/deploy.sh`, avec sauvegarde habituelle. Aucu
 ## Listes de courses et archives
 
 Après revue, contrôles, CI et fusion, préconstruire les trois images au SHA main validé, puis arrêter seulement `web` pendant la migration et exécuter `scripts/deploy.sh`. Sa sauvegarde habituelle précède `0023_shopping_archives` ; les constructions en cache limitent la fenêtre d’arrêt. Ne supprimer aucun volume. Vérifier les SHA des trois images exécutées, la révision, les sondes, `/recipes`, OpenAPI et guides FR/EN en HTTPS. Sur compte synthétique : ajouter/cocher/terminer, disparition des actives, détail archivé, réouverture conservant les achats, copie décochée, archive/restauration manuelle et mobile 320 px/clavier. Consigner sauvegarde, SHA et résultats dans l’issue #125.
+
+## Livraison Documents
+
+Après revue, CI et fusion, publier le dernier `main` validé avec `scripts/deploy.sh`. La sauvegarde précède `0024_vault`, migration additive compatible avec les écritures des applications existantes. Aucun nouveau secret, service ou volume. Vérifier le SHA des trois images, la révision, les sondes, `/vault`, OpenAPI et guides/API FR/EN en HTTPS. Sur compte synthétique : activation, import, classement, recherche, aperçu, téléchargement byte-à-byte, remplacement/version, corbeille/restauration, désactivation/réactivation, mobile 320 px et clavier. Consigner sauvegarde, SHA et preuves dans l’issue #145.

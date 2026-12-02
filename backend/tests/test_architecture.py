@@ -113,8 +113,8 @@ def test_metric_providers_are_owned_by_their_application_and_frames_are_shared()
 
 def test_progression_providers_keep_catalogues_in_their_application():
     for app in APPLICATIONS:
-        if app.id == "life_ai":
-            # Conversation control does not award points.
+        if app.id in {"life_ai", "vault"}:
+            # Conversation and private document storage do not award points.
             assert app.progression is None
             continue
         assert app.progression is not None
@@ -146,6 +146,8 @@ def test_assistant_capabilities_cover_application_routes_with_owned_handlers():
                 ("POST", "/recipes/web-import/prepare"),
             }
             if app.id == "recipes"
+            else {("POST", "/vault/files"), ("GET", "/vault/documents/{id}/content")}
+            if app.id == "vault"
             else set()
         )
         action_routes = {(action.method, action.path) for action in actions}

@@ -239,3 +239,7 @@ La finition visuelle Sport (#131) réutilise la matrice de densité mobile Sport
 ## Revue visuelle Cuisine
 
 `recipes-design.spec.ts` couvre les catalogues, fiches, éditeurs, courses, archives et import en FR/EN, clair/sombre/système, PC et 320 px. Il vérifie la place du contenu utile, les cibles de création, les titres et unités longs, les portions API, le menu clavier, les brouillons et les états vide/erreur. Les parcours existants couvrent import, magasin, archives et préparation avec clavier mobile. `LIFE_DOCS_ONLY=recipes make docs-screenshots` régénère les captures Cuisine FR/EN sur des comptes synthétiques jetables, sans navigation externe ni appel fournisseur.
+
+## Documents
+
+`test_vault.py` couvre recherche/versions, téléchargements, propriétaire, CSRF, quotas, admissions, formats invalides, conflits atomiques, dossiers/cycles, corbeille et activation. Les contrats couvrent toutes les routes désactivées et les exclusions techniques assistant. `vault.spec.ts` vérifie les parcours réels, brouillons, erreurs, clavier et FR/EN clair/sombre/système à 320 px. `LIFE_DOCS_ONLY=vault make docs-screenshots` régénère les captures synthétiques. Les captures Chromium ne remplacent pas une recette sur téléphone physique.

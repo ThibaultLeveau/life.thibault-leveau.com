@@ -2,6 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 
 const applications = [
   {
+    path: "/vault",
+    name: "Documents",
+    document: "vault",
+    current: "Tous les documents",
+  },
+  {
     path: "/wealth",
     name: "Patrimoine",
     document: "wealth",
@@ -52,6 +58,7 @@ test.beforeEach(async ({ page }) => {
     "recipes",
     "life_ai",
     "wealth",
+    "vault",
   ])
     expect(
       (
@@ -128,7 +135,7 @@ async function navigationStyles(page: Page) {
 
 async function singleLineTopbar(page: Page) {
   const topbar = page.locator(".application-topbar");
-  if (new URL(page.url()).pathname === "/ai") {
+  if (["/ai", "/vault"].includes(new URL(page.url()).pathname)) {
     await expect(page.locator(".progression-badge")).toHaveCount(0);
     expect((await topbar.boundingBox())!.height).toBeLessThanOrEqual(66);
     return;
@@ -347,7 +354,7 @@ test("menu mobile : focus, Échap, fond et passage au bureau", async ({
     await opener.click();
     await sidebar
       .getByRole("button", {
-        name: app.path === "/ai" ? "Nouvelle conversation" : app.current,
+        name: app.path === "/ai" ? "Nouvelle conversation" : app.path === "/vault" ? /^Tous les documents(?: \d+)?$/ : app.current,
         exact: true,
       })
       .click();
@@ -386,7 +393,7 @@ test("topbar compacte : niveau 100, série longue et titres FR/EN accessibles", 
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       for (const app of applications.filter(
-        (item) => item.path !== "/ai",
+        (item) => !["/ai", "/vault"].includes(item.path),
       )) {
         await page.goto(app.path);
         await expect(page.locator(".progression-level-number")).toHaveText(

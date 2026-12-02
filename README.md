@@ -16,7 +16,7 @@ Les raccourcis se composent : « tous les mercredis toutes les trois semaines »
 
 ## Documentations séparées
 
-L’[annuaire FR](https://life.thibault-leveau.com/documentation/) et l’[annuaire EN](https://life.thibault-leveau.com/documentation/en/) donnent accès à neuf guides indépendants : **Technique**, **Général**, **Life AI**, **Tâches**, **Sport**, **Habitudes**, **Objectifs OKR**, **Cuisine** et **Patrimoine**. Chaque guide possède sa navigation et sa recherche, avec un lien vers la même page dans l’autre langue. Les guides utilisateur expliquent les fonctionnalités et présentent des captures réelles FR/EN sur des comptes fictifs. Les anciens liens restent valides.
+L’[annuaire FR](https://life.thibault-leveau.com/documentation/) et l’[annuaire EN](https://life.thibault-leveau.com/documentation/en/) donnent accès à dix guides indépendants : **Technique**, **Général**, **Life AI**, **Tâches**, **Sport**, **Habitudes**, **Objectifs OKR**, **Cuisine**, **Patrimoine** et **Documents**. Chaque guide possède sa navigation et sa recherche, avec un lien vers la même page dans l’autre langue. Les guides utilisateur expliquent les fonctionnalités et présentent des captures réelles FR/EN sur des comptes fictifs. Les anciens liens restent valides.
 
 Les sources françaises restent dans `docs/`, leurs traductions dans `docs/en/`. `mkdocs.yml` déclare les guides ; `scripts/documentation.py` limite navigation et recherche à chacun, dans la même compilation et image existantes. `make docs-screenshots` régénère les captures sur une base jetable ; voir [Tests](docs/tests.md#documentation-et-captures). Toute nouvelle page doit être classée et traduite.
 
@@ -37,6 +37,8 @@ FastAPI / Python 3.13 sert React / TypeScript, l'API et MkDocs depuis une image 
 | `backend/tests/`, `frontend/tests/` | Tests HTTP/PostgreSQL et parcours navigateur |
 | `docs/` | Guides utilisateur, architecture, API et exploitation |
 | `infrastructure/`, `scripts/` | Intégration Caddy/PostgreSQL, publication et sauvegardes |
+
+**Documents** (`/vault`) conserve vos originaux, dossiers, tags, favoris et versions avec recherche, aperçu, téléchargement et corbeille récupérable. [Guide FR/EN](docs/vault.md) · [API](docs/vault-api.md).
 
 Voir [l'architecture](docs/architecture.md), l'[ADR des applications](docs/decisions/003-applications-lifeos.md) et le [guide utilisateur](docs/taches.md).
 

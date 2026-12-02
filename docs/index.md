@@ -70,6 +70,14 @@ Comptes, dettes, relevés et graphiques.
 
 </div>
 
+<div markdown>
+
+[Documents](vault.md)
+
+Coffre privé, dossiers, recherche, aperçus et versions.
+
+</div>
+
 </div>
 
 ## Documentation technique

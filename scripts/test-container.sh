@@ -195,6 +195,15 @@ source_parents=$(docker exec "$db" psql -U life -d life -Atc 'SELECT id, parent_
 restored_parents=$(docker exec "$db" psql -U life -d life_restored -Atc 'SELECT id, parent_id FROM workspaces WHERE parent_id IS NOT NULL ORDER BY id')
 [[ -n "$source_parents" && "$source_parents" == "$restored_parents" ]]
 
+# Vault originals, revisions, trash and metadata are covered by the same restored dump.
+[[ $(docker exec "$db" psql -U life -d life -Atc 'SELECT count(*) FROM vault_documents') -gt 0 ]]
+for vault_table in vault_folders vault_documents vault_revisions vault_events vault_preferences; do
+  vault_query="SELECT md5(string_agg(row_to_json(t)::text, '' ORDER BY row_to_json(t)::text)) FROM $vault_table t"
+  vault_source=$(docker exec "$db" psql -U life -d life -Atc "$vault_query")
+  vault_restored=$(docker exec "$db" psql -U life -d life_restored -Atc "$vault_query")
+  [[ "$vault_source" == "$vault_restored" ]]
+done
+
 # Compare actual saved preferences, including the account language.
 users_query="SELECT string_agg(id::text || theme || locale, ',' ORDER BY id) FROM users"
 source_users=$(docker exec "$db" psql -U life -d life -Atc "$users_query")

@@ -11,4 +11,15 @@ import { application as recipes } from "./recipes/manifest";
 
 import { application as wealth } from "./wealth/manifest";
 
-export const applications = [tasks, sport, tracking, okr, recipes, life_ai, wealth];
+import { application as vault } from "./vault/manifest";
+
+export const applications = [
+  tasks,
+  sport,
+  tracking,
+  okr,
+  recipes,
+  life_ai,
+  wealth,
+  vault,
+];
