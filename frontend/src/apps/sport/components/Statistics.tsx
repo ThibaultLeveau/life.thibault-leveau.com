@@ -222,30 +222,30 @@ export function Statistics({
   }
   return (
     <>
-      <div
-        className="sport-presets sport-desktop-only"
-        role="group"
-        aria-label={tr("statistics_period")}
-      >
-        {(["month", "quarter", "year"] as const).map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            className="secondary-button"
-            aria-pressed={query.stat_period === mode}
-            onClick={() => preset(mode)}
-          >
-            {tr(
-              mode === "month"
-                ? "last_30_days"
-                : mode === "quarter"
-                  ? "last_3_months"
-                  : "this_year",
-            )}
-          </button>
-        ))}
-      </div>
       <div className="sport-stat-period-controls">
+        <div
+          className="sport-presets sport-desktop-only"
+          role="group"
+          aria-label={tr("statistics_period")}
+        >
+          {(["month", "quarter", "year"] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className="secondary-button"
+              aria-pressed={query.stat_period === mode}
+              onClick={() => preset(mode)}
+            >
+              {tr(
+                mode === "month"
+                  ? "last_30_days"
+                  : mode === "quarter"
+                    ? "last_3_months"
+                    : "this_year",
+              )}
+            </button>
+          ))}
+        </div>
         <label className="sport-mobile-only sport-chart-select">
           <span className="sr-only">{tr("statistics_period")}</span>
           <select

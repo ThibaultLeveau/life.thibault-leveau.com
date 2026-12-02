@@ -215,3 +215,7 @@ Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Pat
 ## Fin des courses et interface
 
 `test_recipes.py` couvre fin/archive atomiques, réouverture/restauration, idempotence, versions périmées, archives manuelles et migration conservant historique, achats et XP. `recipes.spec.ts` vérifie la parité API/interface réelle et FR/EN clair/sombre/système à 320 px et sur ordinateur. `LIFE_DOCS_ONLY=shopping make docs-screenshots` régénère les captures courses sur comptes jetables via `capture-shopping.mjs`. Renseigner `LD_LIBRARY_PATH` vers les bibliothèques Chromium si nécessaire sur l’hôte. Les viewports navigateur ne remplacent pas une vérification physique des claviers iOS/Android.
+
+## Identité visuelle Sport
+
+La finition visuelle Sport (#131) réutilise la matrice de densité mobile Sport sans relâcher les seuils de densité : logo commun, largeur des cartes filtrées, FR/EN et thèmes système/clair/sombre. Le parcours de repos vérifie disparition du bandeau inactif, retour du focus, rappel depuis le catalogue et reprise. `LIFE_DOCS_ONLY=sport make docs-screenshots` régénère les captures Sport sur des comptes fictifs, avec plusieurs programmes classiques/HYROX et un écran sombre à 320 px.

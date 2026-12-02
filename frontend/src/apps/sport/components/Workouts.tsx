@@ -263,6 +263,14 @@ export function Workouts({
             )}
             <div className="sport-workout-top">
               <div>
+                <h2>
+                  <button
+                    className="sport-title-button"
+                    onClick={() => setDetail(workout)}
+                  >
+                    {workout.name}
+                  </button>
+                </h2>
                 <span className="sport-tag">
                   {isHyrox(workout.name, workout.context) && (
                     <span className="sport-compact-brand">HYROX · </span>
@@ -275,14 +283,6 @@ export function Workouts({
                     ),
                   })}
                 </span>
-                <h2>
-                  <button
-                    className="sport-title-button"
-                    onClick={() => setDetail(workout)}
-                  >
-                    {workout.name}
-                  </button>
-                </h2>
                 {workout.last_used_at && (
                   <small className="muted">
                     {tr("last_used", { date: day(workout.last_used_at) })}

@@ -6,6 +6,7 @@ import {
   ApplicationSidebar,
   ApplicationTopbar,
 } from "../../shared/ui/ApplicationNavigation";
+import { ApplicationMark } from "../../shared/ui/ApplicationMark";
 import { Icon, type IconName } from "../../shared/ui/Icon";
 import { sportApi } from "./api";
 import { LoadState, useAction, useResource } from "./components/common";
@@ -254,12 +255,17 @@ function SportPage() {
               <span className="sport-desktop-label">{tr("all_programs")}</span>
             </button>
           )}
-          <div className="sport-page-heading">
-            <p className="eyebrow">{tr("your_training_space")}</p>
-            <h1 ref={heading} tabIndex={-1}>
-              {title}
-            </h1>
-            <p className="muted">
+          <div className={`sport-page-heading ${program ? "is-editor" : ""}`}>
+            <div className="sport-heading-identity">
+              <ApplicationMark icon="dumbbell" size={48} />
+              <div>
+                <p className="eyebrow">{tr("sport")}</p>
+                <h1 ref={heading} tabIndex={-1}>
+                  {title}
+                </h1>
+              </div>
+            </div>
+            <p className="muted sport-heading-description">
               {tab === "workouts"
                 ? program
                   ? tr("build_a_program_at_your_own_pace")
@@ -397,7 +403,7 @@ function SportPage() {
           training={active}
           busy={trainingAction.busy}
           error={trainingScope === "rest" ? trainingAction.error : ""}
-          away={tab !== "training"}
+          away={tab !== "training" && (tab !== "workouts" || !!program)}
           onResume={() => choose("training")}
           onAdjust={(seconds) =>
             void trainingAction.run(() => {
