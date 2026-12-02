@@ -9,6 +9,7 @@ import {
 } from "../../shared/ui/ApplicationNavigation";
 import { ApplicationFooter } from "../../platform/auth/ApplicationFooter";
 import { Dialog, ErrorMessage } from "../../shared/ui/Dialog";
+import { ApplicationMark } from "../../shared/ui/ApplicationMark";
 import { Icon } from "../../shared/ui/Icon";
 import { useApiAction, useApiResource } from "../../platform/useApiResource";
 import { assistantApi } from "./api";
@@ -169,12 +170,14 @@ export function Page({
     document.title = `${chat.conversation?.title || "Life AI"} · LifeOS`;
   }, [chat.conversation?.title]);
   useEffect(() => {
-    if (follow.current)
+    if (!id && !chat.messages.length) {
+      scroller.current?.scrollTo({ top: 0, behavior: "instant" });
+    } else if (follow.current)
       scroller.current?.scrollTo({
         top: scroller.current.scrollHeight,
         behavior: "instant",
       });
-  }, [chat.messages, chat.status]);
+  }, [id, chat.messages, chat.status]);
   function send() {
     if (
       (!draft.trim() && !sources.items.length) ||
@@ -312,7 +315,11 @@ export function Page({
           onOpen={navigate}
         />
       </ApplicationSidebar>
-      <main id="assistant-main" tabIndex={-1} className="assistant-main">
+      <main
+        id="assistant-main"
+        tabIndex={-1}
+        className={`assistant-main${!id && !chat.messages.length ? " is-welcome" : ""}`}
+      >
         <ApplicationTopbar
           name="Life AI"
           current={chat.conversation?.title || tr("assistant_new")}
@@ -403,6 +410,17 @@ export function Page({
                 <i />
                 <i />
               </div>
+            )}
+            {settings.data && !settings.data.configured && (
+              <aside className="assistant-setup">
+                <ApplicationMark icon="sparkles" size={32} />
+                <div>
+                  <p>{tr("assistant_configuration_needed")}</p>
+                  <a href="/settings?application=life_ai#assistant-settings">
+                    {tr("assistant_configure")}
+                  </a>
+                </div>
+              </aside>
             )}
             {!chat.loading && !chat.messages.length && !id && (
               <Welcome

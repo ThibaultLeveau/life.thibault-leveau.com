@@ -170,6 +170,12 @@ Migration and atomic credential rotation run on real PostgreSQL. Container accep
 
 `backend/tests/test_wealth.py` covers cents, month-end schedules, interest, corrections, atomicity, idempotency, ownership, activation, constraints and downgrade. `frontend/tests/wealth.spec.ts` covers bulk entry, inline types, estimates/corrections, removal/restoration, drafts/errors/conflicts and FR/EN/themes at 320 px. Shared suites check navigation and documentation; container tests compare all four restored tables and check triggers. Wealth screenshots use only the documentation generator’s fictional accounts. The responsive review also covers 390/800/1024/1440 px, readable chart axes after resizing, 44 px touch controls, access to the first balance field, large positive/negative balances and long names. Report selection and keyboard table scrolling are checked.
 
+### Life AI branding and proportions
+
+`frontend/tests/assistant-layout.spec.ts` checks the welcome screen and conversation in FR/EN, light/dark/system themes, at 320 × 568, 390 × 844 and 1440 × 1000 px. It verifies the heading and suggestions remain visible without initial scrolling, the composer, 44 px targets, draft prefill without sending, and no horizontal page overflow. Touch flows cover four attachments, a long draft, a simulated viewport reduction to 360 px and missing provider configuration. Existing `assistant.spec.ts` coverage retains history, memory, tables, dictation, sources and draft protection.
+
+`LIFE_DOCS_ONLY=life-ai make docs-screenshots` regenerates desktop/mobile light and dark welcome screens and FR/EN Tasks cards on the usual disposable database. Card replies are simulated while their business data comes from the API; no paid provider call is made. These checks do not replace testing a physical iOS/Android keyboard.
+
 ## Tasks / Life AI integration
 
 `test_assistant_task_views.py` checks paginated metadata, owners, activation, period filters and effective archives. `assistant-tasks.spec.ts` covers FR/EN cards, light/dark/system themes and 320/1440 px, completion without duplicate writes, recurrence/undo, conflicts, drafts, editing, archiving/restoration, structure, pagination and errors. Browser fixtures substitute network responses; HTTP tests use real PostgreSQL.
