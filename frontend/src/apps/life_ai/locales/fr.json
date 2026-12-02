@@ -116,5 +116,9 @@
   "assistant_source_ready": "Prêt à envoyer",
   "assistant_table": "Tableau du message — défilement horizontal",
   "assistant_card_expand": "Agrandir la carte",
-  "assistant_card_collapse": "Réduire la carte"
+  "assistant_card_collapse": "Réduire la carte",
+  "assistant_idea_day": "Organiser ma journée",
+  "assistant_idea_goals": "Faire le point sur mes objectifs",
+  "assistant_idea_meals": "Préparer mes repas",
+  "assistant_idea_memory": "Consulter ma mémoire"
 }

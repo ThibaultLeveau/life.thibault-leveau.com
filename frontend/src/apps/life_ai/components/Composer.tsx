@@ -71,18 +71,6 @@ export function Composer({
           {tr("assistant_latest")}
         </button>
       )}
-      {settings && !settings.configured && (
-        <div className="assistant-setup">
-          <Icon name="sparkles" />
-          <div>
-            <p>{tr("assistant_configuration_needed")}</p>
-            <a href="/settings?application=life_ai#assistant-settings">
-              {tr("assistant_configure")}
-              <Icon name="arrow" size={15} />
-            </a>
-          </div>
-        </div>
-      )}
       <form
         className="assistant-composer"
         onDragOver={(event) => {
@@ -154,6 +142,7 @@ export function Composer({
               className="icon-button"
               disabled={sourceLocked || !sources.limits.data}
               aria-label={tr("assistant_attach")}
+              title={tr("assistant_attach")}
               onClick={() => input.current?.click()}
             >
               <Icon name="paperclip" />
@@ -163,6 +152,7 @@ export function Composer({
               className="icon-button"
               disabled={sourceLocked || !sources.limits.data}
               aria-label={tr("assistant_add_url")}
+              title={tr("assistant_add_url")}
               onClick={() => setUrlOpen(true)}
             >
               <Icon name="link" />
@@ -185,7 +175,7 @@ export function Composer({
             )}
           </div>
           <span className="assistant-model-label">
-            <Icon name="sparkles" size={14} /> Life AI{" "}
+            Life AI{" "}
             {settings?.model && (
               <span className="assistant-composer-model">
                 · {settings.model}

@@ -8,6 +8,18 @@ La séparation Dashboard/Life AI suit l’[ADR 011](decisions/011-dashboard-life
 
 Le menu Life AI regroupe les conversations, la mémoire et les réglages. Pour ouvrir une autre application, utilisez le menu du Dashboard ; la bibliothèque reste accessible dans le pied de menu commun.
 
+## Une interface pensée pour la conversation
+
+Life AI reprend son emblème bleu pétrole du Dashboard et de la bibliothèque. L’accueil présente des suggestions courtes avec les logos des applications activées ; les choisir préremplit un message modifiable, sans l’envoyer. Sur ordinateur, accueil et saisie restent regroupés. Sur mobile, la saisie reste sous la conversation ; sur un écran peu haut, le texte d’introduction secondaire s’efface pour laisser les suggestions accessibles.
+
+Les réponses sont identifiées par le logo et le nom Life AI, avec une largeur de lecture complète et un texte de 16 px. Les documents joints et les longs brouillons défilent dans une zone limitée : ils ne poussent plus le reste de l’écran hors du cadre. La configuration manquante apparaît dans le contenu défilant. Le menu commun conserve l’historique, la mémoire, les réglages, la documentation et les préférences du compte.
+
+![Accueil Life AI sur ordinateur.](assets/screenshots/fr/life-ai.png)
+![Accueil compact à 320 × 568 px.](assets/screenshots/fr/life-ai-mobile.png)
+![La même identité dans le thème sombre.](assets/screenshots/fr/life-ai-mobile-dark.png)
+
+Les tailles, thèmes et langues sont vérifiés dans le navigateur, avec simulation de la réduction du viewport par le clavier. Cette simulation ne remplace pas un essai sur chaque clavier physique iOS/Android. Les fonctions, données, limites d’import et contrats [API](assistant-api.md) restent identiques ; aucun nouveau réglage persistant ni migration.
+
 ## Configurer votre fournisseur
 
 Ouvrez **Réglages → Life AI → Fournisseur IA (ou Général)**. Choisissez OpenAI, Anthropic ou Google Gemini, saisissez l’identifiant d’un modèle accessible à votre compte fournisseur et son token API, puis enregistrez. **Tester la connexion** effectue un véritable appel au fournisseur et peut consommer son quota. Le modèle doit accepter les outils et les réponses en streaming utilisés par l’assistant.

@@ -1,6 +1,7 @@
 .assistant-shell {
   display: flex;
-  min-height: 100svh;
+  height: var(--ui-viewport-height, 100svh);
+  min-height: 0;
   background: var(--ui-paper);
 }
 .assistant-main {
@@ -20,15 +21,15 @@
   scroll-padding-block: 24px;
 }
 .assistant-thread {
-  width: min(100%, 816px);
+  width: min(100%, 880px);
   margin: 0 auto;
-  padding: 20px 32px 40px;
+  padding: 20px 32px 32px;
 }
 .assistant-history-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 26px 12px 8px;
+  margin: 16px 12px 4px;
   color: var(--ui-muted);
   font-size: 11px;
   font-weight: 650;
@@ -55,7 +56,7 @@
   border: 0;
   background: transparent;
   color: var(--ui-text);
-  font-size: 11px;
+  font-size: 14px;
   outline-offset: 0;
 }
 .assistant-history-item span {
@@ -69,54 +70,49 @@
   color: var(--ui-muted);
   line-height: 1.7;
 }
+/* Life AI uses the same petroleum-blue emblem as the application library.
+   Keep its visual accents inside the content; navigation remains shared. */
+.assistant-main {
+  --assistant-ink: color-mix(in srgb, #397f8b 70%, var(--ui-text));
+  --assistant-tint: color-mix(in srgb, #397f8b 7%, var(--ui-paper));
+}
 .assistant-welcome {
-  padding: clamp(40px, 9vh, 100px) 0 38px;
-  animation: assistant-arrive 0.5s ease both;
+  padding: clamp(24px, 5vh, 56px) 0 24px;
+  animation: assistant-arrive 0.3s ease both;
 }
-.assistant-emblem {
-  display: inline-flex;
+.assistant-welcome-brand {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  width: 70px;
-  height: 70px;
+  gap: 14px;
   margin-bottom: 28px;
-  color: var(--ui-accent);
-  border: 1px solid color-mix(in srgb, var(--ui-accent) 20%, transparent);
-  border-radius: 24px;
-  background: radial-gradient(
-    circle at 20% 20%,
-    var(--ui-paper),
-    var(--ui-accent-bg)
-  );
-  box-shadow: 0 12px 35px color-mix(in srgb, var(--ui-accent) 8%, transparent);
-  transform: rotate(-5deg);
 }
-.assistant-emblem svg {
-  transform: rotate(5deg);
+.assistant-wordmark {
+  margin: 0 0 3px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
 }
 .assistant-eyebrow {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-  color: var(--ui-accent);
-  font-weight: 650;
-  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--assistant-ink);
+  margin: 0;
+  letter-spacing: 0.02em;
 }
 .ui-scope .assistant-welcome h1 {
-  font-size: clamp(30px, 3.6vw, 46px);
+  font-size: clamp(28px, 3.2vw, 42px);
   font-weight: 550;
   letter-spacing: -0.045em;
   line-height: 1.15;
   max-width: 620px;
-  margin: 0 0 20px;
+  margin: 0 0 16px;
   text-wrap: balance;
 }
 .assistant-intro {
-  max-width: 470px;
+  max-width: 490px;
   font-size: 16px;
-  line-height: 1.8;
+  line-height: 1.65;
   color: var(--ui-muted);
-  margin-bottom: 30px;
+  margin: 0 0 28px;
 }
 .assistant-suggestions {
   display: grid;
@@ -124,42 +120,38 @@
   gap: 10px;
 }
 .assistant-suggestions button {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 18px 8px;
+  display: flex;
   align-items: center;
+  gap: 12px;
+  min-height: 76px;
   text-align: left;
   border: 1px solid var(--ui-border);
   border-radius: 14px;
-  padding: 17px;
-  background: color-mix(in srgb, var(--ui-sidebar) 55%, var(--ui-paper));
+  padding: 14px;
+  background: var(--ui-paper);
   color: var(--ui-text);
-  transition:
-    border-color 0.18s,
-    transform 0.18s,
-    background 0.18s;
+  transition: border-color 0.18s, background 0.18s;
 }
-.assistant-suggestions button > svg:first-child {
-  color: var(--ui-accent);
-  grid-column: 1 / -1;
-}
-.assistant-suggestions button > svg:last-child {
-  color: var(--ui-muted);
+.assistant-suggestions button > svg {
+  flex-shrink: 0;
+  color: var(--assistant-ink);
 }
 .assistant-suggestions button span {
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .assistant-suggestions button:hover {
-  border-color: color-mix(in srgb, var(--ui-accent) 40%, var(--ui-border));
-  transform: translateY(-2px);
-  background: var(--ui-accent-bg);
+  border-color: var(--assistant-ink);
+  background: var(--assistant-tint);
+}
+.assistant-suggestions button:focus-visible {
+  outline-color: var(--assistant-ink);
 }
 .assistant-conversation-tools {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 26px;
+  margin-bottom: 14px;
   color: var(--ui-muted);
   font-size: 11px;
   gap: 8px;
@@ -174,7 +166,7 @@
 .assistant-messages {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
 }
 .assistant-message {
   display: flex;
@@ -187,28 +179,29 @@
   min-width: 0;
   flex: 1;
 }
-.assistant-message-avatar {
-  display: inline-flex;
+.assistant-message.is-assistant {
+  display: block;
+}
+.assistant-message-author {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  margin-top: 3px;
-  border-radius: 9px;
-  color: var(--ui-accent);
-  background: var(--ui-accent-bg);
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--assistant-ink);
 }
 .assistant-message.is-user {
   align-self: flex-end;
   max-width: 86%;
   padding: 13px 20px;
-  background: var(--ui-hover);
-  border-radius: 20px 20px 5px 20px;
+  background: var(--assistant-tint);
+  border: 1px solid color-mix(in srgb, var(--assistant-ink) 12%, var(--ui-border));
+  border-radius: 18px 18px 5px 18px;
 }
 .assistant-message-text {
-  font-size: 15px;
-  line-height: 1.85;
+  font-size: 16px;
+  line-height: 1.75;
   overflow-wrap: anywhere;
 }
 .assistant-message-text p {
@@ -219,7 +212,7 @@
   margin-bottom: 0;
 }
 .assistant-message-text code {
-  font-size: 12px;
+  font-size: 0.875em;
   background: var(--ui-hover);
   padding: 2px 5px;
   border-radius: 4px;
@@ -255,7 +248,7 @@
 }
 .assistant-message-table th,
 .assistant-message-table td {
-  min-width: 140px;
+  min-width: 160px;
   padding: 12px 14px;
   border-bottom: 1px solid var(--ui-border);
   vertical-align: top;
@@ -276,7 +269,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 25px 0 4px 41px;
+  margin: 20px 0 4px;
   color: var(--ui-muted);
   font-size: 12px;
 }
@@ -300,30 +293,34 @@
 .assistant-composer-area {
   position: relative;
   flex-shrink: 0;
-  width: min(100%, 816px);
+  width: min(100%, 880px);
   margin: 0 auto;
   padding: 12px 32px max(12px, env(safe-area-inset-bottom));
   background: var(--ui-paper);
 }
 .assistant-composer {
-  padding: 16px 17px 10px;
+  max-height: calc(var(--ui-viewport-height, 100svh) * 0.5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 8px;
   border: 1px solid var(--ui-border);
   border-radius: 20px;
-  background: color-mix(in srgb, var(--ui-sidebar) 40%, var(--ui-paper));
+  background: var(--ui-paper);
   box-shadow: 0 4px 20px color-mix(in srgb, var(--ui-text) 4%, transparent);
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
 }
 .assistant-composer:focus-within {
-  border-color: color-mix(in srgb, var(--ui-accent) 55%, var(--ui-border));
-  box-shadow: 0 4px 20px color-mix(in srgb, var(--ui-accent) 7%, transparent);
+  border-color: var(--assistant-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--assistant-ink) 12%, transparent);
 }
 .assistant-composer textarea {
   display: block;
   width: 100%;
-  min-height: 38px;
-  max-height: 180px;
+  min-height: 32px;
+  max-height: min(180px, calc(var(--ui-viewport-height, 100svh) * 0.2));
+  overflow-y: auto;
   resize: none;
   border: 0;
   outline: none;
@@ -342,6 +339,10 @@
   opacity: 0.8;
 }
 .assistant-composer-bottom {
+  position: sticky;
+  bottom: -8px;
+  z-index: 1;
+  background: var(--ui-paper);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -370,8 +371,8 @@
   height: 44px;
   border: 0;
   border-radius: 13px;
-  background: var(--ui-text);
-  color: var(--ui-paper);
+  background: linear-gradient(135deg, #397f8b, #183d59);
+  color: #fff;
   transition: transform 0.18s;
 }
 .assistant-send:hover:not(:disabled) {
@@ -379,9 +380,9 @@
 }
 .assistant-disclaimer {
   color: var(--ui-muted);
-  font-size: 10px;
+  font-size: 12px;
   text-align: center;
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   line-height: 1.6;
 }
 .assistant-latest {
@@ -399,10 +400,11 @@
 .assistant-setup {
   display: flex;
   gap: 15px;
-  padding: 18px 20px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
   border: 1px solid var(--ui-border);
   border-radius: 16px;
-  background: var(--ui-sidebar);
+  background: var(--assistant-tint);
 }
 .assistant-setup > svg {
   color: var(--ui-accent);
@@ -417,9 +419,9 @@
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  color: var(--ui-accent);
+  color: var(--assistant-ink);
   min-height: 44px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .assistant-skeleton {
@@ -729,16 +731,21 @@
     padding: 8px 14px max(10px, env(safe-area-inset-bottom));
   }
   .assistant-welcome {
-    padding-top: clamp(30px, 6vh, 65px);
+    padding: 12px 0;
+  }
+  .assistant-welcome-brand {
+    margin-bottom: 20px;
+  }
+  .assistant-welcome-brand > svg {
+    width: 44px;
+    height: 44px;
   }
   .ui-scope .assistant-welcome h1 {
-    font-size: 35px;
+    font-size: 32px;
   }
   .assistant-intro {
-    font-size: 14px;
-  }
-  .assistant-message-text {
-    font-size: 14px;
+    font-size: 15px;
+    margin-bottom: 20px;
   }
   .assistant-message.is-user {
     max-width: 91%;
@@ -767,39 +774,31 @@
     padding: 8px 16px 20px;
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .assistant-thread {
     padding-inline: 14px;
   }
   .ui-scope .assistant-welcome h1 {
-    font-size: 30px;
+    font-size: 27px;
   }
-  .assistant-emblem {
-    width: 56px;
-    height: 56px;
-    border-radius: 19px;
-    margin-bottom: 22px;
+  .assistant-welcome-brand {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .assistant-wordmark {
+    font-size: 18px;
   }
   .assistant-suggestions {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 6px;
   }
   .assistant-suggestions button {
-    display: flex;
-    padding: 12px;
+    min-height: 48px;
+    padding: 8px 12px;
     gap: 12px;
-    min-height: 52px;
-  }
-  .assistant-suggestions button span {
-    flex: 1;
+    border-radius: 12px;
   }
   .assistant-suggestions button > svg {
-    flex-shrink: 0;
-  }
-  .assistant-message {
-    gap: 8px;
-  }
-  .assistant-message-avatar {
     width: 24px;
     height: 24px;
   }
@@ -819,7 +818,7 @@
     padding-inline: 10px;
   }
   .assistant-composer {
-    padding: 13px 13px 8px;
+    padding: 10px 12px 6px;
     border-radius: 17px;
   }
   .assistant-snippet > footer {
@@ -837,7 +836,6 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .assistant-suggestions button:hover,
   .assistant-send:hover:not(:disabled) {
     transform: none;
   }
@@ -1114,3 +1112,52 @@
 .ui-scope .assistant-snippet.is-read-only > header > a { flex: 0 0 44px; }
 .ui-scope .assistant-snippet.is-read-only > footer { margin-top: 4px; padding-top: 0; }
 .ui-scope .assistant-snippet-content { display: flow-root; }
+
+.assistant-composer > .assistant-sources {
+  max-height: min(160px, calc(var(--ui-viewport-height, 100svh) * 0.2));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  margin-bottom: 8px;
+}
+.assistant-composer > .assistant-sources .assistant-source > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.assistant-composer > .assistant-sources .assistant-source-name {
+  width: 100%;
+}
+@media (max-height: 600px) and (max-width: 800px) {
+  .assistant-welcome {
+    padding-top: 0;
+  }
+  .assistant-thread {
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+  .assistant-intro {
+    display: none;
+  }
+  .assistant-composer-area {
+    padding-top: 6px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .assistant-disclaimer {
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+}
+
+@media (min-width: 801px) and (min-height: 650px) {
+  .assistant-main.is-welcome .assistant-scroll {
+    flex: 0 1 auto;
+    margin-top: auto;
+  }
+  .assistant-main.is-welcome .assistant-thread {
+    padding-bottom: 0;
+  }
+  .assistant-main.is-welcome .assistant-composer-area {
+    margin-bottom: auto;
+  }
+}

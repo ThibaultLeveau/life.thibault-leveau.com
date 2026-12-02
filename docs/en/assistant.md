@@ -8,6 +8,18 @@ Dashboard/Life AI separation follows [ADR 011](decisions/011-dashboard-life-ai.m
 
 The Life AI menu contains conversations, memory and settings. To open another application, use the Dashboard menu; the library remains available in the shared menu footer.
 
+## An interface designed for conversation
+
+Life AI uses the same petroleum-blue emblem as the Dashboard and library. Short suggestions display the enabled applications’ logos; choosing one fills an editable draft without sending it. On desktop, the welcome screen and composer stay together. On mobile, the composer stays below the conversation; on short screens, secondary introductory copy gives way to the suggestions.
+
+Replies are identified by the Life AI logo and name, with full reading width and 16 px text. Attached documents and long drafts scroll within a bounded area rather than pushing the rest of the screen away. Missing provider configuration appears in the scrolling content. The shared menu keeps history, memory, settings, documentation and account preferences.
+
+![Life AI welcome on desktop.](../assets/screenshots/en/life-ai.png)
+![Compact welcome at 320 × 568 px.](../assets/screenshots/en/life-ai-mobile.png)
+![The same identity in dark mode.](../assets/screenshots/en/life-ai-mobile-dark.png)
+
+Browser checks cover sizes, themes and languages, including a simulated keyboard viewport reduction. This does not replace testing every physical iOS/Android keyboard. Features, data, import limits and [API contracts](assistant-api.md) are unchanged; there is no new persistent setting or migration.
+
 ## Configure a provider
 
 Open **Settings → Life AI → AI provider (or General)**. Choose OpenAI, Anthropic or Google Gemini, enter the identifier of a model available to your provider account and its API token, then save. **Test connection** makes a real provider request and may consume quota. The model must support the assistant's tools and streaming responses.

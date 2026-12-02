@@ -164,6 +164,14 @@ try {
       await writeFile(statePath, JSON.stringify(data));
     }
     if (!onlyOkr) await captureAssistantTasks({ page, api, root, locale, today, endDate: day(7) });
+    if (process.env.LIFE_DOCS_ONLY === 'life-ai') {
+      await capture('life-ai', '/ai');
+      await page.setViewportSize({ width: 320, height: 568 });
+      await capture('life-ai-mobile', '/ai');
+      await api('PUT', '/preferences', { theme: 'dark' });
+      await capture('life-ai-mobile-dark', '/ai');
+      await context.close(); continue;
+    }
     if (process.env.LIFE_DOCS_ONLY === 'assistant-tasks') { await context.close(); continue; }
     if (!onlyOkr) await captureWealth({api, page, capture, t, today});
     if (!onlyOkr) await captureStore();
