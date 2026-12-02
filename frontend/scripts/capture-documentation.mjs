@@ -1,6 +1,7 @@
 import { captureTasks } from './capture-tasks.mjs';
 // Real screenshots of synthetic accounts. Run via scripts/capture-documentation.sh.
 import { captureTracking } from './capture-tracking.mjs';
+import { captureRecipes } from './capture-recipes.mjs';
 import { captureSport } from './capture-sport.mjs';
 import { captureShopping } from './capture-shopping.mjs';
 import { captureWealth } from './capture-wealth.mjs';
@@ -91,6 +92,10 @@ try {
       });
       await page.setViewportSize({ width: 1360, height: 920 });
     };
+    if (process.env.LIFE_DOCS_ONLY === 'recipes') {
+      await captureRecipes({ api, page, capture, t });
+      await context.close(); continue;
+    }
     if (process.env.LIFE_DOCS_ONLY === 'shopping') {
       await captureShopping({api, page, capture, t});
       await context.close(); continue;

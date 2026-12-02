@@ -9,6 +9,7 @@ import {
   ApplicationTopbar,
 } from "../../shared/ui/ApplicationNavigation";
 import { Icon } from "../../shared/ui/Icon";
+import { ApplicationMark } from "../../shared/ui/ApplicationMark";
 import { recipesApi } from "./api";
 import { Empty, LoadState, NameDialog, Pager } from "./components/common";
 import { WebImport } from "./components/WebImport";
@@ -224,6 +225,7 @@ export function Page() {
     else if (permit()) setCreating(true);
   }
   const currentIcon = tabs.find(([tab]) => tab === view.tab)![1];
+  const isCatalogue = !view.id && !view.edit && !view.web;
   return (
     <div className="ui-scope recipes-shell">
       <ApplicationSidebar
@@ -281,46 +283,82 @@ export function Page() {
           onOpenChange={setMobile}
           status={<ProgressionBadge applicationId="recipes" />}
         />
-        <div className="recipes-content">
+        <div
+          className={`recipes-content ${isCatalogue ? "recipes-catalogue" : "recipes-object"}`}
+        >
           {(view.id || view.edit || view.web) && (
             <button className="recipes-back" onClick={() => go(view.tab)}>
               <Icon name="chevron" />
               {tr("back")}
             </button>
           )}
-          <header className="recipes-heading">
-            <div>
-              <p className="eyebrow">{tr("eyebrow")}</p>
-              <h1 ref={heading} tabIndex={-1}>
-                {title}
-              </h1>
-              {!view.id && !view.edit && !view.web && (
-                <p className="muted">{tr(`${view.tab}_subtitle`)}</p>
-              )}
-            </div>
-            {!view.id && !view.edit && !view.web && view.tab !== "archives" && (
-              <div className="recipes-heading-actions">
-                {view.tab === "recipes" && (
-                  <button
-                    className="secondary-button"
-                    onClick={() =>
-                      go("recipes", null, false, false, false, true)
-                    }
-                  >
-                    <Icon name="sparkles" />
-                    {tr("web_import")}
-                  </button>
+          <header
+            className={`recipes-heading ${isCatalogue ? "recipes-heading-catalogue" : ""}`}
+          >
+            <div className="recipes-heading-identity">
+              {isCatalogue && <ApplicationMark icon="book" size={56} />}
+              <div className="recipes-heading-copy">
+                {isCatalogue && (
+                  <p className="eyebrow">
+                    {tr("app")} <span>· {tr("eyebrow")}</span>
+                  </p>
                 )}
-                <button className="primary-button" onClick={create}>
-                  <Icon name="plus" />
-                  {tr(
+                <h1 ref={heading} tabIndex={-1}>
+                  {title}
+                </h1>
+                {!view.id && !view.edit && !view.web && (
+                  <p className="muted">{tr(`${view.tab}_subtitle`)}</p>
+                )}
+              </div>
+            </div>
+            {isCatalogue && view.tab !== "archives" && (
+              <div className="recipes-heading-actions">
+                <button
+                  className="primary-button"
+                  onClick={create}
+                  aria-label={tr(
                     view.tab === "recipes"
                       ? "new_recipe"
                       : view.tab === "templates"
                         ? "new_template"
                         : "new_list",
                   )}
+                >
+                  <Icon name="plus" />
+                  <span className="recipes-action-wide">
+                    {tr(
+                      view.tab === "recipes"
+                        ? "new_recipe"
+                        : view.tab === "templates"
+                          ? "new_template"
+                          : "new_list",
+                    )}
+                  </span>
+                  <span className="recipes-action-short" aria-hidden="true">
+                    {tr(
+                      view.tab === "templates"
+                        ? "create_template_short"
+                        : "create_short",
+                    )}
+                  </span>
                 </button>
+                {view.tab === "recipes" && (
+                  <button
+                    className="secondary-button"
+                    aria-label={tr("web_import")}
+                    onClick={() =>
+                      go("recipes", null, false, false, false, true)
+                    }
+                  >
+                    <Icon name="sparkles" />
+                    <span className="recipes-action-wide">
+                      {tr("web_import")}
+                    </span>
+                    <span className="recipes-action-short" aria-hidden="true">
+                      {tr("import_short")}
+                    </span>
+                  </button>
+                )}
               </div>
             )}
           </header>
@@ -401,6 +439,11 @@ export function Page() {
           {!view.id && !view.edit && !view.web && (
             <>
               <div className="recipes-toolbar">
+                {catalogue.data && (
+                  <span className="recipes-result-count" role="status">
+                    {tr("result_count", { count: catalogue.data.total })}
+                  </span>
+                )}
                 <label className="recipes-search">
                   <Icon name="search" />
                   <span className="sr-only">{tr("search")}</span>
@@ -452,23 +495,20 @@ export function Page() {
               <div className="recipes-cards">
                 {catalogue.data?.items.map((item) => (
                   <button
-                    className={`recipes-card ${"kind" in item ? "recipes-shopping-card" : ""}`}
+                    className={`recipes-card ${"kind" in item ? "recipes-shopping-card" : "recipes-recipe-card"}`}
                     key={item.id}
                     onClick={() => open(item)}
                   >
-                    <span className="recipes-card-icon">
-                      <Icon
-                        name={
-                          "servings" in item
-                            ? "book"
-                            : item.kind === "template"
-                              ? "copy"
-                              : "cart"
-                        }
-                        size={24}
-                      />
-                    </span>
+                    {"kind" in item && (
+                      <span className="recipes-card-icon">
+                        <Icon
+                          name={item.kind === "template" ? "copy" : "cart"}
+                          size={24}
+                        />
+                      </span>
+                    )}
                     <div>
+                      <h2>{item.title}</h2>
                       <span className="recipes-card-meta">
                         {"servings" in item
                           ? tr("for_people", { count: item.base_servings })
@@ -482,15 +522,16 @@ export function Page() {
                                     : "open",
                             )}
                       </span>
-                      <h2>{item.title}</h2>
-                      <p>
+                      <p className="recipes-card-description">
                         {tr("kind" in item ? "shopping_items" : "items", {
                           count: item.items.length,
                         })}
-                        {"servings" in item && item.instructions
-                          ? ` · ${item.instructions.slice(0, 85)}`
-                          : ""}
                       </p>
+                      {"servings" in item && item.instructions && (
+                        <p className="recipes-card-excerpt" aria-hidden="true">
+                          {item.instructions.slice(0, 240)}
+                        </p>
+                      )}
                       {"kind" in item && item.kind === "list" && (
                         <>
                           <span className="recipes-card-progress-label">
@@ -529,8 +570,11 @@ export function Page() {
               {catalogue.data && (
                 <Pager {...catalogue.data} onChange={setOffset} />
               )}
-              <div className="recipes-quests">
-                <Icon name="flag" />
+              <details className="recipes-quests">
+                <summary>
+                  <Icon name="flag" />
+                  {tr("quests_title")}
+                </summary>
                 <div>
                   <p>{tr("quests_hint")}</p>
                   {tracking && (
@@ -541,7 +585,7 @@ export function Page() {
                     </a>
                   )}
                 </div>
-              </div>
+              </details>
             </>
           )}
         </div>

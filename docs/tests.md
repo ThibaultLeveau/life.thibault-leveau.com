@@ -190,7 +190,7 @@ Les migrations et la rotation atomique des credentials sont vérifiées sur Post
 
 ## Parcours Patrimoine
 
-`backend/tests/test_wealth.py` couvre centimes, échéances de fin de mois, intérêts, corrections, atomicité, idempotence, propriétaires, activation, contraintes et downgrade. `frontend/tests/wealth.spec.ts` vérifie saisie groupée, types dans le formulaire, estimation/correction, retrait/réintégration, brouillons/erreurs/conflits et FR/EN/thèmes à 320 px. Les parcours partagés vérifient navigation et documentation ; le test de conteneur compare les quatre tables après restauration et contrôle les triggers. Les captures Patrimoine utilisent uniquement les comptes fictifs du générateur documentaire.
+`backend/tests/test_wealth.py` couvre centimes, échéances de fin de mois, intérêts, corrections, atomicité, idempotence, propriétaires, activation, contraintes et downgrade. `frontend/tests/wealth.spec.ts` vérifie saisie groupée, types dans le formulaire, estimation/correction, retrait/réintégration, brouillons/erreurs/conflits et FR/EN/thèmes à 320 px. Les parcours partagés vérifient navigation et documentation ; le test de conteneur compare les quatre tables après restauration et contrôle les triggers. Les captures Patrimoine utilisent uniquement les comptes fictifs du générateur documentaire. La revue responsive couvre aussi 390/800/1024/1440 px, la lisibilité des axes après redimensionnement, les commandes tactiles de 44 px, la hauteur du premier montant à saisir, les grands soldes positifs/négatifs et les noms longs. La sélection des relevés et le défilement clavier des tableaux sont vérifiés.
 
 ### Branding et proportions Life AI
 
@@ -235,3 +235,7 @@ La finition visuelle Sport (#131) réutilise la matrice de densité mobile Sport
 ## Densité et identité de Tâches
 
 `tasks-branding.spec.ts` contrôle agenda, liste et tableau à 1440, 800, 390 et 320 px en FR/EN et clair/sombre/système : logo partagé, deux tâches simples complètes visibles sur petit téléphone, absence de débordement de page, cibles indépendantes de 44 px vérifiées au centre par hit-test, filtres persistés, édition et résolution via l’API. Les parcours existants couvrent import, clavier, sélection, glisser-déposer et navigation commune. `LIFE_DOCS_ONLY=tasks make docs-screenshots` régénère les huit captures par langue sur comptes fictifs (bureau et mobile, dont kanban sombre). Ces émulations Chromium ne constituent pas une recette sur téléphone physique.
+
+## Revue visuelle Cuisine
+
+`recipes-design.spec.ts` couvre les catalogues, fiches, éditeurs, courses, archives et import en FR/EN, clair/sombre/système, PC et 320 px. Il vérifie la place du contenu utile, les cibles de création, les titres et unités longs, les portions API, le menu clavier, les brouillons et les états vide/erreur. Les parcours existants couvrent import, magasin, archives et préparation avec clavier mobile. `LIFE_DOCS_ONLY=recipes make docs-screenshots` régénère les captures Cuisine FR/EN sur des comptes synthétiques jetables, sans navigation externe ni appel fournisseur.

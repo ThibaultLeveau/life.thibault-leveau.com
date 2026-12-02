@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ApplicationMark } from "../../../shared/ui/ApplicationMark";
 import { Icon } from "../../../shared/ui/Icon";
 import { useApiResource } from "../../../platform/useApiResource";
 import { wealthApi } from "../api";
@@ -27,7 +28,7 @@ export function Overview({
     return (
       <section className="wealth-empty">
         <span className="wealth-empty-icon">
-          <Icon name="wallet" size={40} />
+          <ApplicationMark icon="wallet" size={64} />
         </span>
         <p className="eyebrow">{tr("first_report")}</p>
         <h2>{tr("empty_title")}</h2>
@@ -42,44 +43,47 @@ export function Overview({
     state.history[state.history.findIndex((r) => r.id === current.id) - 1];
   return (
     <>
-      <section className="wealth-hero">
-        <div className="wealth-hero-heading">
-          <div>
+      <div className="wealth-summary">
+        <section className="wealth-hero">
+          <div className="wealth-hero-toolbar">
             <p className="eyebrow">{tr("net")}</p>
-            <h2>{money(current.net_cents)}</h2>
-            <p>{tr("net_formula")}</p>
+            <label>
+              <span className="sr-only">{tr("selected")}</span>
+              <select
+                aria-label={tr("selected")}
+                value={current.id}
+                onChange={(e) => setSelected(e.target.value)}
+              >
+                {[...state.history].reverse().map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {dateLabel(r.as_of)}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-          <span className="wealth-confirmed">
-            <Icon name="check" />
-            {tr("confirmed", { date: dateLabel(current.as_of) })}
-          </span>
-        </div>
-        <div className="wealth-hero-bottom">
-          <div className="wealth-change">
-            <strong>
-              {previous
-                ? `${current.net_cents >= previous.net_cents ? "+" : ""}${money(current.net_cents - previous.net_cents)}`
-                : "—"}
-            </strong>
-            <span>{tr(previous ? "change" : "first_report")}</span>
-          </div>
-          <label>
-            {tr("selected")}
-            <select
-              aria-label={tr("selected")}
-              value={current.id}
-              onChange={(e) => setSelected(e.target.value)}
+          <h2>{money(current.net_cents)}</h2>
+          <p>{tr("net_formula")}</p>
+          <div className="wealth-hero-bottom">
+            <div className="wealth-change">
+              <strong>
+                {previous
+                  ? `${current.net_cents >= previous.net_cents ? "+" : ""}${money(current.net_cents - previous.net_cents)}`
+                  : "—"}
+              </strong>
+              <span>{tr(previous ? "change" : "first_report")}</span>
+            </div>
+            <span
+              className="wealth-confirmed"
+              title={tr("confirmed", { date: dateLabel(current.as_of) })}
             >
-              {[...state.history].reverse().map((r) => (
-                <option key={r.id} value={r.id}>
-                  {dateLabel(r.as_of)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </section>
-      <Metrics value={current} />
+              <Icon name="check" size={16} />
+              {tr("confirmed_short")}
+            </span>
+          </div>
+        </section>
+        <Metrics value={current} />
+      </div>
       <div className="wealth-charts">
         <Evolution
           history={state.history}

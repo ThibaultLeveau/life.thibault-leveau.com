@@ -4,9 +4,17 @@
 
 ![Accueil Patrimoine : patrimoine net, actifs, dettes, évolution et répartition sur des données fictives.](assets/screenshots/fr/wealth-overview.png)
 
+L’identité dorée reprend le logo Patrimoine de la bibliothèque. La **Vue d’ensemble** rapproche le patrimoine net, les actifs, les dettes et l’épargne pour lire les montants d’un seul regard. Le sélecteur de date dans la carte de patrimoine net permet de consulter un autre relevé ; le badge **Confirmé** indique qu’il s’agit de valeurs enregistrées.
+
+Sur mobile, le bouton **+** de l’en-tête ouvre la saisie. Les indicateurs restent compacts, les libellés de la courbe conservent une taille lisible et la répartition devient une barre accompagnée des montants et pourcentages par catégorie. Les vues restent disponibles en clair, sombre ou selon le système, en français et en anglais.
+
+![Vue d’ensemble à 320 px : synthèse compacte et courbe lisible.](assets/screenshots/fr/wealth-overview-mobile.png)
+
 ## Votre premier relevé
 
 Ouvrez **Saisir un relevé**, choisissez la date, puis **Ajouter un compte** ou **Ajouter une dette**. Donnez un nom, sélectionnez le type et saisissez le montant. Les virgules et les points décimaux sont acceptés, avec deux décimales au maximum. Les comptes courants peuvent avoir un solde négatif ; les dettes affichent un capital restant dû positif ou nul.
+
+Sur petit écran, **Types** ouvre la même gestion des types que **Gérer les types** sur ordinateur. Le nom, le type et le montant restent modifiables dans chaque ligne ; l’aide aux estimations apparaît auprès des dettes mensualisées concernées. Les commandes gardent une cible tactile d’au moins 44 px.
 
 Vous pouvez ajouter, modifier et retirer plusieurs lignes avant **Enregistrer le relevé**. Tous les changements sont confirmés ensemble. Une erreur laisse le brouillon disponible. **Annuler le retrait** remet une ligne dans la saisie ; les éléments déjà retirés se retrouvent sous **Comptes et dettes retirés**, avec **Réintégrer**. Les retraits ne modifient jamais les anciens relevés.
 
@@ -40,6 +48,10 @@ Une différence entre deux relevés peut venir d’apports, retraits, valorisati
 ## Historique et corrections
 
 Les nouvelles dates suivent l’ordre chronologique, du dernier relevé jusqu’à aujourd’hui (jour Europe/Paris). Pour corriger le dernier relevé, sélectionnez la même date dans la saisie. La nouvelle version remplace ce point sur la courbe tout en conservant la précédente dans **Historique → Corrections conservées**. Les anciennes versions restent consultables ; les montants, noms, catégories et échéanciers sont figés. Les dates antérieures au dernier relevé ne sont pas modifiables dans cette version.
+
+![Historique des relevés avec leurs montants nets et notes.](assets/screenshots/fr/wealth-history.png)
+
+Les tableaux détaillés des relevés, de la courbe et des échéanciers défilent horizontalement dans leur propre zone. Au clavier, placez le focus sur le tableau avec Tab puis utilisez les flèches ; la page reste à la largeur de l’écran.
 
 ![Saisie Patrimoine sur un écran étroit.](assets/screenshots/fr/wealth-entry-mobile.png)
 

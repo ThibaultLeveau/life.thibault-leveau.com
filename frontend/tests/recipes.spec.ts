@@ -462,6 +462,7 @@ test("édition, archives et conservation des brouillons", async ({ page }) => {
   await expect(page.locator(".recipes-instructions")).toContainText(
     "servir bien chaud",
   );
+  await page.locator(".recipes-list-actions > summary").click();
   await page.getByRole("button", { name: "Archiver", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Archives", exact: true }),

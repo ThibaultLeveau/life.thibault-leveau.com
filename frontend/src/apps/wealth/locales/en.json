@@ -132,5 +132,7 @@
   "snippet_estimated": "Estimate",
   "snippet_truncated": "Partial schedule",
   "snippet_revision": "Report revision",
-  "snippet_builtin": "Default type"
+  "snippet_builtin": "Default type",
+  "confirmed_short": "Confirmed",
+  "types_short": "Types"
 }

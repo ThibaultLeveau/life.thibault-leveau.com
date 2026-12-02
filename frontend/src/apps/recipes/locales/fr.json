@@ -5,8 +5,8 @@
   "lists": "Listes de courses",
   "templates": "Mes modèles",
   "archives": "Archives",
-  "recipes_subtitle": "Vos bonnes idées, les bonnes quantités. Cuisinez pour deux… ou pour toute la tablée.",
-  "lists_subtitle": "Tout ce dont vous avez besoin : recettes, produits du quotidien et achats à cocher au fil des rayons.",
+  "recipes_subtitle": "Vos recettes, à votre goût. Les bonnes quantités pour chaque tablée.",
+  "lists_subtitle": "Préparez votre panier, puis cochez au fil des rayons.",
   "templates_subtitle": "Les indispensables de la semaine, prêts à devenir votre prochaine liste.",
   "archives_subtitle": "Vos recettes, listes et modèles sont conservés. Restaurez-les quand vous en avez besoin.",
   "new_recipe": "Nouvelle recette",
@@ -236,5 +236,15 @@
   "finish_archive_hint": "Terminer range cette liste dans vos archives.",
   "finish_remaining_hint": "Cochez chaque article pour terminer et archiver la liste.",
   "updated_on": "Mise à jour le {{date}}",
-  "stack_help": "Comment les quantités se cumulent"
+  "stack_help": "Comment les quantités se cumulent",
+  "create_short": "Nouvelle",
+  "import_short": "Importer",
+  "add_to_list_short": "Ajouter",
+  "quests_title": "Vos réussites en cuisine",
+  "result_count_one": "{{count}} résultat",
+  "result_count_other": "{{count}} résultats",
+  "portions_compact": "Base : {{count}} personnes · quantités ajustées, recette conservée.",
+  "prepare_short": "Préparer",
+  "shop_short": "Magasin",
+  "create_template_short": "Nouveau"
 }

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { dateLabel, money, tr } from "../i18n";
 import {
   accountCategories,
@@ -7,9 +7,9 @@ import {
 } from "../types";
 export const categoryColors = {
   cash: "var(--ui-priority-3)",
-  savings: "var(--ui-today)",
+  savings: "var(--ui-accent)",
   investment: "var(--ui-soon)",
-  property: "var(--ui-priority-2)",
+  property: "var(--ui-today)",
   other: "var(--ui-muted)",
 };
 export function Evolution({
@@ -23,6 +23,17 @@ export function Evolution({
 }) {
   const [period, setPeriod] = useState("all");
   const gradient = useId();
+  const chart = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState(680);
+  useEffect(() => {
+    const element = chart.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(entry.contentRect.width);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const cutoff = history.length
     ? new Date(history.at(-1)!.as_of + "T12:00:00")
     : new Date();
@@ -35,10 +46,14 @@ export function Evolution({
     Math.min(0, ...data.map((r) => r.net_cents)),
     Math.max(1, ...data.map((r) => r.assets_cents)),
   ];
-  const width = 680,
-    height = 240,
-    left = 66,
-    right = 20,
+  const height = width < 480 ? 190 : 220,
+    left = Math.max(
+      62,
+      ...[min, (min + max) / 2, max].map(
+        (value) => money(value, true).length * 7 + 10,
+      ),
+    ),
+    right = 12,
     top = 18,
     bottom = 30;
   const first = Date.parse(data[0]?.as_of ?? "2000-01-01"),
@@ -62,7 +77,11 @@ export function Evolution({
         </div>
         <label>
           <span className="sr-only">{tr("period")}</span>
-          <select value={period} onChange={(e) => setPeriod(e.target.value)}>
+          <select
+            aria-label={tr("period")}
+            value={period}
+            onChange={(e) => setPeriod(e.target.value)}
+          >
             {(["all", "year", "quarter"] as const).map((p) => (
               <option value={p} key={p}>
                 {tr(p)}
@@ -73,7 +92,7 @@ export function Evolution({
       </header>
       <div className="wealth-chart-legend">
         <span>
-          <i style={{ background: "var(--ui-today)" }} />
+          <i style={{ background: "var(--ui-accent)" }} />
           {tr("net")}
         </span>
         <span>
@@ -84,6 +103,7 @@ export function Evolution({
       {data.length ? (
         <>
           <svg
+            ref={chart}
             className="wealth-line-chart"
             viewBox={`0 0 ${width} ${height}`}
             role="img"
@@ -91,8 +111,8 @@ export function Evolution({
           >
             <defs>
               <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
-                <stop stopColor="var(--ui-today)" stopOpacity=".18" />
-                <stop offset="1" stopColor="var(--ui-today)" stopOpacity="0" />
+                <stop stopColor="var(--ui-accent)" stopOpacity=".18" />
+                <stop offset="1" stopColor="var(--ui-accent)" stopOpacity="0" />
               </linearGradient>
             </defs>
             {[0, 0.5, 1].map((v) => {
@@ -129,7 +149,7 @@ export function Evolution({
             <path
               d={path("net_cents")}
               fill="none"
-              stroke="var(--ui-today)"
+              stroke="var(--ui-accent)"
               strokeWidth="3"
               strokeLinejoin="round"
             />
@@ -139,7 +159,7 @@ export function Evolution({
                   cx={x(r)}
                   cy={y(r.net_cents)}
                   r={r.id === selected ? 6 : 3}
-                  fill="var(--ui-today)"
+                  fill="var(--ui-accent)"
                   stroke="var(--ui-paper)"
                   strokeWidth="2"
                 >
@@ -149,7 +169,7 @@ export function Evolution({
                 </circle>
               </g>
             ))}
-            <text x={left} y={height - 4}>
+            <text x={width < 480 ? 0 : left} y={height - 4}>
               {dateLabel(data[0].as_of)}
             </text>
             {data.length > 1 && (
@@ -163,7 +183,12 @@ export function Evolution({
           )}
           <details className="wealth-data-table">
             <summary>{tr("chart_table")}</summary>
-            <div className="wealth-table-scroll">
+            <div
+              className="wealth-table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label={tr("chart_table")}
+            >
               <table>
                 <thead>
                   <tr>
@@ -222,6 +247,21 @@ export function Allocation({ entries }: { entries: SnapshotEntry[] }) {
       </header>
       {total ? (
         <>
+          <div
+            className="wealth-allocation-bar"
+            role="img"
+            aria-label={tr("allocation")}
+          >
+            {groups.map((g) => (
+              <span
+                key={g.category}
+                style={{
+                  flex: g.value,
+                  background: categoryColors[g.category],
+                }}
+              />
+            ))}
+          </div>
           <div className="wealth-donut">
             <svg viewBox="0 0 200 200" role="img" aria-label={tr("allocation")}>
               <circle
