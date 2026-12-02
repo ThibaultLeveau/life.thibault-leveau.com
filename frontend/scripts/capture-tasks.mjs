@@ -1,0 +1,41 @@
+import { expect } from '@playwright/test';
+
+// Only synthetic accounts supplied by capture-documentation.sh.
+export async function captureTasks({ api, page, capture, t, today, data }) {
+  let space = data?.space;
+  if (!space) {
+    space = await api('POST', '/workspaces', { name: t('Mon quotidien', 'My everyday life'), color: '#398b78',
+      description: t('Faire de la place à ce qui compte.', 'Make room for what matters.') });
+    const section = await api('POST', `/workspaces/${space.id}/sections`, { name: t('Cette semaine', 'This week'), color: '#398b78' });
+    const label = await api('POST', `/workspaces/${space.id}/labels`, { name: t('Personnel', 'Personal'), color: '#398b78' });
+    for (const [i, title] of [t('Préparer le week-end', 'Plan the weekend'), t('Lire vingt pages', 'Read twenty pages'),
+      t('Réserver le rendez-vous', 'Book the appointment'), t('Faire le point sur le budget', 'Review the budget'),
+      t('Planifier la semaine', 'Plan the week')].entries())
+      await api('POST', '/tasks', { workspace_id: space.id, section_id: section.id, title, due_date: today,
+        description: i === 0 ? t('Choisir une balade et réserver une table.', 'Pick a walk and book a table.') : '',
+        priority: i === 0 ? 2 : 4, label_ids: i === 0 ? [label.id] : [] });
+  }
+  await api('PUT', '/agenda/view', { period: 'today', workspace_id: space.id, include_overdue: true, show_completed: false });
+  const ready = () => expect(page.locator('[data-task-id]').first()).toBeVisible({ timeout: 60_000 });
+  await api('PUT', `/workspaces/${space.id}/view`, { layout: 'list', show_completed: true });
+  await capture('tasks-list', `/tasks?space=${space.id}`, ready);
+  await api('PUT', `/workspaces/${space.id}/view`, { layout: 'board', show_completed: true });
+  await capture('tasks-board', `/tasks?space=${space.id}`, ready);
+  await capture('tasks-agenda', '/tasks?view=agenda', ready);
+  await capture('tasks-agenda-selection', '/tasks?view=agenda', async () => {
+    await ready();
+    await page.getByRole('button', { name: t('Sélectionner', 'Select'), exact: true }).click();
+    for (const row of (await page.locator('[data-task-id]').all()).slice(0, 2)) await row.getByRole('checkbox').click();
+    await expect(page.locator('.task-selection-bar')).toBeVisible();
+  });
+  await page.setViewportSize({ width: 320, height: 680 });
+  await capture('tasks-agenda-mobile', '/tasks?view=agenda', ready);
+  await api('PUT', `/workspaces/${space.id}/view`, { layout: 'list' });
+  await capture('tasks-list-mobile', `/tasks?space=${space.id}`, ready);
+  await api('PUT', '/preferences', { theme: 'dark' });
+  await api('PUT', `/workspaces/${space.id}/view`, { layout: 'board' });
+  await capture('tasks-board-mobile', `/tasks?space=${space.id}`, ready);
+  await api('PUT', '/preferences', { theme: 'light' });
+  await page.setViewportSize({ width: 1360, height: 920 });
+  await capture('tasks-settings', '/settings?application=tasks');
+}

@@ -1,3 +1,4 @@
+import { captureTasks } from './capture-tasks.mjs';
 // Real screenshots of synthetic accounts. Run via scripts/capture-documentation.sh.
 import { captureTracking } from './capture-tracking.mjs';
 import { captureSport } from './capture-sport.mjs';
@@ -59,6 +60,10 @@ try {
     }
     if (process.env.LIFE_DOCS_ONLY === 'sport') {
       await captureSport({ api, page, capture, t, today });
+      await context.close(); continue;
+    }
+    if (process.env.LIFE_DOCS_ONLY === 'tasks') {
+      await captureTasks({api, page, capture, t, today});
       await context.close(); continue;
     }
     if (process.env.LIFE_DOCS_ONLY === 'wealth') {
@@ -183,11 +188,7 @@ try {
     await capture('general-settings', '/settings');
     for (const id of ['tasks', 'sport', 'tracking', 'okr', 'recipes'])
       await capture(`${id}-settings`, `/settings?application=${id}`);
-    await api('PUT', `/workspaces/${data.space.id}/view`, { layout: 'list', show_completed: true });
-    await capture('tasks-list', `/tasks?space=${data.space.id}`);
-    await api('PUT', `/workspaces/${data.space.id}/view`, { layout: 'board', show_completed: true });
-    await capture('tasks-board', `/tasks?space=${data.space.id}`);
-    await capture('tasks-agenda', '/tasks?view=agenda');
+    if (!onlyOkr) await captureTasks({api, page, capture, t, today, data});
     if (!onlyOkr) await captureSport({ api, page, capture, t, today });
     if (!onlyOkr) await captureTracking({api, page, capture, t, today});
     await capture('okr-horizons', '/okr');

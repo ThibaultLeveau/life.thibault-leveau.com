@@ -135,6 +135,9 @@ test("agenda global : périodes, réglages persistants et cycle de tâche", asyn
     await expect(
       card(page, tasks["Hors semaine agenda"]).locator("time"),
     ).toHaveText("7 janv. 2027");
+    await page
+      .getByRole("button", { name: "Rechercher et filtrer", exact: true })
+      .click();
     await page.getByLabel("Inclure les retards").uncheck();
     await expect(card(page, tasks["Retard agenda"])).toHaveCount(0);
     await expect(page.locator(".task-sync-status")).toHaveAttribute(
@@ -161,6 +164,9 @@ test("agenda global : périodes, réglages persistants et cycle de tâche", asyn
       .getByRole("checkbox", { name: "Terminer : Jour agenda", exact: true })
       .click();
     await expect(card(page, tasks["Jour agenda"])).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "Rechercher et filtrer", exact: true })
+      .click();
     await page.getByLabel("Afficher les tâches terminées").check();
     await expect(card(page, tasks["Jour agenda"]).locator("time")).toHaveClass(
       /is-completed/,

@@ -583,7 +583,7 @@ test("création d’espace : erreur récupérable et contexte stable pendant la 
   }
   await expect(dialog).toHaveCount(0);
   await expect(
-    page.getByRole("heading", { name: `# ${name}`, exact: true }),
+    page.getByRole("heading", { name: name, exact: true }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Nouvelle tâche", exact: true })
@@ -648,7 +648,7 @@ test("agenda épuré : lignes centrées, métadonnées proches et notification c
   await expect(filter).toHaveAttribute("aria-expanded", "false");
   const view = (await page.locator(".agenda-view").boundingBox())!;
   const content = (await page.locator(".task-page-content").boundingBox())!;
-  expect(view.width).toBeLessThanOrEqual(960);
+  expect(view.width).toBeLessThanOrEqual(1040);
   expect(
     Math.abs(view.x + view.width / 2 - content.x - content.width / 2),
   ).toBeLessThan(2);

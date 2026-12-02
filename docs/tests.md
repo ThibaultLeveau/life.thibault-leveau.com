@@ -225,3 +225,7 @@ Les parcours `tracking-design.spec.ts` contrôlent Habitudes en FR/EN, clair/som
 ## Identité visuelle Sport
 
 La finition visuelle Sport (#131) réutilise la matrice de densité mobile Sport sans relâcher les seuils de densité : logo commun, largeur des cartes filtrées, FR/EN et thèmes système/clair/sombre. Le parcours de repos vérifie disparition du bandeau inactif, retour du focus, rappel depuis le catalogue et reprise. `LIFE_DOCS_ONLY=sport make docs-screenshots` régénère les captures Sport sur des comptes fictifs, avec plusieurs programmes classiques/HYROX et un écran sombre à 320 px.
+
+## Densité et identité de Tâches
+
+`tasks-branding.spec.ts` contrôle agenda, liste et tableau à 1440, 800, 390 et 320 px en FR/EN et clair/sombre/système : logo partagé, deux tâches simples complètes visibles sur petit téléphone, absence de débordement de page, cibles indépendantes de 44 px vérifiées au centre par hit-test, filtres persistés, édition et résolution via l’API. Les parcours existants couvrent import, clavier, sélection, glisser-déposer et navigation commune. `LIFE_DOCS_ONLY=tasks make docs-screenshots` régénère les huit captures par langue sur comptes fictifs (bureau et mobile, dont kanban sombre). Ces émulations Chromium ne constituent pas une recette sur téléphone physique.
