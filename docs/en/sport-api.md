@@ -4,6 +4,8 @@ Programs are reusable `Workout` templates; training sessions are their `Training
 
 Routes live under `/api/v1/sport`, requiring session, owner and Sport activation. Mutations use allowed origin/CSRF like [other APIs](api.md). `/api/docs` describes exact fields, bounds and responses.
 
+The compact presentation keeps the same contracts: hiding the idle rest bar does not finish a session or change `rest_until`. Views, sorting, archives and settings continue to use the routes below.
+
 | Method | Route | Operation |
 | --- | --- | --- |
 | GET | `/kinds` | Types, fields, units, limits and formulas |

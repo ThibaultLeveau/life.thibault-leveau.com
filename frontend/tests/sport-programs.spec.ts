@@ -861,3 +861,35 @@ for (const locale of ["fr", "en"]) {
     await write(page, "/preferences", { locale: "fr" }, "PUT");
   });
 }
+
+for (const locale of ["fr", "en"] as const) {
+  test(`Sport branding : carte filtrée, identité et thème système ${locale}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const catalogue: ExercisePage = await (await page.request.get("/api/v1/sport/exercises?kind=reps&limit=1")).json();
+    const name = `Brand ${locale} ${Date.now()}`;
+    await write<Workout>(page, "/sport/workouts", {
+      name,
+      entries: [{ exercise_id: catalogue.items[0].id, sets: 2, target: { reps: 10 } }],
+    });
+    await write(page, "/sport/settings", { workouts_view: "grid", workouts_mobile_view: "list" }, "PUT");
+    await write(page, "/preferences", { locale, theme: "system" }, "PUT");
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/sport?program_q=${encodeURIComponent(name)}`);
+    const card = page.locator(".sport-workout");
+    await expect(card).toHaveCount(1);
+    await expect(card).toBeVisible();
+    expect((await card.boundingBox())!.width).toBeLessThan(480);
+    const mark = page.locator(".sport-heading-identity .application-mark");
+    await expect(mark).toBeVisible();
+    await expect(mark).toHaveAttribute("data-mark", "dumbbell");
+    const lightBackground = await page.locator(".sport-shell").evaluate(el => getComputedStyle(el).backgroundColor);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect.poll(() => page.locator(".sport-shell").evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(lightBackground);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect(page.locator("[data-view]")).toHaveAttribute("data-view", "list");
+    expect((await mark.boundingBox())!.width).toBe(32);
+    await expect(card.getByRole("button", { name: locale === "fr" ? "Démarrer l’entraînement" : "Start training session", exact: true })).toBeInViewport();
+    await fits(page);
+  });
+}
