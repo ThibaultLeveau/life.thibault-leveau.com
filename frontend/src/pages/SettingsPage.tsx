@@ -230,7 +230,7 @@ export function SettingsPage({ modules }: { modules: ApplicationModule[] }) {
               {app.enabled && !module?.Settings && (
                 <p className="muted">{tr("settings_no_specific")}</p>
               )}
-              {app.id !== "life_ai" && (
+              {!["life_ai", "vault"].includes(app.id) && (
                 <div className="settings-card">
                   <ProgressionSettings scope={app.id} {...guards.progression} />
                 </div>

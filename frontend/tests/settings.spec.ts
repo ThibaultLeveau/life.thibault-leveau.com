@@ -12,6 +12,7 @@ const appNames = {
   recipes: "Cuisine",
   life_ai: "Life AI",
   wealth: "Patrimoine",
+  vault: "Documents",
 };
 const sectionNav = (page: Page) =>
   page.getByRole("navigation", { name: "Sections des réglages" });
@@ -72,9 +73,7 @@ test("menu du nom : clavier, clic extérieur, erreurs et lien Réglages", async 
   await expect(trigger).toBeFocused();
   await expect(page.getByRole("menu")).toHaveCount(0);
   await trigger.click();
-  await page
-    .getByRole("heading", { level: 1 })
-    .click();
+  await page.getByRole("heading", { level: 1 }).click();
   await expect(page.getByRole("menu")).toHaveCount(0);
   await page.route("**/api/v1/auth/session", (route) =>
     route.request().method() === "DELETE"
@@ -102,11 +101,8 @@ test("chaque application ouvre sa section et les anciennes URL restent utilisabl
     await page.goto(id === "life_ai" ? "/ai" : `/${id}`);
     const sidebar = page.locator(".application-sidebar");
     const link = sidebar.getByRole(
-      ["tasks", "recipes", "life_ai"].includes(id) ? "link" : "button",
-      {
-        name: "Réglages",
-        exact: true,
-      },
+      ["tasks", "recipes", "life_ai", "vault"].includes(id) ? "link" : "button",
+      { name: "Réglages", exact: true },
     );
     await link.click();
     await expect(page).toHaveURL(new RegExp(`/settings\\?application=${id}$`));
@@ -116,6 +112,49 @@ test("chaque application ouvre sa section et les anciennes URL restent utilisabl
     await page.goto(`/${id}?tab=settings`);
     await expect(page).toHaveURL(new RegExp(`/settings\\?application=${id}$`));
   }
+});
+
+test("Documents : préférences communes sans progression, activation préservée", async ({
+  page,
+}) => {
+  await page.goto("/settings?application=vault");
+  await expect(page.locator("#settings-section-title")).toHaveText("Documents");
+  await expect(
+    page.getByText("Cette application utilise les préférences communes.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.locator(".progression-settings")).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Ouvrir Documents", exact: true }),
+  ).toHaveAttribute("href", "/vault");
+  expect(
+    (
+      await auth.request.put("/api/v1/applications/vault", {
+        headers,
+        data: { enabled: false },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(
+    page.getByRole("heading", { name: /Documents.*désactivée/ }),
+  ).toBeVisible();
+  await expect(page.locator(".progression-settings")).toHaveCount(0);
+  expect(
+    (
+      await auth.request.put("/api/v1/applications/vault", {
+        headers,
+        data: { enabled: true },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(
+    page.getByText("Cette application utilise les préférences communes.", {
+      exact: true,
+    }),
+  ).toBeVisible();
 });
 
 test("préférences métier : sauvegarde et parité API après rechargement", async ({
@@ -340,6 +379,7 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
           "okr",
           "recipes",
           "wealth",
+          "vault",
         ]) {
           await page
             .locator(
@@ -349,13 +389,25 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
           await expect(
             page.locator(`.settings-navigation a[aria-current="page"]`),
           ).toHaveAttribute("href", `/settings?application=${id}`);
-          await expect(
-            id === "wealth"
-              ? page.locator(".wealth-types")
-              : page
-                  .locator(".progression-settings input[type=checkbox]")
-                  .first(),
-          ).toBeVisible();
+          if (id === "vault") {
+            await expect(
+              page.getByText(
+                locale === "fr"
+                  ? "Cette application utilise les préférences communes."
+                  : "This application uses the shared preferences.",
+                { exact: true },
+              ),
+            ).toBeVisible();
+            await expect(page.locator(".progression-settings")).toHaveCount(0);
+          } else {
+            await expect(
+              id === "wealth"
+                ? page.locator(".wealth-types")
+                : page
+                    .locator(".progression-settings input[type=checkbox]")
+                    .first(),
+            ).toBeVisible();
+          }
           expect(
             await page.evaluate(
               () => document.documentElement.scrollWidth <= innerWidth,

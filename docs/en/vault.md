@@ -40,6 +40,8 @@ Navigation, theme and language match LifeOS. The interface adapts to 320 px with
 
 Files and drafts are never stored in localStorage/sessionStorage. Documents have no public links. Original bytes and extracted text are not automatically sent to an AI provider: Life AI capabilities expose metadata search and organization, with confirmation for writes. This is not end-to-end encryption; authorized database and backup administrators can technically access the data.
 
+The **Settings** navigation link opens the Documents section of the shared settings. Documents has no additional business settings or progression calendar; storing and viewing files does not award points.
+
 ## Formats and limits
 
 | Limit | Value |

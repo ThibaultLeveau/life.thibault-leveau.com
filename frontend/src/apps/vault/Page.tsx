@@ -12,6 +12,7 @@ import {
 } from "../../shared/ui/ApplicationNavigation";
 import { ApplicationMark } from "../../shared/ui/ApplicationMark";
 import { Dialog, ErrorMessage } from "../../shared/ui/Dialog";
+import { tr as common } from "../../shared/i18n";
 import { Icon, type IconName } from "../../shared/ui/Icon";
 import { contentUrl, vaultApi } from "./api";
 import { FolderDialog } from "./components/FolderDialog";
@@ -334,6 +335,25 @@ export function Page() {
           </button>
         </div>
         <nav aria-label={tr("folders")}>{folderLinks()}</nav>
+        <a
+          className="application-nav-item"
+          href="/settings?application=vault"
+          onClick={(event) => {
+            if (
+              event.button ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            )
+              return;
+            event.preventDefault();
+            navigateLocation("/settings?application=vault");
+          }}
+        >
+          <Icon name="settings" />
+          {common("settings")}
+        </a>
       </ApplicationSidebar>
       <main id="vault-main" className="vault-main" tabIndex={-1}>
         <ApplicationTopbar

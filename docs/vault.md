@@ -40,6 +40,8 @@ La navigation, le thème et la langue reprennent LifeOS. La page s’adapte à 3
 
 Les fichiers et brouillons ne sont jamais stockés dans localStorage/sessionStorage. Les documents ne possèdent aucun lien public. Les octets et le texte extrait ne sont pas envoyés automatiquement à un fournisseur IA : les capacités Life AI exposent recherche et organisation des métadonnées, avec confirmation des écritures. Il n’y a pas de chiffrement de bout en bout ; les administrateurs autorisés de la base et des sauvegardes disposent techniquement des données.
 
+Le lien **Réglages** de la navigation ouvre la section Documents des réglages communs. Documents ne possède ni réglages métier supplémentaires, ni calendrier de progression ; conserver et consulter des fichiers n’attribue pas de points.
+
 ## Formats et limites
 
 | Limite | Valeur |
