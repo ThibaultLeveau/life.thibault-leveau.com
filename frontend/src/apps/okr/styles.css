@@ -11,9 +11,22 @@
 /* The blue target belongs to OKR content; the shared navigation keeps LifeOS tokens. */
 .okr-content,
 .app-dialog:has(.okr-detail) {
-  --ui-accent: light-dark(#285fa9, #92bfff);
-  --ui-accent-bg: light-dark(#edf3fc, #203249);
-  --ui-button-text: light-dark(#fff, #14273e);
+  --ui-accent: #285fa9;
+  --ui-accent-bg: #edf3fc;
+  --ui-button-text: #fff;
+}
+:root[data-theme="dark"] :is(.okr-content, .app-dialog:has(.okr-detail)) {
+  --ui-accent: #92bfff;
+  --ui-accent-bg: #203249;
+  --ui-button-text: #14273e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])
+    :is(.okr-content, .app-dialog:has(.okr-detail)) {
+    --ui-accent: #92bfff;
+    --ui-accent-bg: #203249;
+    --ui-button-text: #14273e;
+  }
 }
 .okr-content {
   max-width: 1440px;

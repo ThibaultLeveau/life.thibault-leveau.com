@@ -141,6 +141,8 @@ La progression est couverte par `test_progression.py` (barèmes, niveaux, 180 qu
 
 `okr-tree.spec.ts` couvre les parentés, archives de contexte, recherche, branches paginées, brouillons et retour de focus. Il vérifie aussi les blocs de 188 × 58 px, le défilement horizontal local au clavier et par geste tactile, la liste compacte et le kanban d’accueil, les filtres conservés, les déplacements via API et les formats 320 px/bureau en FR/EN et clair/sombre/système. `LIFE_DOCS_ONLY=okr make docs-screenshots` régénère uniquement les captures OKR sur des comptes jetables.
 
+La revue de branding OKR vérifie aussi la position du premier objectif dans le viewport, les commandes de vue et de domaine sur une même ligne, la cible bleue réutilisée, le contraste des indicateurs en clair/sombre/système et la lisibilité des champs/détails avec textes longs à 320 px. Les mesures se font dans Chromium avec des comptes synthétiques ; elles ne remplacent pas un essai du clavier sur un appareil iOS/Android physique.
+
 ## Recettes et courses
 
 `test_recipes.py` couvre le catalogue FR/EN, ingrédients privés, décimaux/portions, cumul par unité, achats partiels, modèles, copie, archives, conflits, métriques/XP, contraintes SQL et garde de migration. `recipes.spec.ts` exerce les parcours interface/API, les erreurs réseau, les brouillons et le mode magasin sur ordinateur/mobile. Les parcours `navigation.spec.ts` incluent la parité du cadre partagé FR/EN et thèmes. Le test conteneur compare les six tables après restauration et vérifie le journal immuable ; le smoke test couvre routes HTML, API privée, documentation et OpenAPI.
@@ -215,5 +217,3 @@ Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Pat
 ## Fin des courses et interface
 
 `test_recipes.py` couvre fin/archive atomiques, réouverture/restauration, idempotence, versions périmées, archives manuelles et migration conservant historique, achats et XP. `recipes.spec.ts` vérifie la parité API/interface réelle et FR/EN clair/sombre/système à 320 px et sur ordinateur. `LIFE_DOCS_ONLY=shopping make docs-screenshots` régénère les captures courses sur comptes jetables via `capture-shopping.mjs`. Renseigner `LD_LIBRARY_PATH` vers les bibliothèques Chromium si nécessaire sur l’hôte. Les viewports navigateur ne remplacent pas une vérification physique des claviers iOS/Android.
-
-La revue de branding OKR vérifie aussi la position du premier objectif dans le viewport, les commandes de vue et de domaine sur une même ligne, la cible bleue réutilisée et la lisibilité des champs/détails avec textes longs à 320 px. Les mesures se font dans Chromium avec des comptes synthétiques ; elles ne remplacent pas un essai du clavier sur un appareil iOS/Android physique.

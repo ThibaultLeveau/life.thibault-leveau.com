@@ -622,6 +622,42 @@ test("home: list and board in both languages, themes and mobile/desktop sizes", 
         await expect(
           page.locator('.okr-brand-heading [data-mark="flag"]'),
         ).toBeVisible();
+        // The text must remain readable against the lightest/darkest end of the overview.
+        const contrast = await page
+          .locator(".okr-overview dd")
+          .first()
+          .evaluate((element) => {
+            const context = document.createElement("canvas").getContext("2d")!;
+            const luminance = (color: string) => {
+              context.fillStyle = color;
+              context.fillRect(0, 0, 1, 1);
+              const channels = [...context.getImageData(0, 0, 1, 1).data]
+                .slice(0, 3)
+                .map((value) => {
+                  const channel = value / 255;
+                  return channel <= 0.04045
+                    ? channel / 12.92
+                    : ((channel + 0.055) / 1.055) ** 2.4;
+                });
+              return (
+                channels[0] * 0.2126 +
+                channels[1] * 0.7152 +
+                channels[2] * 0.0722
+              );
+            };
+            const style = getComputedStyle(element);
+            const foreground = luminance(style.color);
+            return ["--ui-paper", "--ui-accent-bg"].map((token) => {
+              const background = luminance(
+                style.getPropertyValue(token).trim(),
+              );
+              return (
+                (Math.max(foreground, background) + 0.05) /
+                (Math.min(foreground, background) + 0.05)
+              );
+            });
+          });
+        expect(Math.min(...contrast)).toBeGreaterThanOrEqual(4.5);
         const firstRow = await page
           .locator(".okr-list-row")
           .first()
