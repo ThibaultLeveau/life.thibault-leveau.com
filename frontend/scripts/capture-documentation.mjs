@@ -1,5 +1,6 @@
 // Real screenshots of synthetic accounts. Run via scripts/capture-documentation.sh.
 import { captureTracking } from './capture-tracking.mjs';
+import { captureSport } from './capture-sport.mjs';
 import { captureShopping } from './capture-shopping.mjs';
 import { captureWealth } from './capture-wealth.mjs';
 import { chromium, expect } from '@playwright/test';
@@ -54,6 +55,10 @@ try {
       await api('PUT', `/applications/${id}`, { enabled: true });
     if (process.env.LIFE_DOCS_ONLY === 'tracking') {
       await captureTracking({api, page, capture, t, today});
+      await context.close(); continue;
+    }
+    if (process.env.LIFE_DOCS_ONLY === 'sport') {
+      await captureSport({ api, page, capture, t, today });
       await context.close(); continue;
     }
     if (process.env.LIFE_DOCS_ONLY === 'wealth') {
@@ -183,12 +188,7 @@ try {
     await api('PUT', `/workspaces/${data.space.id}/view`, { layout: 'board', show_completed: true });
     await capture('tasks-board', `/tasks?space=${data.space.id}`);
     await capture('tasks-agenda', '/tasks?view=agenda');
-    await capture('sport-programs', '/sport');
-    await capture('sport-editor', `/sport?tab=workouts&program=${data.program.id}`);
-    await capture('sport-training', '/sport?tab=training');
-    await capture('sport-catalogue', '/sport?tab=exercises');
-    await capture('sport-measurements', '/sport?tab=measurements');
-    await capture('sport-statistics', '/sport?tab=statistics');
+    if (!onlyOkr) await captureSport({ api, page, capture, t, today });
     if (!onlyOkr) await captureTracking({api, page, capture, t, today});
     await capture('okr-horizons', '/okr');
     await capture('okr-editor', `/okr?edit=${data.goal.id}`);
@@ -197,9 +197,6 @@ try {
     await capture('recipes-detail', `/recipes?tab=recipes&id=${data.recipe.id}`);
     await capture('recipes-list', `/recipes?tab=lists&id=${data.list.id}`);
     await capture('recipes-template', `/recipes?tab=templates&id=${data.template.id}`);
-    await page.setViewportSize({ width: 390, height: 664 });
-    await capture('sport-programs-mobile', '/sport');
-    await capture('sport-training-mobile', '/sport?tab=training');
     await page.setViewportSize({ width: 390, height: 844 });
     await capture('recipes-shopping-mobile', `/recipes?tab=lists&id=${data.list.id}&shop=1`);
     if (!process.env.LIFE_DOCS_ONLY) await captureShopping({api, page, capture, t});

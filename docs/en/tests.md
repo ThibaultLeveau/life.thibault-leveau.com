@@ -197,3 +197,7 @@ Shared `navigation.spec.ts` and `progression.spec.ts` suites include Wealth alon
 ## Habit Tracker interface
 
 `tracking-design.spec.ts` checks Habit Tracker in FR/EN and light/dark/system themes from 320 to 1440 px: multiple cards in the first mobile viewport, a compact calendar with 44 px targets, no page overflow, keyboard navigation and zero/No entries persisted through the API. `LIFE_DOCS_ONLY=tracking make docs-screenshots` regenerates its FR/EN screenshots on isolated synthetic accounts.
+
+## Sport visual identity
+
+Sport visual polish (#131) uses the Sport mobile density matrix without loosening density thresholds: common logo, filtered card width, FR/EN and system/light/dark themes. The rest journey checks hiding the idle timer, focus return, the catalogue reminder and resuming training. `LIFE_DOCS_ONLY=sport make docs-screenshots` regenerates Sport captures on synthetic accounts, with multiple classic/HYROX programs and a dark 320 px screen.

@@ -219,3 +219,7 @@ Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Pat
 ## Interface Habitudes
 
 Les parcours `tracking-design.spec.ts` contrôlent Habitudes en FR/EN, clair/sombre/système, de 320 à 1440 px : plusieurs cartes dans le premier écran mobile, calendrier compact avec cibles de 44 px, absence de débordement, navigation clavier et saisie zéro/Non conservée via API. `LIFE_DOCS_ONLY=tracking make docs-screenshots` régénère ses captures FR/EN sur des comptes fictifs isolés.
+
+## Identité visuelle Sport
+
+La finition visuelle Sport (#131) réutilise la matrice de densité mobile Sport sans relâcher les seuils de densité : logo commun, largeur des cartes filtrées, FR/EN et thèmes système/clair/sombre. Le parcours de repos vérifie disparition du bandeau inactif, retour du focus, rappel depuis le catalogue et reprise. `LIFE_DOCS_ONLY=sport make docs-screenshots` régénère les captures Sport sur des comptes fictifs, avec plusieurs programmes classiques/HYROX et un écran sombre à 320 px.

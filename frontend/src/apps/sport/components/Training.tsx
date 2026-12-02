@@ -56,6 +56,14 @@ export function RestTimer({
   });
   const [now, setNow] = useState(Date.now());
   const bar = useRef<HTMLDivElement>(null);
+  const hadBarFocus = useRef(false);
+  useEffect(() => {
+    const trackFocus = (event: FocusEvent) => {
+      hadBarFocus.current = !!bar.current?.contains(event.target as Node);
+    };
+    document.addEventListener("focusin", trackFocus);
+    return () => document.removeEventListener("focusin", trackFocus);
+  }, []);
   useEffect(() => {
     const element = bar.current!;
     const shell = element.closest<HTMLElement>(".sport-shell")!;
@@ -89,9 +97,19 @@ export function RestTimer({
         ),
       )
     : 0;
+  const hidden = left === 0 && !away && !error;
+  useEffect(() => {
+    if (!hidden || !hadBarFocus.current) return;
+    hadBarFocus.current = false;
+    const shell = bar.current?.closest(".sport-shell");
+    const target = shell?.querySelector<HTMLElement>(".sport-next-set") ??
+      shell?.querySelector<HTMLElement>(".sport-page-heading h1");
+    target?.focus({ preventScroll: true });
+  }, [hidden]);
   return (
     <div
       ref={bar}
+      hidden={hidden}
       className={`sport-rest ${left ? "is-running" : "is-ready"} ${isHyrox(training.name, training.context) ? "sport-hyrox" : ""}`}
     >
       {isHyrox(training.name, training.context) && (
