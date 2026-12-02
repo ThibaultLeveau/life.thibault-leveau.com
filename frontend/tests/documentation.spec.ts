@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const guides = [
+  { id: "vault", path: "vault", pages: ["vault"], query: ["corbeille", "trash"] },
   { id: "wealth", path: "wealth", pages: ["wealth"], query: ["relevé", "report"] },
   { id: "general", path: "applications", pages: ["applications", "settings", "progression"], query: ["applications", "applications"] },
   { id: "life_ai", path: "assistant", pages: ["assistant"], query: ["mémoire", "memory"] },
@@ -73,7 +74,7 @@ for (const [index, locale] of ["fr", "en"].entries()) {
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto(prefix);
     const links = page.locator(".guide-cards a, .md-content a.md-button");
-    await expect(links).toHaveCount(9);
+    await expect(links).toHaveCount(guides.length);
     for (const link of await links.all()) await expect(link).toHaveAttribute("href", /\S+/);
     await page.goto(`${prefix}technique/`);
     await expect(page.locator(".guide-toolbar")).toBeVisible();
@@ -101,6 +102,7 @@ for (const locale of ["fr", "en"]) {
       ["settings", "general"],
       ["assistant", "life_ai"],
       ["assistant-api", "technical"],
+      ["vault-api", "technical"],
       ["decisions/007-reglages-generaux", "technical"],
       ["decisions/008-assistant-ia", "technical"],
       ["decisions/011-dashboard-life-ai", "technical"],
