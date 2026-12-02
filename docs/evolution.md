@@ -103,7 +103,7 @@ Déclarer le fournisseur dans le manifeste ; le registre demeure l’unique asse
 
 ## Faire évoluer les documentations
 
-Conserver les dix guides indépendants déclarés dans `mkdocs.yml` : Technique, Général, Life AI, Tâches, Sport, Habitudes, Objectifs OKR, Cuisine, Patrimoine et Notes. Ajouter chaque page au bon guide et fournir son homologue dans `docs/en/`, au même chemin relatif. Le hook `scripts/documentation.py` conserve les URL publiques et isole navigation/recherche ; les liens explicites entre guides restent possibles. Actualiser les captures fictives FR/EN avec `make docs-screenshots`, leurs légendes, les contrats et les parcours navigateur. La compilation demeure MkDocs dans l’image existante ; aucun service ni stockage supplémentaire.
+Conserver les onze guides indépendants déclarés dans `mkdocs.yml` : Technique, Général, Life AI, Tâches, Sport, Habitudes, Objectifs OKR, Cuisine, Patrimoine, Notes et Documents. Ajouter chaque page au bon guide et fournir son homologue dans `docs/en/`, au même chemin relatif. Le hook `scripts/documentation.py` conserve les URL publiques et isole navigation/recherche ; les liens explicites entre guides restent possibles. Actualiser les captures fictives FR/EN avec `make docs-screenshots`, leurs légendes, les contrats et les parcours navigateur. La compilation demeure MkDocs dans l’image existante ; aucun service ni stockage supplémentaire.
 
 ## Panneau de réglages
 
@@ -133,3 +133,7 @@ Patrimoine fournit désormais aussi huit métriques via l’ADR 005 et 60 quête
 ## Notes disponible
 
 **Notes** (`notes`, `/notes`), désactivée par défaut, suit le contrat standard et l’[ADR 012](decisions/012-editeur-notes.md). Son dixième guide FR/EN couvre rédaction, organisation, versions, import/export et limites. Ses quinze capacités Life AI réutilisent les services ; les images binaires restent des contrôles directs. Aucun point n’est attribué à la rédaction.
+
+## Documents disponible
+
+**Documents** (`vault`, `/vault`) suit le contrat d’application standard et stocke ses binaires bornés dans PostgreSQL existant, comme les sources déjà approuvées. Ajouter les nouveaux formats seulement avec validation isolée, budgets, documentation et tests hostiles. Le coffre ne dépend d’aucune autre application et n’attribue pas de progression au simple stockage. [Guide](vault.md), [API](vault-api.md).

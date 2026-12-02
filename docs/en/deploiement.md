@@ -385,3 +385,7 @@ Kanban needs no migration, dependency, or configuration changes: deploy validate
 After review, CI and merge, deploy `main` with `scripts/deploy.sh`. The standard backup precedes additive migration `0024_notes`, compatible with existing applications continuing to write. No new secret, service or volume. Verify the running SHA, Alembic `0024_notes` (or later), probes, `/notes`, `/settings?application=notes`, OpenAPI and Notes/API guides in both languages over HTTPS.
 
 Using a synthetic account, enable Notes, create/save/reload a rich page, check private images, subpages, conflicts, history, archive/restoration and disable/re-enable preservation, then clean up the acceptance account through the existing procedure. Also check bundled license notices. Record commit, backup and results in issue #144.
+
+## Documents delivery
+
+After review, CI and merge, publish validated `main` with `scripts/deploy.sh`. Backup precedes `0025_vault`, an additive migration compatible with existing app writes. No new secret, service or volume. Verify all three image SHAs, revision, probes, `/vault`, OpenAPI and FR/EN guides/APIs over HTTPS. On a synthetic account, verify activation, upload, organization, search, preview, byte-for-byte download, replacement/version, trash/restore, disabling/re-enabling, 320 px mobile and keyboard. Record backup, SHA and evidence in issue #145.

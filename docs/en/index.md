@@ -78,6 +78,14 @@ Pages, block writing, templates and revision history.
 
 </div>
 
+<div markdown>
+
+[Documents](vault.md)
+
+Private vault, folders, search, previews and versions.
+
+</div>
+
 </div>
 
 ## Technical documentation

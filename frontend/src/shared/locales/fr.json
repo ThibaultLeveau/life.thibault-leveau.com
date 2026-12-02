@@ -141,7 +141,7 @@
   "settings_account": "Compte et apparence",
   "settings_autosave": "Le thème et la langue sont enregistrés automatiquement pour votre compte.",
   "settings_loading": "Chargement des réglages…",
-  "settings_no_specific": "Cette application utilise les préférences communes et le calendrier ci-dessous.",
+  "settings_no_specific": "Cette application utilise les préférences communes.",
   "settings_busy": "Enregistrement en cours. Attendez sa confirmation avant de quitter.",
   "settings_reload": "Recharger les valeurs enregistrées",
   "assistant": "Assistant",

@@ -220,3 +220,7 @@ Sport visual polish (#131) uses the Sport mobile density matrix without loosenin
 ## Notes validation
 
 `backend/tests/test_notes.py` covers documents, optimistic concurrency, hierarchy, owners, images, immutable revisions, templates, Markdown interchange, Life AI capabilities and disable/re-enable preservation. Boundary/activation tests cover registered routes automatically. `frontend/tests/notes.spec.ts` exercises actual writing, slash menus, tables, conflicts and recovery copies, history, images/import/export, FR/EN, themes, keyboard and 320 px. `LIFE_DOCS_ONLY=notes make docs-screenshots` refreshes the dedicated synthetic screenshots.
+
+## Documents
+
+`test_vault.py` covers search/versions, downloads, ownership, CSRF, quotas, admission, invalid formats, atomic conflicts, folders/cycles, trash and activation. Contract tests cover every disabled route and technical assistant exclusions. `vault.spec.ts` verifies real flows, drafts, errors, keyboard and FR/EN light/dark/system at 320 px. `LIFE_DOCS_ONLY=vault make docs-screenshots` regenerates synthetic screenshots. Chromium screenshots do not replace physical phone testing.

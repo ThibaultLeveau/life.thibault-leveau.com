@@ -4,7 +4,7 @@
 
 [ADR 011](decisions/011-dashboard-life-ai.md), approved in issue #104, separates Dashboard `/` from the activatable Life AI application `/ai`. `apps/life_ai` owns conversations, history, memory, sources, dictation, orchestration and receipts. `platform/assistant` retains capability/snippet contracts, LifeOS capabilities, providers, encryption, shared configuration and structured generation used by Recipes. PostgreSQL and existing tables stay unchanged; no new service, framework or storage.
 
-The coordinator calls only relevant specialists: seven domain specialists and a `lifeos` specialist for the platform. Manifests expose 143 domain capabilities; `platform/assistant/common.py` supplies 11 capabilities for library/activation, preferences, progression and integrations. Every application exposing capabilities owns `assistant.py` and supplies `ActionProvider` through its manifest; capabilities reuse the domain's schemas, ownership, versions, events and progression. The platform discovers injected contracts without importing applications. Snippets use application-owned React renderers loaded through the frontend registry, with versioned structured data and no generated executable code.
+The coordinator calls only relevant specialists: eight domain specialists and a `lifeos` specialist for the platform. Manifests expose 152 domain capabilities; `platform/assistant/common.py` supplies 11 capabilities for library/activation, preferences, progression and integrations. Every application exposing capabilities owns `assistant.py` and supplies `ActionProvider` through its manifest; capabilities reuse the domain's schemas, ownership, versions, events and progression. The platform discovers injected contracts without importing applications. Snippets use application-owned React renderers loaded through the frontend registry, with versioned structured data and no generated executable code.
 
 Message admission releases the owner lock before calling a provider. Each action opens a short transaction, rechecks session/activation/version and records the mutation and receipt together. Previews simulate the action in a rolled-back savepoint; confirmation executes the saved proposal with version checks. Conversation history, summaries and memories remain distinct. See [Assistant API](assistant-api.md), [data](donnees.md#assistant-ia) and [configuration](configuration.md).
 
@@ -117,7 +117,7 @@ Shopping lists and templates also accept free items through `0017_shopping_free_
 
 ## Separate documentation guides
 
-The ten FR/EN guides share the existing MkDocs build and static server. `mkdocs.yml` assigns pages to guides; `scripts/documentation.py` supplies navigation, previous/next links and search indexes scoped to each guide and language. The language link opens the equivalent page; an explicit link returns to the directory. Existing source paths and URLs remain stable, with technical translations under `docs/en/`. No service, storage or business boundary changes.
+The eleven FR/EN guides share the existing MkDocs build and static server. `mkdocs.yml` assigns pages to guides; `scripts/documentation.py` supplies navigation, previous/next links and search indexes scoped to each guide and language. The language link opens the equivalent page; an explicit link returns to the directory. Existing source paths and URLs remain stable, with technical translations under `docs/en/`. No service, storage or business boundary changes.
 
 ## General settings
 
@@ -149,3 +149,7 @@ Bindings belong to `apps/life_ai`: `answers.py` validates message/application re
 ## Notes
 
 [ADR 012](decisions/012-editeur-notes.md) approves open-source Tiptap inside Notes. `/notes` uses the existing registries and controls; pages, revisions and images stay in PostgreSQL. No additional storage or service. [Guide](notes.md) · [API](notes-api.md).
+
+## Document vault
+
+`apps/vault` follows ADR 003/004/007/008/009: private tables in existing PostgreSQL, no new service, external store or boundary. Six tables hold folders, documents, bounded binary revisions, activity, temporary reservations and display preference. Vault-local disposable processes handle files without importing Life AI. Nine assistant capabilities expose metadata only; binary upload/content remain direct-user technical routes. Storage has no progression provider. [Guide](vault.md), [API](vault-api.md).

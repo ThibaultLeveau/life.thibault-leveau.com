@@ -1,3 +1,4 @@
+import { captureVault } from './capture-vault.mjs';
 import { captureTasks } from './capture-tasks.mjs';
 // Real screenshots of synthetic accounts. Run via scripts/capture-documentation.sh.
 import { captureTracking } from './capture-tracking.mjs';
@@ -72,6 +73,11 @@ try {
       await captureNotes({api, page, capture, t});
       await context.close(); continue;
     }
+    if (process.env.LIFE_DOCS_ONLY === 'vault') {
+      await captureVault({api, page, capture, t});
+      await context.close(); continue;
+    }
+    if (!process.env.LIFE_DOCS_ONLY) await captureVault({api, page, capture, t});
     if (process.env.LIFE_DOCS_ONLY === 'wealth') {
       await captureWealth({api, page, capture, t, today});
       await context.close(); continue;
