@@ -116,5 +116,9 @@
   "assistant_source_ready": "Ready to send",
   "assistant_table": "Message table — horizontal scrolling",
   "assistant_card_expand": "Expand card",
-  "assistant_card_collapse": "Collapse card"
+  "assistant_card_collapse": "Collapse card",
+  "assistant_idea_day": "Plan my day",
+  "assistant_idea_goals": "Review my goals",
+  "assistant_idea_meals": "Plan my meals",
+  "assistant_idea_memory": "Explore my memory"
 }

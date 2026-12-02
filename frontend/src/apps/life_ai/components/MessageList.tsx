@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { Icon } from "../../../shared/ui/Icon";
+import { ApplicationMark } from "../../../shared/ui/ApplicationMark";
 import type { ApplicationModule } from "../../../platform/applications/definition";
 import type { AnswerBlock, Message } from "../types";
 import { MessageSources } from "./Sources";
@@ -66,9 +66,10 @@ export function MessageList({
             className={`assistant-message is-${message.role}`}
           >
             {message.role === "assistant" && (
-              <span className="assistant-message-avatar">
-                <Icon name="sparkles" size={17} />
-              </span>
+              <div className="assistant-message-author" aria-hidden="true">
+                <ApplicationMark icon="sparkles" size={24} />
+                <span>Life AI</span>
+              </div>
             )}
             <div className="assistant-message-body">
               <span className="sr-only">
