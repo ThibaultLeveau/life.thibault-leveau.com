@@ -12,6 +12,7 @@ const appNames = {
   recipes: "Cuisine",
   life_ai: "Life AI",
   wealth: "Patrimoine",
+  notes: "Notes",
   vault: "Documents",
 };
 const sectionNav = (page: Page) =>
@@ -379,6 +380,7 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
           "okr",
           "recipes",
           "wealth",
+          "notes",
           "vault",
         ]) {
           await page
@@ -401,7 +403,9 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
             await expect(page.locator(".progression-settings")).toHaveCount(0);
           } else {
             await expect(
-              id === "wealth"
+              id === "notes"
+                ? page.locator(".notes-settings-form")
+                : id === "wealth"
                 ? page.locator(".wealth-types")
                 : page
                     .locator(".progression-settings input[type=checkbox]")

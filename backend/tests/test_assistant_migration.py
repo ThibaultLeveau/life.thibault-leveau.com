@@ -122,7 +122,7 @@ def test_assistant_migration_preserves_business_data_and_allows_empty_round_trip
     business_tables = [
         table
         for table in Base.metadata.sorted_tables
-        if not table.name.startswith(("assistant_", "wealth_", "vault_"))
+        if not table.name.startswith(("assistant_", "wealth_", "notes_", "vault_"))
         and table.name not in {"recipes_web_import_receipts", "application_preferences"}
     ]
     before = snapshot(engine, business_tables)

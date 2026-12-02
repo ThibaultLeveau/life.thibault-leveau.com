@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const applications = [
+  { path: "/notes", name: "Notes", document: "notes", current: "Toutes les notes" },
   {
     path: "/vault",
     name: "Documents",
@@ -58,6 +59,7 @@ test.beforeEach(async ({ page }) => {
     "recipes",
     "life_ai",
     "wealth",
+    "notes",
     "vault",
   ])
     expect(
@@ -135,7 +137,7 @@ async function navigationStyles(page: Page) {
 
 async function singleLineTopbar(page: Page) {
   const topbar = page.locator(".application-topbar");
-  if (["/ai", "/vault"].includes(new URL(page.url()).pathname)) {
+  if (["/ai", "/notes", "/vault"].includes(new URL(page.url()).pathname)) {
     await expect(page.locator(".progression-badge")).toHaveCount(0);
     expect((await topbar.boundingBox())!.height).toBeLessThanOrEqual(66);
     return;
@@ -393,7 +395,7 @@ test("topbar compacte : niveau 100, série longue et titres FR/EN accessibles", 
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       for (const app of applications.filter(
-        (item) => !["/ai", "/vault"].includes(item.path),
+        (item) => !["/ai", "/notes", "/vault"].includes(item.path),
       )) {
         await page.goto(app.path);
         await expect(page.locator(".progression-level-number")).toHaveText(

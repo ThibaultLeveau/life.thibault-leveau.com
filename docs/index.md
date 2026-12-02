@@ -72,6 +72,14 @@ Comptes, dettes, relevés et graphiques.
 
 <div markdown>
 
+[Notes](notes.md)
+
+Pages, rédaction par blocs, modèles et historique.
+
+</div>
+
+<div markdown>
+
 [Documents](vault.md)
 
 Coffre privé, dossiers, recherche, aperçus et versions.

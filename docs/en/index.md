@@ -72,6 +72,14 @@ Accounts, debts, balance reports and charts.
 
 <div markdown>
 
+[Notes](notes.md)
+
+Pages, block writing, templates and revision history.
+
+</div>
+
+<div markdown>
+
 [Documents](vault.md)
 
 Private vault, folders, search, previews and versions.

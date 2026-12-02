@@ -1,0 +1,21 @@
+{
+  "not_found": "Cette page est indisponible.",
+  "conflict": "Cette page a changé ailleurs. Votre brouillon ne l'a pas écrasée. Rechargez-la ou enregistrez votre brouillon dans une nouvelle page.",
+  "workspace_conflict": "Votre espace a changé. Actualisez-le avant de réessayer.",
+  "document": "Ce document contient un bloc invalide ou non pris en charge.",
+  "document_limit": "Une page peut contenir 200 000 caractères, 10 000 nœuds et 16 niveaux de profondeur.",
+  "page_limit": "Votre espace peut contenir 2 000 pages, archives comprises.",
+  "parent": "Choisissez une page active hors des descendants de cette page. La profondeur maximale est de 12 niveaux.",
+  "archived": "Restaurez cette page et ses parents avant de la modifier.",
+  "locked": "Déverrouillez cette page avant de modifier son contenu.",
+  "url": "Utilisez un lien https, http, mailto ou une page Notes de votre compte.",
+  "image": "Choisissez une image PNG, JPEG ou WebP valide, de 5 Mo et 16 millions de pixels maximum.",
+  "image_limit": "Vos images Notes ont atteint la limite de 100 Mo.",
+  "image_missing": "Une image de ce document est indisponible.",
+  "copy": "Copie de {title}",
+  "untitled": "Sans titre",
+  "revision_missing": "Cette version est indisponible.",
+  "tags": "Utilisez au maximum 12 étiquettes distinctes de 30 caractères chacune.",
+  "import": "Choisissez un document Markdown UTF-8 de 200 000 caractères maximum.",
+  "idempotency": "Cet identifiant de création a déjà été utilisé pour une autre page."
+}

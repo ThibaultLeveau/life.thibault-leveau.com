@@ -103,6 +103,11 @@ extra:
       en: Cooking Planner · Recipes and shopping
       chapters:
         - {file: recipes.md, fr: Guide recettes et courses, en: Recipes and shopping guide}
+    - id: notes
+      fr: Notes
+      en: Notes
+      chapters:
+        - {file: notes.md, fr: Guide Notes, en: Notes guide}
     - id: vault
       fr: Documents
       en: Documents
@@ -132,6 +137,7 @@ extra:
             - {file: sport-api.md, fr: API Sport, en: Sport API}
             - {file: tracking-api.md, fr: API Habitudes, en: Habit Tracker API}
             - {file: okr-api.md, fr: API Objectifs OKR, en: OKR Goals API}
+            - {file: notes-api.md, fr: API Notes, en: Notes API}
             - {file: vault-api.md, fr: API Documents, en: Documents API}
             - {file: wealth-api.md, fr: API Patrimoine, en: Wealth API}
             - {file: recipes-api.md, fr: API Recettes et courses, en: Recipes and shopping API}
@@ -161,3 +167,4 @@ extra:
             - {file: decisions/009-sources-assistant.md, fr: ADR 009 · Sources et dictée, en: ADR 009 · Sources and dictation}
             - {file: decisions/010-import-web-recettes.md, fr: ADR 010 · Import web Recettes, en: ADR 010 · Recipe web import}
             - {file: decisions/011-dashboard-life-ai.md, fr: ADR 011 · Dashboard et Life AI, en: ADR 011 · Dashboard and Life AI}
+            - {file: decisions/012-editeur-notes.md, fr: ADR 012 · Éditeur Notes, en: ADR 012 · Notes editor}

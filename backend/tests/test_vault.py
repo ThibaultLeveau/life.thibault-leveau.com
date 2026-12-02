@@ -328,7 +328,7 @@ def test_database_constraints_and_downgrade_loss_guard(vault, engine):
     with pytest.raises(RuntimeError, match="Vault data exists"), engine.begin() as conn:
         config = migration_config()
         config.attributes["connection"] = conn
-        command.downgrade(config, "0023_shopping_archives")
+        command.downgrade(config, "0024_notes")
     assert (
         vault.get(f"/api/v1/vault/documents/{doc['id']}/content").content
         == b"Private invoice for the aurora project"
@@ -339,7 +339,7 @@ def test_database_constraints_and_downgrade_loss_guard(vault, engine):
     with engine.begin() as conn:
         config = migration_config()
         config.attributes["connection"] = conn
-        command.downgrade(config, "0023_shopping_archives")
+        command.downgrade(config, "0024_notes")
         command.upgrade(config, "head")
     assert vault.get("/api/v1/vault/overview").json()["documents"] == 0
 

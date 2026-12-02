@@ -1,3 +1,4 @@
+import { application as notes } from "./notes/manifest";
 import { application as life_ai } from "./life_ai/manifest";
 import { application as tasks } from "./tasks/manifest";
 
@@ -21,5 +22,6 @@ export const applications = [
   recipes,
   life_ai,
   wealth,
+  notes,
   vault,
 ];

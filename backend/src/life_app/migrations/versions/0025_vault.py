@@ -3,8 +3,8 @@
 from alembic import op
 from sqlalchemy import text
 
-revision = "0024_vault"
-down_revision = "0023_shopping_archives"
+revision = "0025_vault"
+down_revision = "0024_notes"
 branch_labels = None
 depends_on = None
 
