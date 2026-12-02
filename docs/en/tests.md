@@ -117,6 +117,8 @@ HTTP tests cover progressive detail, parents, month boundaries/leap dates, risin
 
 `okr-tree.spec.ts` covers hierarchy, archived context, search, paginated branches, drafts and focus restoration. It also checks 188 × 58 px nodes, local horizontal keyboard/touch scrolling, the compact home list and kanban, preserved filters, API moves and 320 px/desktop layouts in FR/EN and light/dark/system themes. `LIFE_DOCS_ONLY=okr make docs-screenshots` regenerates only OKR screenshots using disposable accounts.
 
+The OKR branding review also checks the first objective’s viewport position, view and domain controls sharing one row, reuse of the blue target, indicator contrast in light/dark/system themes and readable fields/details with long text at 320 px. Measurements use Chromium and synthetic accounts; they do not replace testing the keyboard on a physical iOS/Android device.
+
 ## Recipes and shopping {#recettes-et-courses}
 
 HTTP tests cover bilingual/private ingredients, decimals/servings/unit combination, partial purchases, templates/copies/archive/conflicts/metrics/XP/SQL/migration guard. Browser flows cover UI/API, network failures, drafts, desktop/mobile shopping. Shared navigation covers language/theme parity. Restore compares six tables/immutable journal; smoke covers public routes, private API rejection, guides and OpenAPI.
@@ -199,3 +201,7 @@ Shared `navigation.spec.ts` and `progression.spec.ts` suites include Wealth alon
 `frontend/tests/assistant-layout.spec.ts` checks the welcome screen and conversation in FR/EN, light/dark/system themes, at 320 × 568, 390 × 844 and 1440 × 1000 px. It verifies the heading and suggestions remain visible without initial scrolling, the composer, 44 px targets, draft prefill without sending, and no horizontal page overflow. Touch flows cover four attachments, a long draft, a simulated viewport reduction to 360 px and missing provider configuration. Existing `assistant.spec.ts` coverage retains history, memory, tables, dictation, sources and draft protection.
 
 `LIFE_DOCS_ONLY=life-ai make docs-screenshots` regenerates desktop/mobile light and dark welcome screens and FR/EN Tasks cards on the usual disposable database. Card replies are simulated while their business data comes from the API; no paid provider call is made. These checks do not replace testing a physical iOS/Android keyboard.
+
+## Sport visual identity
+
+Sport visual polish (#131) uses the Sport mobile density matrix without loosening density thresholds: common logo, filtered card width, FR/EN and system/light/dark themes. The rest journey checks hiding the idle timer, focus return, the catalogue reminder and resuming training. `LIFE_DOCS_ONLY=sport make docs-screenshots` regenerates Sport captures on synthetic accounts, with multiple classic/HYROX programs and a dark 320 px screen.

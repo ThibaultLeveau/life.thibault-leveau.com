@@ -93,7 +93,7 @@ export function ObjectiveEditor({
       }}
     >
       <fieldset disabled={action.busy}>
-        <div className="okr-form-grid">
+        <div className="okr-form-grid okr-editor-context">
           <label>
             {tr("horizon")}
             <select
@@ -121,10 +121,13 @@ export function ObjectiveEditor({
             </select>
           </label>
         </div>
-        <aside className="okr-guidance">
-          <Icon name="flag" />
+        <details className="okr-guidance">
+          <summary>
+            <Icon name="flag" />
+            {tr("horizon_guidance")}
+          </summary>
           <p>{tr(`guide_${draft.horizon}`)}</p>
-        </aside>
+        </details>
         <p className="muted okr-small">{tr("required_hint")}</p>
         <label>
           {tr("title")} *

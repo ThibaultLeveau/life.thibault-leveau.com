@@ -549,3 +549,83 @@ test("OKR : contenu FR/EN, clair/sombre/système et 320 px", async ({
     }
   }
 });
+
+test("OKR : densité du trimestre et formulaires lisibles avec textes longs sur mobile", async ({
+  page,
+}, info) => {
+  await page.request.put("/api/v1/preferences", {
+    headers,
+    data: { locale: "fr", theme: "dark" },
+  });
+  const longTitle = "UnObjectifSansEspace".repeat(10);
+  const response = await page.request.post("/api/v1/okr/objectives", {
+    headers,
+    data: {
+      title: longTitle,
+      domain: "personal",
+      horizon: "ten_year",
+      why: "UneLongueExplication".repeat(50),
+    },
+  });
+  expect(response.ok()).toBeTruthy();
+  const objective: Objective = await response.json();
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/okr?tab=quarter");
+    await expect(page.locator(".okr-board")).toBeVisible();
+    expect((await page.locator(".okr-board").boundingBox())!.y).toBeLessThan(
+      320,
+    );
+    await noOverflow(page);
+    await page.goto("/okr");
+    await page
+      .getByRole("button", { name: `Ouvrir ${longTitle}`, exact: true })
+      .click();
+    const dialog = page.getByRole("dialog", { name: longTitle });
+    await expect(dialog).toBeVisible();
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBeTruthy();
+    await page.screenshot({
+      path: info.outputPath(`okr-detail-dark-${width}.png`),
+    });
+    await page.keyboard.press("Escape");
+    await page.goto(`/okr?edit=${objective.id}`);
+    await expect(page.getByLabel(/Votre objectif/)).toHaveValue(longTitle);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(
+      (await page.getByLabel(/Votre objectif/).boundingBox())!.y,
+    ).toBeLessThan(400);
+    const guidance = page.locator(".okr-guidance");
+    await expect(guidance.locator("p")).toBeHidden();
+    await guidance.locator("summary").click();
+    await expect(guidance.locator("p")).toBeVisible();
+    await guidance.locator("summary").click();
+    await noOverflow(page);
+    const fields = await page
+      .locator(".okr-editor input, .okr-editor select, .okr-editor textarea")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          font: parseFloat(getComputedStyle(node).fontSize),
+          height: node.getBoundingClientRect().height,
+        })),
+      );
+    expect(
+      fields.every((field) => field.font >= 16 && field.height >= 44),
+    ).toBeTruthy();
+    await page.getByLabel(/Votre objectif/).fill(`Brouillon mobile ${width}`);
+    await page.route("**/api/v1/okr/objectives/" + objective.id, (route) =>
+      route.request().method() === "PUT" ? route.abort() : route.continue(),
+    );
+    await page
+      .getByRole("button", { name: "Enregistrer", exact: true })
+      .click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByLabel(/Votre objectif/)).toHaveValue(
+      `Brouillon mobile ${width}`,
+    );
+    await page.unroute("**/api/v1/okr/objectives/" + objective.id);
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Annuler", exact: true }).click();
+  }
+});

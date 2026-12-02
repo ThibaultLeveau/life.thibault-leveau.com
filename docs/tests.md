@@ -141,6 +141,8 @@ La progression est couverte par `test_progression.py` (barèmes, niveaux, 180 qu
 
 `okr-tree.spec.ts` couvre les parentés, archives de contexte, recherche, branches paginées, brouillons et retour de focus. Il vérifie aussi les blocs de 188 × 58 px, le défilement horizontal local au clavier et par geste tactile, la liste compacte et le kanban d’accueil, les filtres conservés, les déplacements via API et les formats 320 px/bureau en FR/EN et clair/sombre/système. `LIFE_DOCS_ONLY=okr make docs-screenshots` régénère uniquement les captures OKR sur des comptes jetables.
 
+La revue de branding OKR vérifie aussi la position du premier objectif dans le viewport, les commandes de vue et de domaine sur une même ligne, la cible bleue réutilisée, le contraste des indicateurs en clair/sombre/système et la lisibilité des champs/détails avec textes longs à 320 px. Les mesures se font dans Chromium avec des comptes synthétiques ; elles ne remplacent pas un essai du clavier sur un appareil iOS/Android physique.
+
 ## Recettes et courses
 
 `test_recipes.py` couvre le catalogue FR/EN, ingrédients privés, décimaux/portions, cumul par unité, achats partiels, modèles, copie, archives, conflits, métriques/XP, contraintes SQL et garde de migration. `recipes.spec.ts` exerce les parcours interface/API, les erreurs réseau, les brouillons et le mode magasin sur ordinateur/mobile. Les parcours `navigation.spec.ts` incluent la parité du cadre partagé FR/EN et thèmes. Le test conteneur compare les six tables après restauration et vérifie le journal immuable ; le smoke test couvre routes HTML, API privée, documentation et OpenAPI.
@@ -221,3 +223,7 @@ Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Pat
 `frontend/tests/assistant-layout.spec.ts` contrôle l’accueil et la conversation en FR/EN, clair/sombre/système, à 320 × 568, 390 × 844 et 1440 × 1000 px. Il vérifie le titre et les suggestions visibles sans défilement initial, la saisie, les cibles de 44 px, le préremplissage sans envoi et l’absence de débordement horizontal. Les parcours tactiles couvrent quatre pièces jointes, un long brouillon, une réduction simulée du viewport à 360 px et une configuration fournisseur absente. La matrice existante `assistant.spec.ts` conserve historique, mémoire, tableaux, dictée, sources et protection des brouillons.
 
 `LIFE_DOCS_ONLY=life-ai make docs-screenshots` régénère l’accueil bureau/mobile clair et sombre et les cartes Tâches FR/EN sur la base jetable habituelle. Les réponses des cartes sont simulées, leurs données métier proviennent de l’API ; aucun appel fournisseur payant. Ces contrôles ne remplacent pas un essai sur un clavier physique iOS/Android.
+
+## Identité visuelle Sport
+
+La finition visuelle Sport (#131) réutilise la matrice de densité mobile Sport sans relâcher les seuils de densité : logo commun, largeur des cartes filtrées, FR/EN et thèmes système/clair/sombre. Le parcours de repos vérifie disparition du bandeau inactif, retour du focus, rappel depuis le catalogue et reprise. `LIFE_DOCS_ONLY=sport make docs-screenshots` régénère les captures Sport sur des comptes fictifs, avec plusieurs programmes classiques/HYROX et un écran sombre à 320 px.

@@ -4,6 +4,8 @@ Les programmes sont les modèles réutilisables (`Workout`), et les entraînemen
 
 Toutes les routes sont sous `/api/v1/sport`, avec session, propriétaire et activation Sport obligatoires. Les mutations utilisent l’origine autorisée et `X-CSRF-Token`, comme les [autres API](api.md). OpenAPI décrit les champs, bornes et réponses à `/api/docs`.
 
+La présentation compacte conserve les mêmes contrats : masquer le bandeau de repos terminé ne termine pas la séance et ne modifie pas `rest_until`. Les vues, tris, archives et réglages continuent à utiliser les routes ci-dessous.
+
 | Méthode | Route | Opération |
 | --- | --- | --- |
 | GET | `/kinds` | Types, champs, unités, limites et formules |

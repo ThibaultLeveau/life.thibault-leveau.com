@@ -4,6 +4,14 @@ Navigation shares its design with Tasks. The top bar contains the breadcrumb, mo
 
 Enable **Sport** in the [LifeOS library](applications.md), then open it. Sport shares your session, language and appearance. Its sidebar contains programs, training, exercises, body measurements, statistics, history and settings. On mobile, **Open navigation** exposes the same destinations; focus starts on **Close navigation**, and closing the menu returns focus to its trigger.
 
+## A consistent Sport identity
+
+The Sport logo from the Dashboard accompanies every section, with a smaller size on phones. Headings, cards and buttons use LifeOS surfaces and warm accent. Desktop program cards keep their column width even when a search returns only one card. Names precede counters, and exercise previews have clear separators. HYROX keeps its monochrome identity alongside the Sport brand.
+
+Mobile keeps search, creation and immediate actions visible, with secondary details in the existing menus. Charts take priority over explanations. System theme follows the device preference, alongside explicit light and dark modes.
+
+![Programs in dark mode at 320 px: Sport branding and compact actions.](../assets/screenshots/en/sport-programs-dark-mobile.png){ loading=lazy }
+
 ## Reading and acting on a phone
 
 Compact headings and controls leave room for the lists. **New / Create / Add** and the **List / Grid** icons stay visible. Search is immediately available; **Filters** expands sorting, archives and other criteria, with a count when secondary filters are active. Collapsing filters preserves their values. Each row’s **Actions** button opens named commands; Escape closes the dialog and returns focus to the trigger.
@@ -61,7 +69,7 @@ Creation and editing open a dedicated page. **All programs** or **Cancel** retur
 
 1. Enter the result in the visible fields for each set, then choose **Complete set** or press Enter in a field. Fields and units match the exercise type. A check mark and “x / y sets” indicate progress.
 2. Rest starts automatically. Set its duration in **Settings**, from 0 to 3,600 seconds; the default is 90. A changed duration applies to the next completed set.
-3. The recovery timer stays at the bottom while a training session is active, including when scrolling or switching Sport tabs. It uses a server deadline and remains correct after reload or returning from the background. **Skip rest** ends it. There is no system notification or audible alarm.
+3. The recovery timer stays at the bottom during rest, including when scrolling or switching Sport tabs. Once rest ends, it disappears from the training screen to free space. If a timer control had focus, focus moves to **Next set** (or the page heading when every set is recorded). Other sections keep a compact **Resume training** action; the program list uses its top banner without repeating it at the bottom. It uses a server deadline and remains correct after reload or returning from the background. **Skip rest** ends it. There is no system notification or audible alarm.
 4. Edit a completed set and choose **Correct set** to keep its original completion time without restarting rest. **Undo completion** removes its recorded result and stops rest while keeping the values on screen. **Discard entry** restores saved or suggested values.
 5. **Finish training session** is available even if fatigue prevents you from completing every set, including when none has been confirmed. Confirmation explains that unconfirmed sets will be saved with **0 reps**, or zero for their other measurements (weight, assistance, duration, distance, calories). Confirmed results and timestamps are preserved and rest ends. History labels zero-filled sets **Not performed**. You can add notes. **Cancel training session** preserves only confirmed sets in history and excludes the session from statistics and scoring.
 

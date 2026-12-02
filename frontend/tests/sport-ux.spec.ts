@@ -425,9 +425,13 @@ test("Sport UX : focus de série, brouillon normalisé, repos ajustable et bilan
   ).toBeVisible();
   await page.getByRole("button", { name: "Passer le repos" }).click();
   await expect(page.locator(".sport-rest")).toHaveClass(/is-ready/);
-  expect(
-    (await page.locator(".sport-rest").boundingBox())!.height,
-  ).toBeLessThan(65);
+  await expect(page.locator(".sport-rest")).toBeHidden();
+  await expect(page.getByRole("button", { name: /Prochaine série/ })).toBeFocused();
+  await tab(page, "Exercices");
+  await expect(page.locator(".sport-rest")).toBeVisible();
+  expect((await page.locator(".sport-rest").boundingBox())!.height).toBeLessThan(65);
+  await page.getByRole("button", { name: "Reprendre la séance", exact: true }).click();
+  await expect(page.locator(".sport-rest")).toBeHidden();
   await page.getByRole("button", { name: /Prochaine série/ }).click();
   await expect(
     page.locator(".sport-set").nth(1).locator("input").first(),

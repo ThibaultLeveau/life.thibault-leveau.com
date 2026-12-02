@@ -203,17 +203,21 @@ export function ObjectiveTree({
             <div className="okr-tree-actions">
               <button
                 className="secondary-button"
+                title={tr("tree_collapse_all")}
                 disabled={!hasExpanded}
                 onClick={() => setCollapsed(new Set(tree.children.keys()))}
               >
-                {tr("tree_collapse_all")}
+                <Icon name="up" size={16} />
+                <span>{tr("tree_collapse_all")}</span>
               </button>
               <button
                 className="secondary-button"
+                title={tr("tree_expand_all")}
                 disabled={!hasCollapsed}
                 onClick={() => setCollapsed(new Set())}
               >
-                {tr("tree_expand_all")}
+                <Icon name="down" size={16} />
+                <span>{tr("tree_expand_all")}</span>
               </button>
             </div>
           </div>
