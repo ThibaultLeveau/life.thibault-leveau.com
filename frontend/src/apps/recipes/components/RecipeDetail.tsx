@@ -7,6 +7,7 @@ import { number, tr, unitLabel } from "../i18n";
 import type { Recipe, ShoppingList } from "../types";
 import { History, LoadState, useDraft, type DraftProps } from "./common";
 import { ImportDialog } from "./ImportDialog";
+import { ListActions } from "./ListActions";
 
 export function RecipeDetail({
   recipe,
@@ -44,6 +45,7 @@ export function RecipeDetail({
       <div className="recipes-actions recipes-detail-actions">
         <button
           className="primary-button"
+          aria-label={tr("add_to_list")}
           disabled={
             action.busy ||
             !!recipe.archived_at ||
@@ -55,31 +57,53 @@ export function RecipeDetail({
           onClick={() => setImporting(true)}
         >
           <Icon name="cart" />
-          {tr("add_to_list")}
+          <span className="recipes-action-wide">{tr("add_to_list")}</span>
+          <span className="recipes-action-short" aria-hidden="true">
+            {tr("add_to_list_short")}
+          </span>
         </button>
         {!recipe.archived_at && (
           <button
-            className="secondary-button"
+            className="secondary-button recipes-edit-button"
+            aria-label={tr("edit")}
+            title={tr("edit")}
             disabled={action.busy}
             onClick={onEdit}
           >
             <Icon name="edit" />
-            {tr("edit")}
+            <span>{tr("edit")}</span>
           </button>
         )}
-        <button
-          className="secondary-button"
-          disabled={action.busy}
-          onClick={() =>
-            void action.run(
-              () => recipesApi.archiveRecipe(recipe, !recipe.archived_at),
-              onChanged,
-            )
-          }
-        >
-          <Icon name={recipe.archived_at ? "restore" : "archive"} />
-          {tr(recipe.archived_at ? "restore" : "archive")}
-        </button>
+        {recipe.archived_at ? (
+          <button
+            className="secondary-button"
+            disabled={action.busy}
+            onClick={() =>
+              void action.run(
+                () => recipesApi.archiveRecipe(recipe, false),
+                onChanged,
+              )
+            }
+          >
+            <Icon name="restore" />
+            {tr("restore")}
+          </button>
+        ) : (
+          <ListActions>
+            <button
+              disabled={action.busy}
+              onClick={() =>
+                void action.run(
+                  () => recipesApi.archiveRecipe(recipe, true),
+                  onChanged,
+                )
+              }
+            >
+              <Icon name="archive" />
+              {tr("archive")}
+            </button>
+          </ListActions>
+        )}
       </div>
       <ErrorMessage message={action.error} />
       <div className="recipes-detail-grid">
@@ -99,9 +123,11 @@ export function RecipeDetail({
               onChange={(e) => setServings(e.target.value)}
             />
           </label>
-          <p className="muted recipes-small">
-            {tr("base_servings", { count: recipe.base_servings })}.{" "}
-            {tr("portions_hint")}
+          <p
+            className="muted recipes-small recipes-portions-hint"
+            title={tr("portions_hint")}
+          >
+            {tr("portions_compact", { count: recipe.base_servings })}
           </p>
           <LoadState {...preview} />
           <ul className="recipes-ingredient-list">

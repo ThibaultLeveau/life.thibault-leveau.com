@@ -3,7 +3,7 @@ import { useApiAction } from "../../../platform/useApiResource";
 import { ErrorMessage } from "../../../shared/ui/Dialog";
 import { Icon } from "../../../shared/ui/Icon";
 import { recipesApi } from "../api";
-import { tr, unitLabel } from "../i18n";
+import { quantityInput, tr, unitLabel } from "../i18n";
 import { itemInput, type Item, type Recipe } from "../types";
 import { PreparationEditor } from "./PreparationEditor";
 import { IngredientPicker } from "./IngredientPicker";
@@ -24,7 +24,12 @@ export function RecipeEditor({
     [servings, setServings] = useState(String(existing?.base_servings ?? 2)),
     [instructions, setInstructions] = useState(existing?.instructions ?? ""),
     [sections, setSections] = useState(existing?.sections ?? []),
-    [items, setItems] = useState<Item[]>(existing?.items ?? []);
+    [items, setItems] = useState<Item[]>(() =>
+      (existing?.items ?? []).map((item) => ({
+        ...item,
+        quantity: quantityInput(item.quantity),
+      })),
+    );
   const [pickerKey, setPickerKey] = useState(0),
     [dirty, setDirty] = useState(false),
     [pickerDirty, setPickerDirty] = useState(false),
@@ -114,7 +119,7 @@ export function RecipeEditor({
                   }}
                 />
               </label>
-              <span>{unitLabel(item.unit)}</span>
+              <span className="recipes-draft-unit">{unitLabel(item.unit)}</span>
               <button
                 className="icon-button"
                 type="button"
@@ -169,7 +174,12 @@ export function RecipeEditor({
                   setServings(String(fresh.base_servings));
                   setInstructions(fresh.instructions);
                   setSections(fresh.sections);
-                  setItems(fresh.items);
+                  setItems(
+                    fresh.items.map((item) => ({
+                      ...item,
+                      quantity: quantityInput(item.quantity),
+                    })),
+                  );
                   setDirty(false);
                   setPickerKey((key) => key + 1);
                 },

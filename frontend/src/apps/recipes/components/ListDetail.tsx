@@ -3,7 +3,7 @@ import { useApiAction } from "../../../platform/useApiResource";
 import { ErrorMessage } from "../../../shared/ui/Dialog";
 import { Icon } from "../../../shared/ui/Icon";
 import { recipesApi } from "../api";
-import { dateLabel, number, tr, unitLabel } from "../i18n";
+import { dateLabel, number, quantityInput, tr, unitLabel } from "../i18n";
 import {
   itemInput,
   type ShoppingItem,
@@ -173,7 +173,7 @@ export function ListDetail({
                 )
                   return;
                 setEditing(item.id);
-                setAmount(item.quantity);
+                setAmount(quantityInput(item.quantity));
               }}
             >
               <Icon name="edit" />
@@ -261,20 +261,28 @@ export function ListDetail({
             role="group"
           >
             <button
+              aria-label={tr("prepare")}
               aria-pressed={!shop}
               disabled={busy}
               onClick={() => shop && onShop(false)}
             >
               <Icon name="edit" />
-              {tr("prepare")}
+              <span className="recipes-action-wide">{tr("prepare")}</span>
+              <span className="recipes-action-short" aria-hidden="true">
+                {tr("prepare_short")}
+              </span>
             </button>
             <button
+              aria-label={tr("shop")}
               aria-pressed={shop}
               disabled={busy}
               onClick={() => !shop && onShop(true)}
             >
               <Icon name="cart" />
-              {tr("shop")}
+              <span className="recipes-action-wide">{tr("shop")}</span>
+              <span className="recipes-action-short" aria-hidden="true">
+                {tr("shop_short")}
+              </span>
             </button>
           </div>
         ) : (

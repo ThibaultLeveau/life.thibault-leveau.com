@@ -5,8 +5,8 @@
   "lists": "Shopping lists",
   "templates": "My templates",
   "archives": "Archives",
-  "recipes_subtitle": "Your favourite ideas, in the right quantities. Cook for two… or for the whole table.",
-  "lists_subtitle": "Everything you need: recipes, everyday essentials and purchases to check off as you shop.",
+  "recipes_subtitle": "Your recipes, your way. The right quantities for every table.",
+  "lists_subtitle": "Plan your shopping, then check items off as you go.",
   "templates_subtitle": "Weekly essentials, ready to become your next shopping list.",
   "archives_subtitle": "Your recipes, lists and templates are preserved. Restore them whenever you need them.",
   "new_recipe": "New recipe",
@@ -236,5 +236,15 @@
   "finish_archive_hint": "Finishing moves this list to your archives.",
   "finish_remaining_hint": "Check every item to finish and archive this list.",
   "updated_on": "Updated {{date}}",
-  "stack_help": "How quantities add up"
+  "stack_help": "How quantities add up",
+  "create_short": "New",
+  "import_short": "Import",
+  "add_to_list_short": "Add to a list",
+  "quests_title": "Your kitchen achievements",
+  "result_count_one": "{{count}} result",
+  "result_count_other": "{{count}} results",
+  "portions_compact": "Base: {{count}} people · quantities adjusted, recipe unchanged.",
+  "prepare_short": "Prepare",
+  "shop_short": "Shop",
+  "create_template_short": "New"
 }

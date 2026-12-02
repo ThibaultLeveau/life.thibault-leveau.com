@@ -6,13 +6,25 @@
 
 Enable **Cooking Planner** in the LifeOS library and open `/recipes`. It uses your shared session, language, theme and navigation. It starts disabled; disabling it preserves every record, date and reward.
 
+## A kitchen that feels like yours
+
+The shared Cooking Planner logo identifies your recipe book, shopping lists, templates and archives. Cards put the name first, followed by servings or status and the number of items. Search stays directly accessible. On phones, the introduction stays compact: **New** and **Import** open a new recipe and web import. Full titles remain readable; preparation previews are shortened in the recipe book and complete in the detail view.
+
+Recipe details give ingredients and instructions more room: **Add to a list** adds to a list, the pencil opens editing and **Actions (…) → Archive** stores the recipe. In shopping lists, **Prepare** and **Shop** switch modes. Touch targets stay at least 44 px. **Your kitchen achievements** expands below the catalogue; progress also remains available through the shared badge.
+
+![The desktop recipe book with the shared logo and recipe cards.](../assets/screenshots/en/recipes-catalogue.png){ loading=lazy }
+
+![The compact recipe book at 320 px.](../assets/screenshots/en/recipes-catalogue-mobile.png){ loading=lazy }
+
+More views: [mobile recipe](../assets/screenshots/en/recipes-detail-mobile.png), [mobile editor](../assets/screenshots/en/recipes-editor-mobile.png), [dark theme](../assets/screenshots/en/recipes-catalogue-dark.png), [mobile web import](../assets/screenshots/en/recipes-web-import-mobile.png).
+
 ## Save and scale a recipe
 
 Choose **My recipes → New recipe**. Enter a name, the original serving count, ingredient quantities and units, then the method. Add each ingredient before saving; **Cancel** inside the ingredient picker clears just that pending addition.
 
 Open a saved recipe and change **Servings** to scale its quantities without changing the original. For example, 125.1 g for two becomes 187.65 g for three. Shopping imports use the same server calculation. Item quantities may be fractional, such as half a lemon; pieces are not automatically rounded up.
 
-**Edit** changes the reference recipe. In the editor, the serving count describes the quantities you enter; use the detail view for proportional scaling. At least one ingredient is required. **Archive** preserves the recipe and its history; **Restore** makes it available again.
+**Edit** changes the reference recipe. In the editor, the serving count describes the quantities you enter; use the detail view for proportional scaling. At least one ingredient is required. **Actions (…) → Archive** preserves the recipe and its history; **Restore** makes it available again.
 
 ![Recipe: adjust servings, then add ingredients to a list.](../assets/screenshots/en/recipes-detail.png){ loading=lazy }
 

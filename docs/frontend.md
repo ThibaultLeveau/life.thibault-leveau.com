@@ -132,3 +132,7 @@ Les traductions de conversation restent dans `apps/life_ai/locales`, les libell�
 ## Identité du store
 
 `shared/ui/ApplicationMark.tsx` dessine les icônes de marque selon la clé `icon` du catalogue existant, avec repli générique pour une clé inconnue. Ce composant ne contient ni nom, ni description, ni route. Les icônes d’action restent dans `Icon`. Les tokens de couleur des marques sont dans `shared/styles/application-mark.css`, les styles de contenu du store dans `pages/library.css`. Les titres et descriptions restent fournis par les manifestes backend. Recherche et filtre de bibliothèque sont transitoires ; toutes les activations utilisent l’API commune.
+
+## Présentation Cuisine
+
+Le contenu Cuisine réutilise `ApplicationMark` pour son identité et les tokens `--ui-*`. Les styles restent dans `apps/recipes/styles.css` et ne modifient pas la navigation commune. Les en-têtes mobiles limitent les textes d’introduction ; les commandes raccourcies conservent leur nom accessible complet. Les cartes bornent seulement les extraits, jamais les titres. L’archivage des recettes utilise le menu accessible déjà employé par les listes. Aucun contrat API, stockage ou schéma ne change.
