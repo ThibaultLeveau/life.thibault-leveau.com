@@ -348,6 +348,24 @@ for (const locale of ["fr", "en"])
       await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
       await page.goto("/wealth");
       await expect(page.locator(".wealth-hero")).toBeVisible();
+      await expect(
+        page.locator('.wealth-brand-heading [data-mark="wallet"]'),
+      ).toBeVisible();
+      expect(
+        (await page.locator(".wealth-evolution").boundingBox())!.y,
+      ).toBeLessThan(660);
+      await expect(page.locator(".wealth-allocation-bar")).toBeVisible();
+      await expect(page.locator(".wealth-donut")).toBeHidden();
+      await expect
+        .poll(() =>
+          page.locator(".wealth-line-chart").evaluate((element) => {
+            const svg = element as SVGSVGElement;
+            return Math.abs(
+              svg.viewBox.baseVal.width - svg.getBoundingClientRect().width,
+            );
+          }),
+        )
+        .toBeLessThan(1);
       const badge = page.locator(".progression-badge");
       await badge.focus();
       await page.keyboard.press("Enter");
@@ -372,8 +390,156 @@ for (const locale of ["fr", "en"])
         `/documentation/${locale === "en" ? "en/" : ""}wealth/`,
       );
       await page.goto("/wealth?view=entry");
-      await expect(page.getByTestId("wealth-entry-row").first()).toBeVisible();
+      const firstRow = page.getByTestId("wealth-entry-row").first();
+      await expect(firstRow).toBeVisible();
+      expect((await firstRow.boundingBox())!.y).toBeLessThan(460);
+      const amountField = firstRow.locator(".wealth-amount-field input");
+      const nameField = firstRow.locator("input").first();
+      const typeField = firstRow.locator("select");
+      expect((await nameField.boundingBox())!.y).toBeLessThan(
+        (await typeField.boundingBox())!.y,
+      );
+      expect((await typeField.boundingBox())!.y).toBe(
+        (await amountField.boundingBox())!.y,
+      );
+      expect(
+        (await amountField.boundingBox())!.y +
+          (await amountField.boundingBox())!.height,
+      ).toBeLessThan(700);
+      const controls = await page
+        .locator(
+          ".wealth-content button:visible, .wealth-content input:visible, .wealth-content select:visible",
+        )
+        .evaluateAll((elements) =>
+          elements.map((e) => e.getBoundingClientRect().height),
+        );
+      expect(controls.every((height) => height >= 44)).toBe(true);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(320);
     });
+
+test("responsive overview keeps readable charts, report selection and contained tables", async ({
+  page,
+}) => {
+  await auth.request.put("/api/v1/preferences", {
+    headers,
+    data: { locale: "fr", theme: "light" },
+  });
+  const data = await state();
+  await page.goto("/wealth");
+  for (const width of [390, 800, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator(".wealth-hero")).toBeVisible();
+    await expect
+      .poll(() =>
+        page.locator(".wealth-line-chart").evaluate((element) => {
+          const svg = element as SVGSVGElement;
+          return Math.abs(
+            svg.viewBox.baseVal.width - svg.getBoundingClientRect().width,
+          );
+        }),
+      )
+      .toBeLessThan(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    const chartText = await page
+      .locator(".wealth-line-chart text")
+      .first()
+      .evaluate((element) => {
+        const text = element as SVGGraphicsElement;
+        return (
+          parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM()!.a
+        );
+      });
+    expect(chartText).toBeGreaterThanOrEqual(11.9);
+  }
+  await page.getByLabel("Période", { exact: true }).selectOption("quarter");
+  await expect(page.locator(".wealth-line-chart circle")).toHaveCount(1);
+  await page.getByLabel("Période", { exact: true }).selectOption("all");
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page
+    .getByLabel("Relevé sélectionné", { exact: true })
+    .selectOption(data.history[0].id);
+  await expect(page.locator(".wealth-hero h2")).toContainText(/8\s800,00/);
+  await expect(
+    page.locator(".wealth-balance-row").filter({ hasText: "Prêt vélo" }),
+  ).toContainText("1 200,00".replace(/ /g, "\u202f"));
+  await page.locator(".wealth-data-table summary").focus();
+  await page.keyboard.press("Enter");
+  const table = page.getByRole("region", {
+    name: "Voir les valeurs du graphique",
+  });
+  await expect(table).toBeVisible();
+  await table.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => table.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await page.goto("/wealth?view=history");
+  await page.locator(".wealth-history-row").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".wealth-history-row").first()).toBeFocused();
+});
+
+test("large balances, long names and negative net worth stay inside the mobile layout", async ({
+  page,
+}) => {
+  const data = await state();
+  const latest = data.history.at(-1);
+  const result = await auth.request.get(`/api/v1/wealth/reports/${latest.id}`);
+  const report = await result.json();
+  const totals = {
+    assets_cents: 10000000000000,
+    debts_cents: 20000000000000,
+    savings_cents: 10000000000000,
+    net_cents: -10000000000000,
+  };
+  await page.route("**/api/v1/wealth/state", (route) =>
+    route.fulfill({ json: { ...data, history: [{ ...latest, ...totals }] } }),
+  );
+  await page.route(`**/api/v1/wealth/reports/${latest.id}`, (route) =>
+    route.fulfill({
+      json: {
+        ...report,
+        ...totals,
+        entries: report.entries.map((entry: Record<string, unknown>) => ({
+          ...entry,
+          name: "Compte immobilier et placements pour les projets à très long terme".repeat(
+            2,
+          ),
+          balance_cents: 10000000000000,
+        })),
+      },
+    }),
+  );
+  for (const locale of ["fr", "en"]) {
+    await auth.request.put("/api/v1/preferences", {
+      headers,
+      data: { locale },
+    });
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto("/wealth");
+    await expect(page.locator(".wealth-balance-row").first()).toBeVisible();
+    await expect(page.locator(".wealth-hero h2")).toContainText("-");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
+    const outliers = await page
+      .locator(".wealth-hero, .wealth-metrics, .wealth-balance-row")
+      .evaluateAll((elements) =>
+        elements
+          .filter((element) => element.scrollWidth > element.clientWidth + 1)
+          .map((element) => element.className),
+      );
+    expect(outliers).toEqual([]);
+  }
+});

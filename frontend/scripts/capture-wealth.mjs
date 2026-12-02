@@ -21,10 +21,12 @@ export async function captureWealth({ api, page, capture, t, today }) {
   await page.setViewportSize({width:1360,height:1000});
   await capture('wealth-overview','/wealth');
   await capture('wealth-entry','/wealth?view=entry');
+  await capture('wealth-history','/wealth?view=history');
   await capture('wealth-settings','/settings?application=wealth');
   await capture('wealth-quests','/tracking?tab=achievements&application=wealth');
   await page.setViewportSize({width:320,height:844});
   await capture('wealth-entry-mobile','/wealth?view=entry');
+  await capture('wealth-overview-mobile','/wealth');
   await page.setViewportSize({width:1360,height:920});
   // Real API report in a synthetic conversation receipt; no paid model call.
   const conversation = await api('POST', '/assistant/conversations', { title: t('Mon relevé Patrimoine', 'My Wealth report') });

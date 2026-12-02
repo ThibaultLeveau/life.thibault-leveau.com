@@ -221,20 +221,20 @@ export function EntryEditor({
           <button
             type="button"
             className="secondary-button"
+            aria-label={tr("manage_types")}
             disabled={busy}
             onClick={() => setTypesOpen(true)}
           >
             <Icon name="settings" />
-            {tr("manage_types")}
+            <span className="wealth-types-label">{tr("manage_types")}</span>
+            <span className="wealth-types-short" aria-hidden="true">
+              {tr("types_short")}
+            </span>
           </button>
         </div>
         {state.history.some((r) => r.as_of === date) && (
           <p className="wealth-info">{tr("same_date")}</p>
         )}
-        <p className="wealth-info">
-          <Icon name="info" />
-          {tr("estimates_hint")}
-        </p>
         <LoadState {...projection} />
         <ErrorMessage message={error || action.error} />
         {action.error && (
@@ -252,6 +252,18 @@ export function EntryEditor({
                 <h2>{tr(kind === "account" ? "accounts" : "debts")}</h2>
                 <span>{rows.filter((r) => r.kind === kind).length}</span>
               </header>
+              {kind === "debt" &&
+                rows.some((row) =>
+                  state.types.some(
+                    (type) =>
+                      type.id === row.type_id && type.category === "monthly",
+                  ),
+                ) && (
+                  <p className="wealth-info">
+                    <Icon name="info" />
+                    {tr("estimates_hint")}
+                  </p>
+                )}
               {rows
                 .filter((r) => r.kind === kind)
                 .map((row) => {
