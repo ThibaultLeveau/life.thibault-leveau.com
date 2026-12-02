@@ -139,15 +139,18 @@ test("write, format, slash commands, table, undo and persist across reload", asy
   await page.keyboard.press("Control+s");
   await expect(page.locator(".notes-save-status")).toHaveText("Enregistré");
   // Server JSONB normalizes key order: autosave must preserve the cursor and undo stack.
-  await page.locator(".notes-prose > p").first().evaluate((paragraph) => {
-    (paragraph.closest("[contenteditable]") as HTMLElement).focus();
-    const range = window.document.createRange();
-    range.setStart(paragraph.firstChild!, 4);
-    range.collapse(true);
-    const selection = window.getSelection()!;
-    selection.removeAllRanges();
-    selection.addRange(range);
-  });
+  await page
+    .locator(".notes-prose > p")
+    .first()
+    .evaluate((paragraph) => {
+      (paragraph.closest("[contenteditable]") as HTMLElement).focus();
+      const range = window.document.createRange();
+      range.setStart(paragraph.firstChild!, 4);
+      range.collapse(true);
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+    });
   await page.keyboard.type("Avant ");
   await expect(page.locator(".notes-save-status")).toHaveText("Enregistré");
   await page.keyboard.type("encore ");
@@ -168,10 +171,24 @@ test("nested organization, appearance, favorites, search and reversible archive"
   const uniqueText = `Un carnet lie a son projet. ${crypto.randomUUID()}`;
   const parent = await create("Projet atelier");
   await page.goto(`/notes?page=${parent.id}`);
+  let releaseCreation!: () => void;
+  const creationGate = new Promise<void>((resolve) => {
+    releaseCreation = resolve;
+  });
+  await page.route("**/api/v1/notes/pages", async (route) => {
+    if (route.request().method() === "POST") await creationGate;
+    await route.continue();
+  });
   await page
     .locator("main")
     .getByRole("button", { name: "Ajouter une sous-page", exact: true })
     .click();
+  await expect(
+    page.getByLabel("Titre de la page", { exact: true }),
+  ).toBeDisabled();
+  releaseCreation();
+  await expect(page).not.toHaveURL(new RegExp(`page=${parent.id}`));
+  await page.unroute("**/api/v1/notes/pages");
   await page
     .getByLabel("Titre de la page", { exact: true })
     .fill("Sources du projet");
@@ -237,6 +254,23 @@ test("nested organization, appearance, favorites, search and reversible archive"
   await expect(page.locator(".notes-prose")).toContainText(
     "Un carnet lie a son projet.",
   );
+  await page
+    .getByRole("button", { name: "Actions de la page", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Verrouiller la rédaction", exact: true })
+    .click();
+  await expect.poll(async () => (await read(childId)).locked).toBe(true);
+  await page
+    .getByRole("button", { name: "Déverrouiller la rédaction", exact: true })
+    .click();
+  await page
+    .getByLabel("Titre de la page", { exact: true })
+    .fill("Écriture après déverrouillage");
+  await expect
+    .poll(async () => (await read(childId)).title)
+    .toBe("Écriture après déverrouillage");
+  await expect(page.locator(".notes-save-error")).toHaveCount(0);
 });
 
 test("conflict preserves draft, recovery copy and append-only history restore", async ({

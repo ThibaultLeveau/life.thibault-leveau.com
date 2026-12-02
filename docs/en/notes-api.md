@@ -24,7 +24,7 @@ Every route below is prefixed by `/api/v1/notes`. All require a session and pers
 
 ## Fields and documents
 
-`title`: 200 characters; `icon`: 16; `cover`: `none`, `sage`, `ocean`, `clay`, `lavender`, `ink`; `tags`: twelve distinct strings of thirty characters; `favorite`, `is_template`, `locked`, `full_width`: booleans; `font`: `sans`, `serif`, `mono`; `content`: the document below. Empty titles are valid and display as “Untitled”.
+`title`: 200 characters; `icon`: 16; `cover`: `none`, `sage`, `ocean`, `clay`, `lavender`, `ink`; `tags`: twelve distinct strings of thirty characters; `favorite`, `is_template`, `locked`, `full_width`: booleans; `font`: `sans`, `serif`, `mono`; `content`: the document below. Empty titles are valid and display as “Untitled”. When creating or importing, omitted `font` and `full_width` use account preferences; explicit values override them. A save with `locked:false` may unlock and edit the writing atomically.
 
 Documents are bounded Tiptap JSON trees, never HTML. A `doc` root contains at least one block. Blocks: `paragraph`, `heading` (levels 1–3), `bulletList`, `orderedList`, `taskList`, `blockquote`, `codeBlock`, `horizontalRule`, `table`, `details`, `callout`, `image`. Lists contain `listItem`/`taskItem`; tables contain `tableRow` and `tableCell`/`tableHeader`; toggles contain `detailsSummary` and `detailsContent`. Inline content uses `text` and `hardBreak`, with `bold`, `italic`, `underline`, `strike`, `code`, `highlight` and `link` marks.
 

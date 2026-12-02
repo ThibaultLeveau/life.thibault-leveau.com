@@ -16,6 +16,7 @@ import { RichEditor } from "./RichEditor";
 
 interface Props {
   id: string;
+  navigationBusy: boolean;
   state: NotesState;
   onSaved: (page: NotePage) => void;
   onReload: () => void;
@@ -57,6 +58,7 @@ export function NoteScreen(props: Props) {
 }
 function NoteContent({
   initial,
+  navigationBusy,
   state,
   onSaved,
   onReload,
@@ -83,8 +85,8 @@ function NoteContent({
   const actionPending = useRef(false);
   const page = note.base.current,
     fields = note.draft,
-    busy = saving || actionBusy || uploadBusy;
-  const readOnly = page.effective_archived || fields.locked;
+    busy = saving || actionBusy || uploadBusy || navigationBusy;
+  const readOnly = page.effective_archived || fields.locked || navigationBusy;
   const flush = useCallback(async () => {
     if (uploadBusy || actionPending.current) return null;
     const page = await note.flush();
@@ -360,7 +362,7 @@ function NoteContent({
             maxLength={200}
             value={fields.title}
             readOnly={readOnly}
-            disabled={actionBusy}
+            disabled={actionBusy || navigationBusy}
             onChange={(e) => note.change({ title: e.target.value })}
           />
           <div className="notes-page-meta">

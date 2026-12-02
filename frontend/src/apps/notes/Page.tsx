@@ -365,6 +365,7 @@ export function Page() {
               <NoteScreen
                 key={route.page}
                 id={route.page}
+                navigationBusy={creating}
                 state={state}
                 onSaved={saved}
                 onReload={() => void refresh()}

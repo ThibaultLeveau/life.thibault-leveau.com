@@ -160,7 +160,10 @@ def test_idempotent_creation_duplicate_backlinks_and_lock(client):
         {**payload, "content": doc("Lost"), "expected_version": locked["version"]},
         409,
     )
-    assert save(client, locked, favorite=True)["favorite"]
+    starred = save(client, locked, favorite=True)
+    assert starred["favorite"]
+    unlocked = save(client, starred, locked=False, content=doc("Writing immediately after unlock"))
+    assert not unlocked["locked"] and unlocked["content"] == doc("Writing immediately after unlock")
     body = {"id": str(uuid4()), "title": "Retry"}
     one = request(client, "POST", "/pages", body, 201)
     assert request(client, "POST", "/pages", body, 201) == one
@@ -412,3 +415,20 @@ def test_notes_migration_roundtrip_and_loss_guard(engine, app):
         with engine.begin() as conn:
             conn.execute(text("TRUNCATE notes_workspaces, notes_pages, notes_images CASCADE"))
         migrate("upgrade", "head")
+
+
+def test_new_page_defaults_and_import_follow_workspace_preferences(client):
+    request(
+        client,
+        "PUT",
+        "/preferences",
+        {"expected_version": 0, "font": "serif", "full_width": True, "sort": "title"},
+    )
+    page = create(client)
+    assert page["font"] == "serif" and page["full_width"]
+    explicit = create(client, font="mono", full_width=False)
+    assert explicit["font"] == "mono" and not explicit["full_width"]
+    imported = request(
+        client, "POST", "/import", {"id": str(uuid4()), "markdown": "A thought"}, 201
+    )
+    assert imported["font"] == "serif" and imported["full_width"]

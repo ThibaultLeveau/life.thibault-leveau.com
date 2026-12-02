@@ -242,7 +242,13 @@ def create_page(db, user, payload):
         )
         + 1
     )
-    page = m.Page(**payload.model_dump(), owner_id=user.id, request_hash=hashed, position=position)
+    values = payload.model_dump()
+    workspace = db.get(m.Workspace, user.id)
+    preferences = s.Preferences.model_validate(workspace.preferences if workspace else {})
+    for key in ("font", "full_width"):
+        if key not in payload.model_fields_set:
+            values[key] = getattr(preferences, key)
+    page = m.Page(**values, owner_id=user.id, request_hash=hashed, position=position)
     db.add(page)
     db.flush()
     return record(db, user, page, "created", initial=True)
@@ -253,8 +259,12 @@ def save_page(db, user, id, payload):
     check_version(page, payload.expected_version)
     check_active(db, user, page)
     values = payload.model_dump(exclude={"expected_version"})
-    if page.locked and any(
-        values[k] != getattr(page, k) for k in ("content", "title", "icon", "cover", "tags")
+    if (
+        page.locked
+        and payload.locked
+        and any(
+            values[k] != getattr(page, k) for k in ("content", "title", "icon", "cover", "tags")
+        )
     ):
         error("locked", 409)
     if values == snapshot(page):

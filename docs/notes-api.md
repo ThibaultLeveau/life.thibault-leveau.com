@@ -24,7 +24,7 @@ Toutes les routes ci-dessous sont préfixées par `/api/v1/notes`. Elles exigent
 
 ## Champs et documents
 
-`title` : 200 caractères ; `icon` : 16 caractères ; `cover` : `none`, `sage`, `ocean`, `clay`, `lavender`, `ink` ; `tags` : douze chaînes distinctes de trente caractères ; `favorite`, `is_template`, `locked`, `full_width` : booléens ; `font` : `sans`, `serif`, `mono` ; `content` : document ci-dessous. La chaîne vide est un titre valide, affiché « Sans titre ».
+`title` : 200 caractères ; `icon` : 16 caractères ; `cover` : `none`, `sage`, `ocean`, `clay`, `lavender`, `ink` ; `tags` : douze chaînes distinctes de trente caractères ; `favorite`, `is_template`, `locked`, `full_width` : booléens ; `font` : `sans`, `serif`, `mono` ; `content` : document ci-dessous. La chaîne vide est un titre valide, affiché « Sans titre ». À la création et à l’import, `font` et `full_width` omis reprennent les préférences du compte ; les valeurs explicites les remplacent. Une sauvegarde `locked:false` peut déverrouiller et modifier la rédaction atomiquement.
 
 Le document est un arbre JSON Tiptap borné, jamais du HTML : racine `doc` avec au moins un bloc. Blocs : `paragraph`, `heading` (niveau 1–3), `bulletList`, `orderedList`, `taskList`, `blockquote`, `codeBlock`, `horizontalRule`, `table`, `details`, `callout`, `image`. Les listes contiennent `listItem`/`taskItem`, les tableaux `tableRow` puis `tableCell`/`tableHeader`, les blocs dépliables `detailsSummary` et `detailsContent`. Le texte utilise `text` et `hardBreak`, avec marques `bold`, `italic`, `underline`, `strike`, `code`, `highlight`, `link`.
 
