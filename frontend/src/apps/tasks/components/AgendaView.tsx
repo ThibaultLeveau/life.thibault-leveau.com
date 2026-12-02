@@ -5,6 +5,7 @@ import { relativeDate } from "../dates";
 import { workspaceTree } from "../workspaceTree";
 import type { AgendaSettings, Task, Workspace } from "../types";
 import { Icon } from "../../../shared/ui/Icon";
+import { TaskHeading } from "./TaskHeading";
 import { TaskFilterDisclosure } from "./TaskFilterDisclosure";
 import { TaskContents } from "./TaskContents";
 import { TaskEditor } from "./TaskEditor";
@@ -97,210 +98,197 @@ export function AgendaView({
   const editorData = editorSpace ? spaces[editorSpace.id] : undefined;
   return (
     <div className="agenda-view">
-      <div className="workspace-heading">
-        <div>
-          <h1>{tr("upcoming")}</h1>
-          <p className="workspace-description">
-            {tr("your_due_dates_across_all_workspaces")}
-          </p>
-        </div>
-        <button className="primary-button" onClick={onCreate}>
+      <TaskHeading
+        title={tr("upcoming")}
+        description={tr("your_due_dates_across_all_workspaces")}
+      >
+        <button
+          className="primary-button task-create"
+          onClick={onCreate}
+          aria-label={tr("new_task")}
+          title={tr("new_task")}
+        >
           <Icon name="plus" />
-          {tr("new_task")}
+          <span>{tr("new_task")}</span>
         </button>
-      </div>
+      </TaskHeading>
       {settings && (
         <>
-          <div
-            className="agenda-periods view-switch"
-            aria-label={tr("task_period")}
-          >
-            {periods().map(([period, label]) => (
-              <button
-                key={period}
-                aria-pressed={settings.period === period}
-                onClick={() => change({ period })}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <TaskFilterDisclosure
-            active={
-              [
-                search,
-                settings.workspace_id,
-                settings.priority,
-                settings.label_id,
-              ].filter(Boolean).length
-            }
-          >
-            <div className="global-task-filters agenda-filters">
-              <label>
-                {tr("search_tasks")}
-                <input
-                  value={search}
-                  maxLength={500}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-              </label>
-              <label>
-                {tr("workspace")}
-                <select
-                  value={settings.workspace_id ?? ""}
-                  onChange={(event) =>
-                    change({
-                      workspace_id: event.target.value || null,
-                      label_id: null,
-                    })
-                  }
-                >
-                  <option value="">{tr("all_workspaces")}</option>
-                  {workspaceTree(workspaces).map(({ space, path }) => (
-                    <option key={space.id} value={space.id}>
-                      {path}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {tr("priority")}
-                <select
-                  value={settings.priority ?? ""}
-                  onChange={(event) =>
-                    change({
-                      priority: event.target.value
-                        ? Number(event.target.value)
-                        : null,
-                    })
-                  }
-                >
-                  <option value="">{tr("all_priorities")}</option>
-                  {[1, 2, 3, 4].map((value) => (
-                    <option key={value} value={value}>
-                      P{value}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {settings.workspace_id && (
-                <label>
-                  {tr("label")}
-                  <select
-                    value={settings.label_id ?? ""}
-                    onChange={(event) =>
-                      change({ label_id: event.target.value || null })
-                    }
-                  >
-                    <option value="">{tr("all_labels")}</option>
-                    {data.labels
-                      .filter(
-                        (label) => label.workspace_id === settings.workspace_id,
-                      )
-                      .map((label) => (
-                        <option key={label.id} value={label.id}>
-                          {label.name}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-              )}
-              {(settings.search ||
-                settings.workspace_id ||
-                settings.priority ||
-                settings.label_id) && (
+          <div className="agenda-controls">
+            <div
+              className="agenda-periods view-switch"
+              aria-label={tr("task_period")}
+            >
+              {periods().map(([period, label]) => (
                 <button
-                  className="text-button"
-                  onClick={() => {
-                    setSearch("");
-                    change({
-                      search: "",
-                      workspace_id: null,
-                      priority: null,
-                      label_id: null,
-                    });
-                  }}
+                  key={period}
+                  aria-label={label}
+                  aria-pressed={settings.period === period}
+                  onClick={() => change({ period })}
                 >
-                  {tr("clear_filters")}
+                  {period === "custom" ? tr("custom_period_short") : label}
                 </button>
-              )}
+              ))}
             </div>
-          </TaskFilterDisclosure>
-          <div className="agenda-options">
-            {settings.period === "custom" && (
-              <form
-                key={settings.custom_days}
-                className="agenda-horizon"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void change({
-                    custom_days: Number(
-                      new FormData(event.currentTarget).get("days"),
-                    ),
-                  });
-                }}
-              >
+            <TaskFilterDisclosure
+              active={
+                [
+                  search,
+                  settings.workspace_id,
+                  settings.priority,
+                  settings.label_id,
+                ].filter(Boolean).length
+              }
+            >
+              <div className="global-task-filters agenda-filters">
                 <label>
-                  {tr("number_of_days")}
+                  {tr("search_tasks")}
                   <input
-                    name="days"
-                    type="number"
-                    min={1}
-                    max={90}
-                    required
-                    defaultValue={settings.custom_days}
+                    value={search}
+                    maxLength={500}
+                    onChange={(event) => setSearch(event.target.value)}
                   />
                 </label>
-                <button className="secondary-button small-button">
-                  {tr("apply")}
-                </button>
-              </form>
-            )}
-            <label className="check-label">
-              <input
-                type="checkbox"
-                checked={settings.include_overdue}
-                onChange={(event) =>
-                  change({ include_overdue: event.target.checked })
-                }
-              />
-              {tr("include_overdue_tasks")}
-            </label>
-            <label className="check-label">
-              <input
-                type="checkbox"
-                checked={settings.show_completed}
-                onChange={(event) =>
-                  change({ show_completed: event.target.checked })
-                }
-              />
-              {tr("show_completed_tasks")}
-            </label>
+                <label>
+                  {tr("workspace")}
+                  <select
+                    value={settings.workspace_id ?? ""}
+                    onChange={(event) =>
+                      change({
+                        workspace_id: event.target.value || null,
+                        label_id: null,
+                      })
+                    }
+                  >
+                    <option value="">{tr("all_workspaces")}</option>
+                    {workspaceTree(workspaces).map(({ space, path }) => (
+                      <option key={space.id} value={space.id}>
+                        {path}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {tr("priority")}
+                  <select
+                    value={settings.priority ?? ""}
+                    onChange={(event) =>
+                      change({
+                        priority: event.target.value
+                          ? Number(event.target.value)
+                          : null,
+                      })
+                    }
+                  >
+                    <option value="">{tr("all_priorities")}</option>
+                    {[1, 2, 3, 4].map((value) => (
+                      <option key={value} value={value}>
+                        P{value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {settings.workspace_id && (
+                  <label>
+                    {tr("label")}
+                    <select
+                      value={settings.label_id ?? ""}
+                      onChange={(event) =>
+                        change({ label_id: event.target.value || null })
+                      }
+                    >
+                      <option value="">{tr("all_labels")}</option>
+                      {data.labels
+                        .filter(
+                          (label) =>
+                            label.workspace_id === settings.workspace_id,
+                        )
+                        .map((label) => (
+                          <option key={label.id} value={label.id}>
+                            {label.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
+                {(settings.search ||
+                  settings.workspace_id ||
+                  settings.priority ||
+                  settings.label_id) && (
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      setSearch("");
+                      change({
+                        search: "",
+                        workspace_id: null,
+                        priority: null,
+                        label_id: null,
+                      });
+                    }}
+                  >
+                    {tr("clear_filters")}
+                  </button>
+                )}
+              </div>
+              <div className="agenda-options">
+                <label className="check-label">
+                  <input
+                    type="checkbox"
+                    checked={settings.include_overdue}
+                    onChange={(event) =>
+                      change({ include_overdue: event.target.checked })
+                    }
+                  />
+                  {tr("include_overdue_tasks")}
+                </label>
+                <label className="check-label">
+                  <input
+                    type="checkbox"
+                    checked={settings.show_completed}
+                    onChange={(event) =>
+                      change({ show_completed: event.target.checked })
+                    }
+                  />
+                  {tr("show_completed_tasks")}
+                </label>
+              </div>
+            </TaskFilterDisclosure>
           </div>
+          {settings.period === "custom" && (
+            <form
+              key={settings.custom_days}
+              className="agenda-horizon"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void change({
+                  custom_days: Number(
+                    new FormData(event.currentTarget).get("days"),
+                  ),
+                });
+              }}
+            >
+              <label>
+                {tr("number_of_days")}
+                <input
+                  name="days"
+                  type="number"
+                  min={1}
+                  max={90}
+                  required
+                  defaultValue={settings.custom_days}
+                />
+              </label>
+              <button className="secondary-button small-button">
+                {tr("apply")}
+              </button>
+            </form>
+          )}
         </>
       )}
       <CompletionNotice completion={completion} />
       {page && (
         <>
-          <div className="task-summary" role="status">
-            <span>{tr("task_count", { count: page.items.length })}</span>
-            <span>
-              {new Date(`${page.start_date}T12:00:00`).toLocaleDateString(
-                formatLocale(),
-                { day: "numeric", month: "long", year: "numeric" },
-              )}
-              {page.end_date !== page.start_date && (
-                <>
-                  {" "}
-                  —{" "}
-                  {new Date(`${page.end_date}T12:00:00`).toLocaleDateString(
-                    formatLocale(),
-                    { day: "numeric", month: "long", year: "numeric" },
-                  )}
-                </>
-              )}
-            </span>
-          </div>
           {!page.items.length && (
             <div className="empty-filter">
               <Icon name="check" size={24} />
@@ -308,6 +296,27 @@ export function AgendaView({
             </div>
           )}
           <TaskActions
+            summary={
+              <div className="task-summary" role="status">
+                <span>{tr("task_count", { count: page.items.length })}</span>
+                <span>
+                  {new Date(`${page.start_date}T12:00:00`).toLocaleDateString(
+                    formatLocale(),
+                    { day: "numeric", month: "long", year: "numeric" },
+                  )}
+                  {page.end_date !== page.start_date && (
+                    <>
+                      {" "}
+                      —{" "}
+                      {new Date(`${page.end_date}T12:00:00`).toLocaleDateString(
+                        formatLocale(),
+                        { day: "numeric", month: "long", year: "numeric" },
+                      )}
+                    </>
+                  )}
+                </span>
+              </div>
+            }
             tasks={page.items}
             workspaces={workspaces}
             today={today}

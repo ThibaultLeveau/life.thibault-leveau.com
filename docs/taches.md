@@ -4,6 +4,24 @@ La navigation partage son design avec Sport. Le footer propose bibliothèque, do
 
 Tâches est une application de LifeOS, activée par défaut. Retrouvez-la sur l’accueil ou réactivez-la dans la [bibliothèque](applications.md). Une désactivation bloque son accès sans changer les données ni l’historique.
 
+
+## Une interface compacte sur ordinateur et mobile
+
+Tâches reprend son logo vert de l’accueil et de la bibliothèque, avec une signature compacte, des titres lisibles et des commandes regroupées. Le cadre de navigation et le footer restent communs à LifeOS.
+
+- **Nouvelle tâche** est dans l’en-tête ; sur mobile, son bouton **+** conserve un nom accessible.
+- Dans un espace, **Liste / Tableau**, recherche, filtres et **Afficher** partagent une barre compacte. **Importer des tâches** se trouve dans **Afficher**, avec tri, densité et configuration des sections.
+- Dans **À venir**, les quatre périodes restent sur une ligne. **Autre** ouvre la période personnalisée ; **Rechercher et filtrer** contient aussi **Inclure les retards** et **Afficher les tâches terminées**. Ces préférences restent enregistrées par l’API.
+- Le compteur et la sélection partagent une ligne. Les métadonnées disposent de la largeur de la tâche ; les chemins d’espace longs sont abrégés visuellement et restent accessibles. Le kanban défile dans sa propre zone, sans élargir la page.
+
+Les messages de confirmation apparaissent en bas de l’écran pour laisser les actions de l’en-tête accessibles. Les actions, filtres, archives, déplacements et données conservent leurs [API existantes](api.md). Aucun nouveau réglage persistant, stockage ou migration. Les cibles tactiles de 44 px, le clavier et les protections de brouillon sont conservés.
+
+![Agenda compact à 320 px.](assets/screenshots/fr/tasks-agenda-mobile.png){ loading=lazy }
+
+![Liste sur mobile.](assets/screenshots/fr/tasks-list-mobile.png){ loading=lazy }
+
+![Kanban mobile en thème sombre.](assets/screenshots/fr/tasks-board-mobile.png){ loading=lazy }
+
 ## Interactions immédiates
 
 Cocher une tâche affiche aussitôt sa validation avec une courte animation. Vous pouvez cocher une autre tâche immédiatement. Création, édition, déplacement, duplication, archivage/restauration, actions groupées et réglages s’affichent également sans attendre leur enregistrement. Les listes, le tableau et **À venir** restent utilisables ; le statut en haut de la page indique les actions en cours d’enregistrement.
@@ -61,7 +79,7 @@ Chaque espace conserve ses propres tâches, sections, colonnes, étiquettes et p
 - **Aujourd’hui** : tâches datées du jour local.
 - **Demain** : tâches du lendemain.
 - **Semaine** : aujourd’hui et les six jours suivants, même à cheval sur deux semaines civiles.
-- **Personnalisé** : de 1 à 90 jours dès aujourd’hui ; saisir **Nombre de jours**, puis **Appliquer** (14 par défaut).
+- **Autre** (période personnalisée) : de 1 à 90 jours dès aujourd’hui ; saisir **Nombre de jours**, puis **Appliquer** (14 par défaut).
 
 **Inclure les retards**, activé par défaut, ajoute un groupe séparé avec les tâches non terminées antérieures à aujourd’hui, quelle que soit la période. **Afficher les tâches terminées**, désactivé par défaut, montre les tâches terminées dont l’échéance appartient à la période ; les anciennes tâches terminées ne deviennent jamais des retards. La période, l’horizon et ces deux options sont enregistrés dans le compte, après rechargement et reconnexion.
 
@@ -282,7 +300,7 @@ Les préférences sont réunies dans les [réglages généraux](settings.md). Le
 
 ## Importer plusieurs tâches
 
-Dans un espace, choisissez **Importer des tâches**. Collez une tâche par ligne (les lignes vides sont ignorées), ou sélectionnez JSON et collez un tableau d’objets contenant `title` et les autres champs de création de l’[API](api.md#import-de-taches). Choisissez éventuellement une section. L’import accepte 1 à 100 tâches et le champ de collage 200 000 caractères. Les titres sont littéraux : « demain » reste dans le titre ; utilisez `due_date` et `recurrence` en JSON pour planifier.
+Dans un espace, choisissez **Afficher → Importer des tâches**. Collez une tâche par ligne (les lignes vides sont ignorées), ou sélectionnez JSON et collez un tableau d’objets contenant `title` et les autres champs de création de l’[API](api.md#import-de-taches). Choisissez éventuellement une section. L’import accepte 1 à 100 tâches et le champ de collage 200 000 caractères. Les titres sont littéraux : « demain » reste dans le titre ; utilisez `due_date` et `recurrence` en JSON pour planifier.
 
 **Vérifier l’import** présente la destination, le nombre et toutes les entrées ; **Modifier le lot** permet de corriger avant de confirmer. Un `section_id` JSON explicite remplace la section choisie ; `workspace_id`, s’il est présent, doit correspondre à l’espace affiché. La validation serveur reste l’autorité pour les dates, statuts, étiquettes et références. Une tâche invalide annule tout le lot ; le brouillon reste disponible pour correction. Les titres identiques créent des tâches distinctes. Aucun import ni nouvel envoi n’est relancé automatiquement après erreur réseau : vérifiez la liste avant de réessayer si la réponse a été perdue.
 

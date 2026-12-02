@@ -47,6 +47,12 @@ for (const locale of ["fr", "en"])
           data: { theme },
         });
         await page.reload();
+        await page
+          .getByRole("button", {
+            name: locale === "fr" ? "Afficher" : "Show",
+            exact: true,
+          })
+          .click();
         await open.click();
         const dialog = page.getByRole("dialog");
         await expect(dialog).toBeVisible();
@@ -107,6 +113,7 @@ test("JSON : aperçu complet, refus atomique, brouillon et correction", async ({
   page,
 }) => {
   const { tasks, workspace } = await seed(page);
+  await page.getByRole("button", { name: "Afficher", exact: true }).click();
   await page
     .getByRole("button", { name: "Importer des tâches", exact: true })
     .click();

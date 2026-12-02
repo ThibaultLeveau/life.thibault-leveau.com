@@ -32,6 +32,8 @@ export function TaskFilterDisclosure({
         <button
           ref={trigger}
           className={`toolbar-button ${active ? "is-selected" : ""}`}
+          aria-label={active ? `${label} (${active})` : label}
+          title={label}
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => {
