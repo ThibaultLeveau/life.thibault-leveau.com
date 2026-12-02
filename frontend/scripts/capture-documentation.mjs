@@ -211,6 +211,13 @@ try {
     await capture('okr-kanban-mobile', null, async () => {
       await page.getByRole('button', { name: 'Kanban', exact: true }).click();
     });
+    await capture('okr-quarter-mobile', '/okr?tab=quarter');
+    await capture('okr-detail-mobile', '/okr?tab=quarter', async () => {
+      await page.getByRole('button', { name: `${t('Ouvrir', 'Open')} ${data.goal.title}`, exact: true }).click();
+    });
+    await capture('okr-editor-mobile', `/okr?edit=${data.goal.id}`, async () => {
+      await page.evaluate(() => window.scrollTo(0, 0));
+    });
     await page.setViewportSize({ width: 1360, height: 920 });
     await capture('technical-api', '/api/docs');
     await context.close();

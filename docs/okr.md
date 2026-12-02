@@ -2,6 +2,8 @@
 
 Activez **Objectifs OKR** dans la [bibliothèque](applications.md), puis ouvrez `/okr`. L’application relie votre vision à vos actions personnelles et professionnelles. Vos textes restent dans leur langue d’origine ; l’interface et les aides existent en français et en anglais.
 
+L’interface reprend la **cible bleue** de la bibliothèque LifeOS. L’en-tête et les trois indicateurs sont compacts : objectifs en cours, accomplis dans le trimestre indiqué et résultats clés atteints. Les objectifs restent au premier plan sur ordinateur et mobile, en thème clair, sombre ou système.
+
 ## Choisir un cap, puis le préciser
 
 **Votre cap** présente quatre horizons. Le formulaire demande progressivement plus de précision :
@@ -29,7 +31,7 @@ L’objectif trimestriel représente une avancée **réalisable en un mois maxim
 
 Choisissez **Kanban** pour répartir le même horizon entre **À préparer**, **En cours** et **Terminé**. Les filtres d’horizon et de domaine sont conservés lorsque vous changez de vue. Les déplacements, le réordonnancement et la clôture utilisent les mêmes commandes et règles que **Ce trimestre**, pour chacun des quatre horizons.
 
-Sur mobile, les compteurs et les filtres prennent moins de place. Les colonnes restent côte à côte : faites glisser le tableau horizontalement pour atteindre les suivantes. Au clavier, placez le focus sur le tableau puis utilisez les flèches ; la tabulation vers les cartes révèle aussi la colonne concernée. Seul le tableau défile, pas la page. Liste/Kanban est un choix temporaire : un rechargement retrouve la liste, sans modifier vos données.
+Sur mobile, les boutons **Liste** et **Kanban** deviennent des icônes nommées pour les lecteurs d’écran, à côté du filtre **Tous domaines**. Le bouton **+** de l’en-tête crée un objectif. Les commandes gardent des cibles tactiles de 44 px et les champs une taille de texte adaptée à la saisie. Les colonnes restent côte à côte : faites glisser le tableau horizontalement pour atteindre les suivantes. Au clavier, placez le focus sur le tableau puis utilisez les flèches ; la tabulation vers les cartes révèle aussi la colonne concernée. Seul le tableau défile, pas la page. Liste/Kanban est un choix temporaire : un rechargement retrouve la liste, sans modifier vos données.
 
 ![Liste compacte de l’accueil OKR sur mobile.](assets/screenshots/fr/okr-list-mobile.png){ loading=lazy }
 
@@ -44,7 +46,7 @@ Sur ordinateur comme sur mobile à **320 px**, l’arbre conserve quatre colonne
 ![Arbre des objectifs : les actions trimestrielles sont reliées à leur vision à long terme.](assets/screenshots/fr/okr-tree.png){ loading=lazy }
 
 - Ouvrez le titre d’une carte pour consulter ses détails, mettre à jour ses résultats ou modifier son rattachement. Après enregistrement depuis l’arbre, vous revenez à cette vue.
-- Repliez une branche avec son **chevron**, ou utilisez **Tout replier / Tout déplier**. Les boutons fonctionnent au clavier et au toucher ; leur nom accessible indique la branche concernée.
+- Repliez une branche avec son **chevron**, ou utilisez **Tout replier / Tout déplier**. Sur écran étroit, les commandes globales se réduisent à deux boutons avec chevrons, à côté du domaine. Les boutons fonctionnent au clavier et au toucher ; leur nom accessible indique leur action ou la branche concernée.
 - Recherchez dans les titres, sans distinction de casse ou d’accent, et filtrez par domaine. Les parents restent affichés pour situer les résultats. Une recherche déplie les branches correspondantes ; **Effacer les filtres** retrouve la vue complète.
 - Un objectif sans parent apparaît comme une racine à son horizon. Un parent archivé reste visible avec une bordure en pointillés si un descendant actif en dépend ; son état est annoncé aux lecteurs d’écran et indiqué dans les détails. Les archives sans descendant actif restent dans **Archives**.
 - Chaque liste de racines ou d’enfants affiche d’abord 20 cartes ; **Afficher la suite** donne accès aux suivantes. La recherche porte sur tous les objectifs actifs chargés, y compris ceux encore repliés ou au-delà de ces 20 cartes.
@@ -52,6 +54,8 @@ Sur ordinateur comme sur mobile à **320 px**, l’arbre conserve quatre colonne
 Le compteur exclut les archives et les parents affichés seulement pour le contexte de recherche ; replier une branche ne le modifie pas. Recherche, filtre et dépliage restent temporaires. Les liens, données et contrôles de propriétaire utilisent la même [API OKR](okr-api.md#reconstituer-larbre-des-objectifs) que les autres vues, sans nouveau stockage ni migration.
 
 ![Sur mobile à 320 px, les petits blocs restent reliés horizontalement ; faites glisser la carte pour voir la suite.](assets/screenshots/fr/okr-tree-mobile.png){ loading=lazy }
+
+Dans l’éditeur, **Conseil pour cet horizon** déplie l’aide à la formulation. Sur mobile, horizon et domaine partagent une ligne ; les champs de saisie restent lisibles et le titre est accessible sans traverser un long bloc d’introduction.
 
 ## Mesurer avec les résultats clés
 
@@ -65,6 +69,8 @@ Ouvrez une carte, choisissez **Mettre à jour**, saisissez la valeur et, si util
 
 *Éditeur : préciser la réussite attendue et les résultats clés.*
 
+![Éditeur mobile : sélecteurs regroupés et conseil dépliable.](assets/screenshots/fr/okr-editor-mobile.png){ loading=lazy }
+
 ## Avancer dans le kanban
 
 **Ce trimestre** affiche les objectifs trimestriels : **À préparer**, **En cours**, **Terminé**. Filtrez par domaine et trimestre. Les objectifs encore ouverts des trimestres précédents sont reportés avec leur trimestre d’origine ; les objectifs futurs attendent le trimestre choisi. Les cartes terminées apparaissent dans leur trimestre réel de réalisation.
@@ -76,6 +82,8 @@ Déplacez la poignée d’une carte vers une colonne ou avant une autre carte. L
 ![Plan trimestriel : déplacer les objectifs selon leur avancement.](assets/screenshots/fr/okr-board.png){ loading=lazy }
 
 *Plan trimestriel : déplacer les objectifs selon leur avancement.*
+
+![Trimestre sur mobile : commandes compactes et tableau à défilement horizontal.](assets/screenshots/fr/okr-quarter-mobile.png){ loading=lazy }
 
 ## Célébrer les trimestres accomplis
 

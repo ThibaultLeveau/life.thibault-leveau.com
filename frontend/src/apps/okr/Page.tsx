@@ -7,6 +7,7 @@ import {
   ApplicationSidebar,
   ApplicationTopbar,
 } from "../../shared/ui/ApplicationNavigation";
+import { ApplicationMark } from "../../shared/ui/ApplicationMark";
 import { ErrorMessage } from "../../shared/ui/Dialog";
 import { Icon, type IconName } from "../../shared/ui/Icon";
 import { okrApi } from "./api";
@@ -18,7 +19,7 @@ import { ObjectiveDetail } from "./components/ObjectiveDetail";
 import { ObjectiveEditor } from "./components/ObjectiveEditor";
 import { ObjectiveTree } from "./components/ObjectiveTree";
 import { Retrospective } from "./components/Retrospective";
-import { quarterLabel, tr } from "./i18n";
+import { number, quarterLabel, tr } from "./i18n";
 import {
   horizons,
   resultProgress,
@@ -261,13 +262,20 @@ export function Page() {
           className={`okr-content ${!view.edit ? (view.tab === "horizons" ? "okr-home" : view.tab === "tree" ? "okr-tree-page" : "") : ""}`}
         >
           <header className="okr-page-heading">
-            <div>
-              <p className="eyebrow">{tr("eyebrow")}</p>
-              <h1 ref={heading} tabIndex={-1}>
-                {title}
-              </h1>
+            <div className="okr-heading-copy">
+              <div className="okr-brand-heading">
+                <ApplicationMark icon="flag" size={48} />
+                <div>
+                  <p className="eyebrow">{tr("app")}</p>
+                  <h1 ref={heading} tabIndex={-1}>
+                    {title}
+                  </h1>
+                </div>
+              </div>
               {!view.edit && (
-                <p className="muted">{tr(`${view.tab}_subtitle`)}</p>
+                <p className="okr-page-description">
+                  {tr(`${view.tab}_subtitle`)}
+                </p>
               )}
             </div>
             {!view.edit &&
@@ -275,7 +283,8 @@ export function Page() {
                 view.tab === "quarter" ||
                 view.tab === "tree") && (
                 <button
-                  className="primary-button"
+                  className="primary-button okr-create"
+                  title={tr("new_objective")}
                   onClick={() => {
                     if (view.tab === "quarter") setHorizon("quarterly");
                     choose(view.tab, "new");
@@ -337,60 +346,60 @@ export function Page() {
                 )}
                 {view.tab === "horizons" && (
                   <>
-                    <section className="okr-hero">
+                    <dl className="okr-overview" aria-label={tr("overview")}>
                       <div>
-                        <span className="okr-orbit" aria-hidden="true">
-                          <Icon name="flag" size={28} />
-                        </span>
-                        <h2>{tr("hero_title")}</h2>
-                        <p>{tr("hero_body")}</p>
+                        <dt>{tr("in_progress")}</dt>
+                        <dd>
+                          {number(
+                            active.filter((o) => o.status === "in_progress")
+                              .length,
+                          )}
+                        </dd>
                       </div>
-                      <dl className="okr-hero-stats">
-                        <div>
-                          <dt>{tr("in_motion")}</dt>
-                          <dd>
-                            {
-                              active.filter((o) => o.status === "in_progress")
-                                .length
-                            }
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{tr("finished")}</dt>
-                          <dd>
-                            {
-                              all.filter(
-                                (o) =>
-                                  o.completed_quarter ===
-                                  settings.current_quarter,
-                              ).length
-                            }
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{tr("results_reached")}</dt>
-                          <dd>
-                            {
-                              active
-                                .flatMap((o) => o.key_results)
-                                .filter((k) => resultProgress(k) === 100).length
-                            }
-                          </dd>
-                        </div>
-                      </dl>
-                    </section>
+                      <div>
+                        <dt>
+                          {tr("finished_short")}
+                          <span className="okr-stat-context">
+                            {quarterLabel(settings.current_quarter)}
+                          </span>
+                        </dt>
+                        <dd>
+                          {number(
+                            all.filter(
+                              (o) =>
+                                o.completed_quarter ===
+                                settings.current_quarter,
+                            ).length,
+                          )}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt
+                          title={tr("results_reached")}
+                          aria-label={tr("results_reached")}
+                        >
+                          {tr("results_reached_short")}
+                        </dt>
+                        <dd>
+                          {number(
+                            active
+                              .flatMap((o) => o.key_results)
+                              .filter((k) => resultProgress(k) === 100).length,
+                          )}
+                        </dd>
+                      </div>
+                    </dl>
                     <div
                       className="okr-horizons"
                       role="group"
                       aria-label={tr("horizon")}
                     >
-                      {horizons.map((h, i) => (
+                      {horizons.map((h) => (
                         <button
                           key={h}
                           aria-pressed={horizon === h}
                           onClick={() => setHorizon(h)}
                         >
-                          <span>0{i + 1}</span>
                           <strong>{tr(h)}</strong>
                           <small>
                             {
@@ -411,22 +420,29 @@ export function Page() {
                           <button
                             key={value}
                             aria-pressed={layout === value}
+                            title={tr(
+                              value === "list" ? "list_view" : "kanban_view",
+                            )}
                             onClick={() => setLayout(value)}
                           >
                             <Icon name={value === "list" ? "list" : "board"} />
-                            {tr(value === "list" ? "list_view" : "kanban_view")}
+                            <span>
+                              {tr(
+                                value === "list" ? "list_view" : "kanban_view",
+                              )}
+                            </span>
                           </button>
                         ))}
                       </div>
                       <label>
-                        {tr("domain")}
+                        <span>{tr("domain")}</span>
                         <select
                           value={domain}
                           onChange={(e) =>
                             setDomain(e.target.value as Domain | "all")
                           }
                         >
-                          <option value="all">{tr("all_domains")}</option>
+                          <option value="all">{tr("all_domains_short")}</option>
                           <option value="personal">{tr("personal")}</option>
                           <option value="professional">
                             {tr("professional")}
@@ -496,14 +512,14 @@ export function Page() {
                         </select>
                       </label>
                       <label>
-                        {tr("domain")}
+                        <span>{tr("domain")}</span>
                         <select
                           value={domain}
                           onChange={(e) =>
                             setDomain(e.target.value as Domain | "all")
                           }
                         >
-                          <option value="all">{tr("all_domains")}</option>
+                          <option value="all">{tr("all_domains_short")}</option>
                           <option value="personal">{tr("personal")}</option>
                           <option value="professional">
                             {tr("professional")}

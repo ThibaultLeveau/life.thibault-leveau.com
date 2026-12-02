@@ -117,6 +117,8 @@ HTTP tests cover progressive detail, parents, month boundaries/leap dates, risin
 
 `okr-tree.spec.ts` covers hierarchy, archived context, search, paginated branches, drafts and focus restoration. It also checks 188 × 58 px nodes, local horizontal keyboard/touch scrolling, the compact home list and kanban, preserved filters, API moves and 320 px/desktop layouts in FR/EN and light/dark/system themes. `LIFE_DOCS_ONLY=okr make docs-screenshots` regenerates only OKR screenshots using disposable accounts.
 
+The OKR branding review also checks the first objective’s viewport position, view and domain controls sharing one row, reuse of the blue target, indicator contrast in light/dark/system themes and readable fields/details with long text at 320 px. Measurements use Chromium and synthetic accounts; they do not replace testing the keyboard on a physical iOS/Android device.
+
 ## Recipes and shopping {#recettes-et-courses}
 
 HTTP tests cover bilingual/private ingredients, decimals/servings/unit combination, partial purchases, templates/copies/archive/conflicts/metrics/XP/SQL/migration guard. Browser flows cover UI/API, network failures, drafts, desktop/mobile shopping. Shared navigation covers language/theme parity. Restore compares six tables/immutable journal; smoke covers public routes, private API rejection, guides and OpenAPI.
