@@ -384,6 +384,8 @@ Après revue, contrôles, CI et fusion, préconstruire les trois images au SHA m
 
 ## Publication de Notes
 
+Pour le Kanban, aucune migration, dépendance ou configuration supplémentaire : déployer le `main` validé avec sauvegarde standard. Vérifier création d'un bloc `/kanban`, cartes texte, glisser-déposer et ordre après rechargement, défilement horizontal à 320 px, commandes clavier, historique et guides FR/EN sur un compte synthétique. Vérifier le contrat `kanban` dans OpenAPI, les sondes et le SHA réellement exécuté. Respecter les [contraintes de retour arrière](sauvegardes.md#notes).
+
 Après revue, CI et fusion, déployer `main` avec `scripts/deploy.sh`. La sauvegarde standard précède `0024_notes`, migration additive compatible avec les écritures des applications existantes. Aucun nouveau secret, service ou volume. Vérifier le SHA réellement exécuté, Alembic `0024_notes` (ou une révision ultérieure), sondes, `/notes`, `/settings?application=notes`, OpenAPI et les guides Notes/API FR/EN en HTTPS.
 
 Sur compte synthétique, activer Notes, créer/enregistrer/recharger une page riche, vérifier image privée, sous-page, conflit, historique, archivage/restauration et désactivation/réactivation, puis nettoyer les données du compte de recette selon la procédure existante. Contrôler aussi les notices de licences embarquées. Consigner commit, sauvegarde et résultats dans l’issue #144.

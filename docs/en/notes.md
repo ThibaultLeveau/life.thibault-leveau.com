@@ -22,6 +22,19 @@ Move a block by its handle. The controls below the editor also move up/down, dup
 
 **Customize page** chooses an icon, cover, default/serif/mono typography, full width and up to twelve tags. **Lock editing** prevents accidental writing changes; favorites remain available. This is a personal editing convenience, not an additional permission or sharing role.
 
+## Organize a Kanban board
+
+In a page, choose **Kanban board** from **Insert a block**, or type `/kanban`. Boards start with **To do**, **In progress**, and **Done**. Each card contains one text field, without a separate title, description, date, or tag. Select **Add a card**, enter text, and submit. Click a card to edit it; long text occupies at most five lines on the board and is shown in full in its editor.
+
+Drag a card using its text or handle with a mouse to change its column or position. On a phone, briefly hold the handle before dragging; the board scrolls when you approach its edges. Swipe horizontally elsewhere to browse columns without widening the page. Escape cancels a drag.
+
+With a keyboard or touch, open a card (Enter on its handle also works), choose **Column** and **Position**, then **Save**. A column's `…` menu lets you rename, reorder, or delete it; **Add a column** sits to the right of the board. The last column cannot be deleted. Deletions require confirmation and can be recovered with editor undo or saved version history.
+
+Boards save with their page, including draft protection, explicit conflicts, history, templates, duplication, archives, and preservation across deactivation. Column names and card text are searchable. Limits: twenty columns, five hundred cards per board, one hundred characters per column name, and two thousand per card, within the document's overall budget. JSON preserves structure and ordering; Markdown exports column headings and card lists, without automatic Kanban reimport. Concurrent editing uses the whole page's version.
+
+![Compact Kanban board in Notes.](../assets/screenshots/en/notes-kanban.png)
+![Horizontal Kanban scrolling at 320 px.](../assets/screenshots/en/notes-kanban-mobile.png)
+
 ## Organize and find
 
 The sidebar shows pages and subpages. A page's `+` creates a child; chevrons expand/collapse the tree. **Move** chooses a parent and a sibling position. Cycles and more than twelve nested pages are rejected. **Duplicate** copies the active subtree, its images and internal links, redirecting links between copied pages. Copies are unlocked and do not automatically become templates or favorites.

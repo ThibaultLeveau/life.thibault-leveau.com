@@ -22,6 +22,19 @@ Déplacez un bloc par sa poignée. Les commandes sous l'éditeur permettent éga
 
 **Personnaliser la page** choisit une icône, une couverture, une typographie classique/éditoriale/monospace, la pleine largeur et jusqu'à douze étiquettes. **Verrouiller la rédaction** évite les changements accidentels ; le favori reste accessible. Le verrou est un confort d'édition personnel, pas un partage ou un rôle supplémentaire.
 
+## Organiser un tableau Kanban
+
+Dans une page, choisissez **Tableau Kanban** dans **Insérer un bloc** ou tapez `/kanban`. Le tableau démarre avec **À faire**, **En cours** et **Terminé**. Chaque carte contient un seul texte, sans titre séparé, description, date ou étiquette. Cliquez sur **Ajouter une carte**, saisissez le texte puis validez. Cliquez sur une carte pour la modifier ; les textes longs sont affichés sur cinq lignes dans le tableau et intégralement dans leur fiche.
+
+Glissez une carte avec la souris depuis son texte ou sa poignée pour changer de colonne ou de position. Sur téléphone, maintenez la poignée un instant avant de glisser ; le bord du tableau fait défiler les colonnes pendant le déplacement. Glissez horizontalement sur les autres zones pour parcourir le tableau, sans élargir toute la page. Échap annule un déplacement en cours.
+
+Au clavier ou au toucher, ouvrez la carte (Entrée sur sa poignée fonctionne aussi), choisissez **Colonne** et **Position**, puis **Enregistrer**. Le menu `…` d'une colonne permet de la renommer, réordonner ou supprimer ; **Ajouter une colonne** se trouve à droite du tableau. La dernière colonne ne peut pas être supprimée. Les suppressions demandent confirmation et restent récupérables par l'annulation de l'éditeur ou l'historique enregistré.
+
+Le tableau est enregistré avec sa page : mêmes brouillons protégés, conflits explicites, historique, modèles, duplication, archives et désactivation sans perte. Les noms de colonnes et textes de cartes participent à la recherche. Limites : vingt colonnes, cinq cents cartes par tableau, cent caractères par nom de colonne et deux mille par carte, dans le budget total du document. Le JSON préserve la structure et l'ordre ; le Markdown exporte des titres de colonnes et listes de cartes, sans réimport Kanban automatique. L'édition simultanée reste celle de la page entière.
+
+![Tableau Kanban compact dans Notes.](assets/screenshots/fr/notes-kanban.png)
+![Défilement horizontal du Kanban à 320 px.](assets/screenshots/fr/notes-kanban-mobile.png)
+
 ## Organiser et retrouver
 
 La sidebar présente les pages et sous-pages. Le `+` d'une page crée un enfant ; les chevrons ouvrent/replient l'arbre. **Déplacer** choisit un parent et une position parmi ses enfants. Un cycle et une profondeur supérieure à douze pages sont refusés. **Dupliquer** copie le sous-arbre actif, ses images et ses liens internes en réorientant les liens entre copies ; la copie est déverrouillée et ne devient pas automatiquement un modèle ou favori.

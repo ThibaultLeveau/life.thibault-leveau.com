@@ -266,6 +266,8 @@ Créer le dump habituel avant migration. Dates de fin historiques, achats, évé
 
 ## Notes
 
+Les tableaux Kanban sont inclus dans le JSON et les versions de la sauvegarde existante, sans migration SQL. La recette de restauration conserve un tableau synthétique et vérifie exactement colonnes, ordre, identifiants et texte multiligne après réactivation/restauration de page. Après enregistrement d'un bloc `kanban`, ne pas republier une image Notes antérieure à sa prise en charge : elle peut refuser le document ou retirer le bloc dans son éditeur. Utiliser une image compatible ; un retour des données exige une restauration explicitement coordonnée. L'export JSON conserve le tableau, tandis que le Markdown n'en conserve que les titres et textes.
+
 Le dump PostgreSQL standard contient les cinq tables `notes_*`, les documents JSON, images binaires et toutes les versions. Aucun fichier externe, volume supplémentaire ou secret spécifique. Sauvegarder avant `0024_notes`. L’ancienne image reste compatible avec les tables additives, mais ne propose pas Notes. Le downgrade refuse toute page, préférence ou image Notes existante pour empêcher une perte silencieuse.
 
 Restaurer sur une base jetable, démarrer une image compatible puis vérifier : arborescence et ordre, texte et formatage, tags/favoris/modèles, images privées et backlinks, versions et restauration, archives héritées, paramètres et désactivation/réactivation. Comparer les UUID, dates, versions et octets avant/après. Le test conteneur conserve une page et une image synthétiques dans le dump et les relit après restauration. Les exports Markdown/JSON d’une page ne remplacent pas cette sauvegarde complète. Surveiller la croissance des versions immuables et la limite d’images de 100 Mo par compte.

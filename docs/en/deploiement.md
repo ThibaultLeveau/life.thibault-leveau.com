@@ -380,6 +380,8 @@ After review, checks, CI and merge, prebuild the three images at the validated m
 
 ## Deploying Notes
 
+Kanban needs no migration, dependency, or configuration changes: deploy validated `main` with the standard backup. On a synthetic account, verify `/kanban` insertion, single-text cards, drag/drop and order after reload, horizontal scrolling at 320 px, keyboard controls, history, and FR/EN guides. Check the `kanban` contract in OpenAPI, probes, and the actual running SHA. Follow [rollback constraints](sauvegardes.md#notes).
+
 After review, CI and merge, deploy `main` with `scripts/deploy.sh`. The standard backup precedes additive migration `0024_notes`, compatible with existing applications continuing to write. No new secret, service or volume. Verify the running SHA, Alembic `0024_notes` (or later), probes, `/notes`, `/settings?application=notes`, OpenAPI and Notes/API guides in both languages over HTTPS.
 
 Using a synthetic account, enable Notes, create/save/reload a rich page, check private images, subpages, conflicts, history, archive/restoration and disable/re-enable preservation, then clean up the acceptance account through the existing procedure. Also check bundled license notices. Record commit, backup and results in issue #144.

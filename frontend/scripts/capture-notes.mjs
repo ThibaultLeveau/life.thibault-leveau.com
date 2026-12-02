@@ -230,4 +230,117 @@ export async function captureNotes({ api, page, capture, t }) {
     );
   });
   await page.setViewportSize({ width: 1360, height: 920 });
+  await captureNotesKanban({ api, page, capture, t });
+}
+
+export async function captureNotesKanban({ api, page, capture, t }) {
+  await api("PUT", "/applications/notes", { enabled: true });
+  const note = await api("POST", "/notes/pages", {
+    id: randomUUID(),
+    title: t("Projet créatif", "Creative project"),
+    full_width: true,
+    content: {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            {
+              type: "text",
+              text: t(
+                "Des idées aux petits progrès du quotidien.",
+                "From ideas to everyday progress.",
+              ),
+            },
+          ],
+        },
+        {
+          type: "kanban",
+          attrs: {
+            columns: [
+              {
+                id: "todo",
+                title: t("À faire", "To do"),
+                cards: [
+                  {
+                    id: "research",
+                    text: t(
+                      "Rassembler les inspirations",
+                      "Gather inspiration",
+                    ),
+                  },
+                  {
+                    id: "outline",
+                    text: t(
+                      "Dessiner une première ébauche",
+                      "Sketch a first draft",
+                    ),
+                  },
+                  {
+                    id: "weekend",
+                    text: t(
+                      "Prévoir une heure ce week-end pour avancer",
+                      "Set aside an hour this weekend to make progress",
+                    ),
+                  },
+                ],
+              },
+              {
+                id: "doing",
+                title: t("En cours", "In progress"),
+                cards: [
+                  {
+                    id: "notebook",
+                    text: t(
+                      "Créer un carnet partagé avec mes idées",
+                      "Create a notebook for my ideas",
+                    ),
+                  },
+                  {
+                    id: "test",
+                    text: t(
+                      "Essayer une nouvelle approche",
+                      "Try a new approach",
+                    ),
+                  },
+                ],
+              },
+              {
+                id: "done",
+                title: t("Terminé", "Done"),
+                cards: [
+                  {
+                    id: "choose",
+                    text: t(
+                      "Choisir le sujet du projet",
+                      "Choose the project topic",
+                    ),
+                  },
+                  {
+                    id: "start",
+                    text: t("Faire le premier pas", "Take the first step"),
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    },
+  });
+  await page.setViewportSize({ width: 1360, height: 920 });
+  await capture("notes-kanban", `/notes?page=${note.id}`, async () => {
+    await expect(page.locator(".notes-kanban-card")).toHaveCount(7);
+    await expect(page.locator(".notes-save-status")).toHaveText(
+      t("Enregistré", "Saved"),
+    );
+  });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await capture("notes-kanban-mobile", `/notes?page=${note.id}`, async () => {
+    await expect(page.locator(".notes-kanban-card")).toHaveCount(7);
+    await expect(page.locator(".notes-save-status")).toHaveText(
+      t("Enregistré", "Saved"),
+    );
+  });
+  await page.setViewportSize({ width: 1360, height: 920 });
 }

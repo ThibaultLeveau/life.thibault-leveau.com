@@ -1,5 +1,14 @@
 import type { JSONContent } from "@tiptap/react";
 export type Document = JSONContent;
+export interface KanbanCard {
+  id: string;
+  text: string;
+}
+export interface KanbanColumn {
+  id: string;
+  title: string;
+  cards: KanbanCard[];
+}
 export type Font = "sans" | "serif" | "mono";
 export type Cover = "none" | "sage" | "ocean" | "clay" | "lavender" | "ink";
 export interface PageFields {
@@ -100,6 +109,13 @@ export const fieldsOf = (page: PageFields): PageFields => ({
 });
 export function documentText(node: Document): string {
   if (node.type === "text") return node.text ?? "";
+  if (node.type === "kanban")
+    return ((node.attrs?.columns as KanbanColumn[] | undefined) ?? [])
+      .flatMap((column) => [
+        column.title,
+        ...column.cards.map((card) => card.text),
+      ])
+      .join("\n");
   return (node.content ?? [])
     .map(documentText)
     .join(

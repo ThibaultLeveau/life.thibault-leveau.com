@@ -280,6 +280,8 @@ La migration `0023_shopping_archives` ajoute l’invariant terminé ⇒ archivé
 
 ## Notes
 
+Le bloc `kanban` conserve colonnes ordonnées et cartes `{id,text}` dans le JSON existant de `notes_pages.content` et les instantanés de `notes_revisions`. Aucun schéma SQL ni stockage supplémentaire. Un déplacement est une modification atomique de la page avec contrôle de version ; la recherche inclut noms de colonnes et textes des cartes. Les identifiants sont locaux au tableau et préservés dans les copies, sans relation inter-pages. Suppression de carte/colonne, réordonnancement, verrouillage, archives et désactivation suivent le cycle de vie de la page. [Contrat et limites](notes-api.md#contrat-kanban).
+
 Migration additive `0024_notes` : `notes_workspaces` (version et préférences par compte), `notes_pages` (arbre, document JSON validé, texte de recherche, présentation, version, dates et archive), `notes_revisions` (instantanés immuables par version), `notes_links` (références internes) et `notes_images` (WebP privés). Les clés étrangères composées imposent le propriétaire des parents, versions et liens. Un trigger interdit modification/suppression des révisions. Les services contrôlent cycles, profondeurs, quotas et références d’images.
 
 Les archives sont héritées des ancêtres sans réécriture des enfants. Une restauration de version ajoute un instantané ; elle ne déplace pas la page. Les copies réorientent les liens internes de leur sous-arbre. Désactivation et réactivation préservent toutes les tables. Les images et l’historique ne sont pas purgés automatiquement. [API](notes-api.md) et [sauvegarde](sauvegardes.md#notes).

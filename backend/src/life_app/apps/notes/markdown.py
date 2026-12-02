@@ -163,6 +163,19 @@ def render(node, nested=False):
         return f"![{escape(node['attrs'].get('alt') or '')}]({node['attrs']['src']})\n\n"
     if kind == "horizontalRule":
         return "---\n\n"
+    if kind == "kanban":
+        return (
+            "\n\n".join(
+                "### "
+                + " ".join(escape(column["title"]).splitlines())
+                + "\n\n"
+                + "\n".join(
+                    "- " + escape(card["text"]).replace("\n", "\n  ") for card in column["cards"]
+                )
+                for column in node["attrs"]["columns"]
+            )
+            + "\n\n"
+        )
     if kind == "codeBlock":
         text = "".join(c.get("text", "") for c in children)
         fence = "`" * max(3, max((len(m) + 1 for m in re.findall(r"`+", text)), default=3))

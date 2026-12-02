@@ -20,7 +20,19 @@ class PageFields(Contract):
     title: str = Field("", max_length=200)
     icon: str = Field("", max_length=16)
     cover: Cover = "none"
-    content: dict = Field(default_factory=lambda: EMPTY.copy())
+    content: dict = Field(
+        default_factory=lambda: EMPTY.copy(),
+        description=(
+            "Validated Tiptap document (doc root). Kanban block: "
+            "{type: 'kanban', attrs: {columns: [{id, title, cards: [{id, text}]}]}}. "
+            "Array order is display order. 1–20 columns per board, 500 cards total; "
+            "nonblank column titles up to 100 characters and card text up to 2000. "
+            "Column/card IDs are unique within each board, 1–64 ASCII letters, digits, "
+            "underscores or hyphens. No extra fields or rich text in cards. "
+            "Document limits: 1 MB JSON, 200000 text characters, 10000 nodes, depth 16. "
+            "Save complete page fields with expected_version; see the Notes API guide."
+        ),
+    )
     tags: list[str] = Field(default_factory=list, max_length=12)
     favorite: bool = False
     is_template: bool = False
