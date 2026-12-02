@@ -81,7 +81,8 @@ function DocumentEditor({
     expires_on: doc.expires_on ?? "",
   };
   const [form, setForm] = useState(initial),
-    [tab, setTab] = useState<"details" | "versions" | "history">("details");
+    [tab, setTab] = useState<"details" | "versions" | "history">("details"),
+    [textView, setTextView] = useState(!navigator.pdfViewerEnabled);
   const action = useApiAction();
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   useEffect(() => {
@@ -152,16 +153,28 @@ function DocumentEditor({
       <div className="vault-document-layout">
         <section className="vault-preview" aria-label={tr("preview")}>
           {doc.current.previewable &&
+            doc.current.media_type === "application/pdf" &&
+            navigator.pdfViewerEnabled && doc.text && (
+              <button
+                type="button"
+                className="secondary-button vault-preview-switch"
+                onClick={() => setTextView(!textView)}
+              >
+                {tr(textView ? "pdf_preview" : "text_preview")}
+              </button>
+            )}
+          {doc.current.previewable &&
           doc.current.media_type.startsWith("image/") ? (
             <img
               src={contentUrl(doc.id, doc.current.number, true)}
               alt={doc.title}
             />
           ) : doc.current.previewable &&
-            doc.current.media_type === "application/pdf" ? (
+            doc.current.media_type === "application/pdf" &&
+            !textView && navigator.pdfViewerEnabled ? (
             <iframe
               title={`${tr("preview")} · ${doc.title}`}
-              src={contentUrl(doc.id, doc.current.number, true)}
+              src={`${contentUrl(doc.id, doc.current.number, true)}#navpanes=0&view=FitH`}
             />
           ) : doc.text ? (
             <pre>{doc.text}</pre>

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type BrowserContext } from "@playwright/test";
 let auth: BrowserContext,
   cookies: Awaited<ReturnType<BrowserContext["cookies"]>>,
@@ -164,6 +165,30 @@ test("rename and delete a root folder without a self-parent or navigation guard 
   await expect(page.getByRole("heading", { name: "Tous les documents", exact: true })).toBeVisible();
   const overview = await (await auth.request.get("/api/v1/vault/overview")).json();
   expect(overview.folders.some((item: { id: string }) => item.id === folder.id)).toBe(false);
+});
+
+test("PDF remains readable without a built-in viewer, including on mobile", async ({ page }) => {
+  const original = await readFile(new URL("./fixtures/vault-preview.pdf", import.meta.url));
+  const response = await auth.request.post("/api/v1/vault/files?filename=preview.pdf", {
+    headers: { ...headers, "Content-Type": "application/octet-stream" }, data: original,
+  });
+  expect(response.status()).toBe(201);
+  const doc = await response.json();
+  await page.addInitScript(() => Object.defineProperty(navigator, "pdfViewerEnabled", { get: () => false }));
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(`/vault?document=${doc.id}`);
+  await expect(page.locator(".vault-preview pre")).toContainText("Vault preview fixture");
+  await expect(page.locator(".vault-preview iframe")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const download = await auth.request.get(`/api/v1/vault/documents/${doc.id}/content`);
+  expect(await download.body()).toEqual(original);
+  for (const action of ["trash", "delete"]) {
+    const current = await (await auth.request.get(`/api/v1/vault/documents/${doc.id}`)).json();
+    const mutation = await auth.request.post("/api/v1/vault/documents/batch", {
+      headers, data: { documents: [{ id: doc.id, expected_version: current.version }], action },
+    });
+    expect(mutation.ok()).toBeTruthy();
+  }
 });
 
 test("replace a document without losing the downloadable original", async ({

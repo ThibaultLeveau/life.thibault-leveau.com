@@ -30,7 +30,7 @@ export async function captureVault({api,page,capture,t}){
   if(!index)first=updated;
  }
  await capture('vault-overview','/vault',async()=>{await expect(page.locator('.vault-document')).toHaveCount(samples.length)});
- await capture('vault-document',`/vault?document=${first.id}`,async()=>{await expect(page.getByRole('dialog')).toBeVisible();await expect(page.locator('.vault-preview iframe')).toBeVisible()});
+ await capture('vault-document',`/vault?document=${first.id}`,async()=>{await expect(page.getByRole('dialog')).toBeVisible();await expect(page.locator(await page.evaluate(()=>navigator.pdfViewerEnabled) ? '.vault-preview iframe' : '.vault-preview pre')).toBeVisible()});
  await api('PUT','/preferences',{theme:'dark'});
  await page.setViewportSize({width:320,height:844});
  await capture('vault-mobile','/vault',async()=>{await expect(page.locator('.vault-document')).toHaveCount(samples.length);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)});

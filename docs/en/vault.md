@@ -24,7 +24,7 @@ Select documents on the current page to move, favorite or trash them. In Trash, 
 
 ![Preview and details of a synthetic document.](../assets/screenshots/en/vault-document.png)
 
-PNG/JPEG/WebP images and supported PDFs have previews. Other supported formats display extracted text. Downloads always return the **original bytes**, with the original filename stripped of paths and control characters. Details include its SHA-256 checksum.
+PNG/JPEG/WebP images have previews. Supported PDFs use the browser’s PDF viewer when available, with a switch to extracted text. Browsers without a PDF viewer show extracted text automatically; scans without text remain downloadable. Other supported formats display extracted text. Downloads always return the **original bytes**, with the original filename stripped of paths and control characters. Details include its SHA-256 checksum.
 
 **Upload a new version** replaces current contents while preserving the title, organization, dates and earlier versions. The Versions tab lets you download each of up to 25 versions. Activity shows the last 100 document operations with their timestamp and version; it is not a download audit. Search does not include previous versions.
 

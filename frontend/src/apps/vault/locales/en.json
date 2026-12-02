@@ -162,5 +162,7 @@
   "trash_confirm_one": "Move this document to trash? You can restore it later.",
   "trash_confirm_other": "Move {{count}} documents to trash? You can restore them later.",
   "delete_confirm_one": "Permanently delete this document and all its versions? This cannot be undone.",
-  "delete_confirm_other": "Permanently delete {{count}} documents and all their versions? This cannot be undone."
+  "delete_confirm_other": "Permanently delete {{count}} documents and all their versions? This cannot be undone.",
+  "pdf_preview": "View PDF",
+  "text_preview": "Read extracted text"
 }

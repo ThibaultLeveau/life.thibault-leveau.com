@@ -162,5 +162,7 @@
   "trash_confirm_one": "Déplacer ce document dans la corbeille ? Vous pourrez le restaurer.",
   "trash_confirm_other": "Déplacer {{count}} documents dans la corbeille ? Vous pourrez les restaurer.",
   "delete_confirm_one": "Supprimer définitivement ce document et toutes ses versions ? Cette action est irréversible.",
-  "delete_confirm_other": "Supprimer définitivement {{count}} documents et toutes leurs versions ? Cette action est irréversible."
+  "delete_confirm_other": "Supprimer définitivement {{count}} documents et toutes leurs versions ? Cette action est irréversible.",
+  "pdf_preview": "Voir le PDF",
+  "text_preview": "Lire le texte extrait"
 }

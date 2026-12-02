@@ -1111,3 +1111,7 @@
     margin-bottom: 18px;
   }
 }
+
+.vault-preview-switch {
+  margin-block-end: 8px;
+}

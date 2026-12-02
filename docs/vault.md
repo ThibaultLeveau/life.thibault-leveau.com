@@ -24,7 +24,7 @@ Les cases à cocher sélectionnent les documents de la page pour les déplacer, 
 
 ![Informations et aperçu d’un document fictif.](assets/screenshots/fr/vault-document.png)
 
-Les images PNG/JPEG/WebP et les PDF compatibles possèdent un aperçu. Le texte extrait s’affiche pour les autres formats compatibles. Le téléchargement restitue toujours **les octets originaux**, avec leur nom de fichier conservé et nettoyé des chemins et caractères de contrôle. L’empreinte SHA-256 est consultable dans les informations.
+Les images PNG/JPEG/WebP possèdent un aperçu. Les PDF compatibles utilisent le lecteur PDF du navigateur lorsqu’il est disponible, avec un bouton pour lire le texte extrait. Sans lecteur PDF, ce texte s’affiche automatiquement ; les scans sans texte restent téléchargeables. Le texte extrait s’affiche pour les autres formats compatibles. Le téléchargement restitue toujours **les octets originaux**, avec leur nom de fichier conservé et nettoyé des chemins et caractères de contrôle. L’empreinte SHA-256 est consultable dans les informations.
 
 **Ajouter une version** remplace le contenu courant en conservant titre, classement, dates et versions précédentes. L’onglet Versions permet de télécharger chacune des 25 versions possibles. L’historique présente les 100 dernières opérations documentaires, conservées avec leur instant et leur version ; il ne constitue pas un audit de téléchargement. Les versions antérieures ne sont pas incluses dans la recherche.
 
