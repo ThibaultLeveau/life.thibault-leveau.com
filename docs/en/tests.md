@@ -168,7 +168,7 @@ Migration and atomic credential rotation run on real PostgreSQL. Container accep
 
 ## Wealth scenarios
 
-`backend/tests/test_wealth.py` covers cents, month-end schedules, interest, corrections, atomicity, idempotency, ownership, activation, constraints and downgrade. `frontend/tests/wealth.spec.ts` covers bulk entry, inline types, estimates/corrections, removal/restoration, drafts/errors/conflicts and FR/EN/themes at 320 px. Shared suites check navigation and documentation; container tests compare all four restored tables and check triggers. Wealth screenshots use only the documentation generator’s fictional accounts.
+`backend/tests/test_wealth.py` covers cents, month-end schedules, interest, corrections, atomicity, idempotency, ownership, activation, constraints and downgrade. `frontend/tests/wealth.spec.ts` covers bulk entry, inline types, estimates/corrections, removal/restoration, drafts/errors/conflicts and FR/EN/themes at 320 px. Shared suites check navigation and documentation; container tests compare all four restored tables and check triggers. Wealth screenshots use only the documentation generator’s fictional accounts. The responsive review also covers 390/800/1024/1440 px, readable chart axes after resizing, 44 px touch controls, access to the first balance field, large positive/negative balances and long names. Report selection and keyboard table scrolling are checked.
 
 ### Life AI branding and proportions
 

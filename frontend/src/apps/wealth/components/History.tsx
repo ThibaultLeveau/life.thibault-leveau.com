@@ -86,7 +86,12 @@ export function ReportDialog({
               {tr("net")} <strong>{money(report.data.net_cents)}</strong>
             </p>
             <Metrics value={report.data} />
-            <div className="wealth-table-scroll">
+            <div
+              className="wealth-table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label={tr("snippet_entries")}
+            >
               <table>
                 <thead>
                   <tr>
@@ -154,7 +159,12 @@ export function ScheduleDialog({
         {resource.data && (
           <>
             {resource.data.installments.length ? (
-              <div className="wealth-table-scroll">
+              <div
+                className="wealth-table-scroll"
+                tabIndex={0}
+                role="region"
+                aria-label={tr("schedule")}
+              >
                 <table>
                   <thead>
                     <tr>

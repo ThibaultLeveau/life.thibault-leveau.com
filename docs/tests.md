@@ -190,7 +190,7 @@ Les migrations et la rotation atomique des credentials sont vérifiées sur Post
 
 ## Parcours Patrimoine
 
-`backend/tests/test_wealth.py` couvre centimes, échéances de fin de mois, intérêts, corrections, atomicité, idempotence, propriétaires, activation, contraintes et downgrade. `frontend/tests/wealth.spec.ts` vérifie saisie groupée, types dans le formulaire, estimation/correction, retrait/réintégration, brouillons/erreurs/conflits et FR/EN/thèmes à 320 px. Les parcours partagés vérifient navigation et documentation ; le test de conteneur compare les quatre tables après restauration et contrôle les triggers. Les captures Patrimoine utilisent uniquement les comptes fictifs du générateur documentaire.
+`backend/tests/test_wealth.py` couvre centimes, échéances de fin de mois, intérêts, corrections, atomicité, idempotence, propriétaires, activation, contraintes et downgrade. `frontend/tests/wealth.spec.ts` vérifie saisie groupée, types dans le formulaire, estimation/correction, retrait/réintégration, brouillons/erreurs/conflits et FR/EN/thèmes à 320 px. Les parcours partagés vérifient navigation et documentation ; le test de conteneur compare les quatre tables après restauration et contrôle les triggers. Les captures Patrimoine utilisent uniquement les comptes fictifs du générateur documentaire. La revue responsive couvre aussi 390/800/1024/1440 px, la lisibilité des axes après redimensionnement, les commandes tactiles de 44 px, la hauteur du premier montant à saisir, les grands soldes positifs/négatifs et les noms longs. La sélection des relevés et le défilement clavier des tableaux sont vérifiés.
 
 ### Branding et proportions Life AI
 

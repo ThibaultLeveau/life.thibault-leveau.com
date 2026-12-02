@@ -4,11 +4,19 @@
 
 ![Wealth overview showing net worth, assets, debts, history and allocation using fictional data.](../assets/screenshots/en/wealth-overview.png)
 
+The gold identity uses the Wealth logo from the library. **Overview** brings net worth, assets, debts and savings together. Use the date selector in the net worth card to view another report; **Confirmed** identifies recorded balances.
+
+On mobile, the **+** button in the heading opens report entry. The summary stays compact, chart labels remain readable and allocation becomes a bar with category amounts and percentages. Light, dark and system themes are supported in French and English.
+
+![Overview at 320 px: compact balances and a readable chart.](../assets/screenshots/en/wealth-overview-mobile.png)
+
 ## Your first report
 
 Open **Record balances**, choose a date, then **Add account** or **Add debt**. Enter a name, type and balance. Decimal commas and periods are accepted, with at most two decimal places. Accounts may have negative balances; debts must have a zero or positive remaining principal.
 
 Add, edit or remove multiple entries before **Save report**. All changes are confirmed together. An error preserves your draft. **Undo removal** brings an entry back before saving; previously removed entries appear under **Removed accounts and debts**, with a **Restore** action. Removing an item never rewrites earlier reports.
+
+On small screens, **Types** opens the same editor as **Manage types** on desktop. Names, types and amounts remain editable in each row; estimation guidance appears alongside monthly debts when relevant. Controls retain touch targets of at least 44 px.
 
 ![Bulk balance entry with a configurable monthly debt.](../assets/screenshots/en/wealth-entry.png)
 
@@ -40,6 +48,10 @@ Balance changes may reflect deposits, withdrawals, valuations, and account addit
 ## History and corrections
 
 New reports follow chronological order from the latest report through today (Europe/Paris calendar date). Correct the latest report by choosing the same date. Its new revision replaces that chart point, while earlier revisions remain available in **History → Preserved corrections**. Historical balances, names, categories and schedules are frozen. Dates earlier than the latest report cannot be changed in this version.
+
+![Report history with net balances and notes.](../assets/screenshots/en/wealth-history.png)
+
+Detailed report, chart and schedule tables scroll horizontally within their own area. Use Tab to focus the table and arrow keys to scroll; the page stays within the screen width.
 
 ![Wealth entry on a narrow mobile screen.](../assets/screenshots/en/wealth-entry-mobile.png)
 

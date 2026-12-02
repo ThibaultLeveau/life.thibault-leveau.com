@@ -11,6 +11,7 @@ import {
   ApplicationSidebar,
   ApplicationTopbar,
 } from "../../shared/ui/ApplicationNavigation";
+import { ApplicationMark } from "../../shared/ui/ApplicationMark";
 import { Icon } from "../../shared/ui/Icon";
 import { wealthApi } from "./api";
 import { tr } from "./i18n";
@@ -133,19 +134,25 @@ export function Page() {
         <div className="wealth-content">
           <header className="wealth-page-heading">
             <div>
-              <p className="eyebrow">{tr("eyebrow")}</p>
-              <h1 tabIndex={-1} ref={heading}>
-                {tr(tab)}
-              </h1>
+              <div className="wealth-brand-heading">
+                <ApplicationMark icon="wallet" size={40} />
+                <div>
+                  <p className="eyebrow">{tr("app")}</p>
+                  <h1 tabIndex={-1} ref={heading}>
+                    {tr(tab)}
+                  </h1>
+                </div>
+              </div>
               <p className="muted">{tr(`${tab}_subtitle`)}</p>
             </div>
             {tab !== "entry" && (
               <button
-                className="primary-button"
+                className="primary-button wealth-entry-action"
+                aria-label={tr("entry")}
                 onClick={() => choose("entry")}
               >
                 <Icon name="plus" />
-                {tr("entry")}
+                <span className="wealth-entry-action-label">{tr("entry")}</span>
               </button>
             )}
           </header>
