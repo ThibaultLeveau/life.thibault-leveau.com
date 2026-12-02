@@ -276,3 +276,10 @@ Aucune table ni migration supplémentaire : les premières versions de relevés 
 ## Archives des courses terminées
 
 La migration `0023_shopping_archives` ajoute l’invariant terminé ⇒ archivé à `recipes_lists`. Les anciennes listes terminées actives reçoivent une date d’archive, une nouvelle version et un instantané immuable `archived` dans la langue du compte ; leur date de fin originale, leurs articles et les événements antérieurs restent intacts. Aucune récompense n’est rejouée. Réouverture/restauration vident ensemble les dates courantes de fin/archive et enregistrent les événements compensateurs, en conservant achats et anciennes dates dans l’historique. Une archive manuelle n’implique jamais une fin. La sauvegarde PostgreSQL inclut ces champs et événements.
+
+
+## Notes
+
+Migration additive `0024_notes` : `notes_workspaces` (version et préférences par compte), `notes_pages` (arbre, document JSON validé, texte de recherche, présentation, version, dates et archive), `notes_revisions` (instantanés immuables par version), `notes_links` (références internes) et `notes_images` (WebP privés). Les clés étrangères composées imposent le propriétaire des parents, versions et liens. Un trigger interdit modification/suppression des révisions. Les services contrôlent cycles, profondeurs, quotas et références d’images.
+
+Les archives sont héritées des ancêtres sans réécriture des enfants. Une restauration de version ajoute un instantané ; elle ne déplace pas la page. Les copies réorientent les liens internes de leur sous-arbre. Désactivation et réactivation préservent toutes les tables. Les images et l’historique ne sont pas purgés automatiquement. [API](notes-api.md) et [sauvegarde](sauvegardes.md#notes).

@@ -70,6 +70,14 @@ Accounts, debts, balance reports and charts.
 
 </div>
 
+<div markdown>
+
+[Notes](notes.md)
+
+Pages, block writing, templates and revision history.
+
+</div>
+
 </div>
 
 ## Technical documentation

@@ -55,3 +55,8 @@ Life AI has no dedicated calendar or quests. Its disabled settings section shows
 ## Wealth
 
 **Wealth** provides account/debt type editing and the shared usage-day calendar. Types use `GET /api/v1/wealth/state` and `PUT /api/v1/wealth/types` with `expected_version`. A conflict preserves the draft. Usage days use the versioned progression API; the timezone and vacations remain under General. Each form saves separately. [Wealth guide](wealth.md#tracking-quests-and-settings).
+
+
+## Notes
+
+The Notes section sets typography and width for new pages and page-tree sorting. Individual page settings remain contextual. Preferences are stored through the API and unsaved changes are protected. [Guide](notes.md).

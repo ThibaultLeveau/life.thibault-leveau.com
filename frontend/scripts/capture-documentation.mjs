@@ -4,6 +4,7 @@ import { captureTracking } from './capture-tracking.mjs';
 import { captureRecipes } from './capture-recipes.mjs';
 import { captureSport } from './capture-sport.mjs';
 import { captureShopping } from './capture-shopping.mjs';
+import { captureNotes } from './capture-notes.mjs';
 import { captureWealth } from './capture-wealth.mjs';
 import { chromium, expect } from '@playwright/test';
 import { captureAssistantTasks } from './capture-assistant-tasks.mjs';
@@ -65,6 +66,10 @@ try {
     }
     if (process.env.LIFE_DOCS_ONLY === 'tasks') {
       await captureTasks({api, page, capture, t, today});
+      await context.close(); continue;
+    }
+    if (process.env.LIFE_DOCS_ONLY === 'notes') {
+      await captureNotes({api, page, capture, t});
       await context.close(); continue;
     }
     if (process.env.LIFE_DOCS_ONLY === 'wealth') {
@@ -194,6 +199,7 @@ try {
     }
     if (process.env.LIFE_DOCS_ONLY === 'assistant-tasks') { await context.close(); continue; }
     if (!onlyOkr) await captureWealth({api, page, capture, t, today});
+    if (!onlyOkr) await captureNotes({api, page, capture, t});
     if (!onlyOkr) await captureStore();
     await captureDashboard();
     await capture('life-ai', '/ai');

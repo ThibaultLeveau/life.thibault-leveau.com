@@ -28,6 +28,7 @@ check:
 	npm --prefix frontend run typecheck
 	node --check frontend/scripts/capture-documentation.mjs
 	node --check frontend/scripts/capture-tasks.mjs
+	node --check frontend/scripts/capture-notes.mjs
 	node --check frontend/scripts/capture-wealth.mjs
 	node --check frontend/scripts/capture-sport.mjs
 	node --check frontend/scripts/capture-recipes.mjs

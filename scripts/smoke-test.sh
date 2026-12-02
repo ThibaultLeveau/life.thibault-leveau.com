@@ -46,6 +46,12 @@ get('/sport')
 get('/tracking')
 get('/okr')
 get('/recipes')
+get('/notes')
+get('/settings?application=notes')
+get('/api/v1/notes/state', 401)
+for language in ('', 'en/'):
+    get(f'/documentation/{language}notes/')
+    get(f'/documentation/{language}notes-api/')
 get('/wealth')
 get('/settings?application=wealth')
 get('/api/v1/wealth/state', 401)
@@ -100,6 +106,8 @@ get('/api/v1/agenda/tasks', 401)
 get('/api/docs')
 body, _ = get('/api/openapi.json')
 schema_paths = json.loads(body)['paths']
+for path in ('state', 'search', 'templates', 'pages', 'pages/{id}', 'pages/{id}/archive', 'pages/{id}/location', 'pages/{id}/duplicate', 'pages/{id}/revisions', 'pages/{id}/revisions/{revision_id}', 'pages/{id}/revisions/{revision_id}/restore', 'preferences', 'import', 'pages/{id}/export', 'images', 'images/{id}'):
+    assert f'/api/v1/notes/{path}' in schema_paths, path
 for path in ('state', 'types', 'projection', 'reports', 'reports/{id}', 'items/{id}/schedule', 'revisions'):
     assert f'/api/v1/wealth/{path}' in schema_paths
 for path in ('/api/v1/recipes/ingredients', '/api/v1/recipes/recipes', '/api/v1/recipes/lists/{id}/import', '/api/v1/okr/objectives', '/api/v1/okr/achievements', '/api/v1/okr/settings', '/api/v1/health', '/api/v1/agenda/view', '/api/v1/agenda/tasks', '/api/v1/applications', '/api/v1/applications/{application_id}', '/api/v1/sport/statistics', '/api/v1/sport/sessions', '/api/v1/tracking/calendar', '/api/v1/tracking/trackers', '/api/v1/integrations/evaluate', '/api/v1/progression', '/api/v1/progression/settings', '/api/v1/progression/{application_id}/history', '/api/v1/progression/{application_id}/quests'):

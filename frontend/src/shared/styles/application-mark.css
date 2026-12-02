@@ -33,3 +33,8 @@
   --mark-start: #397f8b;
   --mark-end: #183d59;
 }
+
+[data-mark="notebook"] {
+  --mark-start: #6b8974;
+  --mark-end: #345743;
+}

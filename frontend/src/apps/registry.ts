@@ -1,3 +1,4 @@
+import { application as notes } from "./notes/manifest";
 import { application as life_ai } from "./life_ai/manifest";
 import { application as tasks } from "./tasks/manifest";
 
@@ -11,4 +12,4 @@ import { application as recipes } from "./recipes/manifest";
 
 import { application as wealth } from "./wealth/manifest";
 
-export const applications = [tasks, sport, tracking, okr, recipes, life_ai, wealth];
+export const applications = [tasks, sport, tracking, okr, recipes, life_ai, wealth, notes];

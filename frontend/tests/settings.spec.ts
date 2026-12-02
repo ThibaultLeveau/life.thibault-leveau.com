@@ -12,6 +12,7 @@ const appNames = {
   recipes: "Cuisine",
   life_ai: "Life AI",
   wealth: "Patrimoine",
+  notes: "Notes",
 };
 const sectionNav = (page: Page) =>
   page.getByRole("navigation", { name: "Sections des réglages" });
@@ -340,6 +341,7 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
           "okr",
           "recipes",
           "wealth",
+          "notes",
         ]) {
           await page
             .locator(
@@ -350,7 +352,9 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
             page.locator(`.settings-navigation a[aria-current="page"]`),
           ).toHaveAttribute("href", `/settings?application=${id}`);
           await expect(
-            id === "wealth"
+            id === "notes"
+              ? page.locator(".notes-settings-form")
+              : id === "wealth"
               ? page.locator(".wealth-types")
               : page
                   .locator(".progression-settings input[type=checkbox]")

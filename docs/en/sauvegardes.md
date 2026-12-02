@@ -255,3 +255,10 @@ Revision remains `0021_wealth`. The existing dump includes Wealth reports, its p
 ## Migration 0023 — Shopping archives
 
 Take the normal dump before migration. Historical completion dates, purchases, events and XP must match after restore; legacy completed lists gain only an archive event and one version. A downgrade removes the constraint but preserves archives and their events, without restoring completed lists to active status. An old image may reject the schema and cannot enforce the new lifecycle: use a compatible image or an explicitly approved full backup restore. Stop the old web process during migration and restart the validated image; an older completion write would violate the new constraint. No new secret, service or storage.
+
+
+## Notes
+
+The standard PostgreSQL dump includes all five `notes_*` tables, JSON documents, binary images and every revision. No external files, extra volume or dedicated secret. Back up before `0024_notes`. The previous image remains compatible with these additive tables but does not expose Notes. Downgrade refuses existing Notes pages, preferences or images to prevent silent loss.
+
+Restore into a disposable database, run a compatible image and verify tree/order, writing/formatting, tags/favorites/templates, private images/backlinks, history/restoration, inherited archives, settings and disable/re-enable preservation. Compare UUIDs, dates, versions and bytes before/after. The container test keeps a synthetic page and image in the dump and reads them after restoration. Single-page Markdown/JSON exports do not replace this complete backup. Monitor immutable history growth and the 100 MB image limit per account.

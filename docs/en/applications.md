@@ -108,3 +108,8 @@ Life AI is available at `/ai`, disabled by default for new accounts. Migration p
 ## Wealth
 
 Enable [Wealth](wealth.md) to configure accounts and debts, record balances together and track changes. Types are customizable; monthly debts have reusable schedules and editable estimates. Disabling preserves all history.
+
+
+## Notes
+
+Enable **Notes** to open the editor and pages at `/notes`. It is disabled by default; disabling preserves all pages, images and revisions. [Notes guide](notes.md).

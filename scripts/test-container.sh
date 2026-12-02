@@ -109,6 +109,22 @@ request('/assistant/conversations', {'title': 'Assistant restore fixture'}, head
 request('/assistant/memories', {
     'content': 'I work on a synthetic restoration project.', 'category': 'projects',
 }, headers=headers)
+# Notes fixtures exercise links, history, preferences, images and disabled preservation.
+from uuid import uuid4
+request('/applications/notes', {'enabled': True}, 'PUT', headers)
+image = request('/notes/images', {'id': str(uuid4()), 'data': 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGOMbs9nIAUwkaR6VMOohiGlAQA5pgFx3LAu4wAAAABJRU5ErkJggg=='}, headers=headers)
+child = request('/notes/pages', {'id': str(uuid4()), 'title': 'Notes restore child'}, headers=headers)
+page = request('/notes/pages', {'id': str(uuid4()), 'title': 'Notes restore fixture',
+    'favorite': True, 'tags': ['Restoration'], 'content': {'type': 'doc', 'content': [
+        {'type': 'paragraph', 'content': [{'type': 'text', 'text': 'A preserved reference',
+            'marks': [{'type': 'link', 'attrs': {'href': '/notes?page=' + child['id']}}]}]},
+        {'type': 'image', 'attrs': {'src': image['src'], 'alt': 'Synthetic backup image'}}
+    ]}}, headers=headers)
+request('/notes/pages/' + child['id'] + '/location', {
+    'expected_version': child['version'], 'parent_id': page['id']}, 'PUT', headers)
+request('/notes/pages/' + page['id'] + '/archive', {
+    'expected_version': page['version'], 'archived': True}, 'PUT', headers)
+request('/applications/notes', {'enabled': False}, 'PUT', headers)
 PY
 
 # Read-only runtime, real parsers and HTTP admission; no paid provider is contacted.
@@ -225,6 +241,17 @@ for sport_table in sport_exercises sport_workouts sport_sessions sport_measureme
   restored_sport=$(docker exec "$db" psql -U life -d life_restored -Atc "$sport_query")
   [[ "$source_sport" != '[]' && "$source_sport" == "$restored_sport" ]]
 done
+# Compare every Notes byte, page, owner link, preference and immutable revision.
+for notes_table in notes_workspaces notes_pages notes_links notes_images notes_revisions; do
+  notes_query="SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text), '[]'::jsonb) FROM $notes_table t"
+  source_notes=$(docker exec "$db" psql -U life -d life -Atc "$notes_query")
+  restored_notes=$(docker exec "$db" psql -U life -d life_restored -Atc "$notes_query")
+  [[ "$source_notes" != '[]' && "$source_notes" == "$restored_notes" ]]
+done
+if docker exec "$db" psql -U life -d life_restored --set ON_ERROR_STOP=1 -c "UPDATE notes_revisions SET reason = 'rewritten'" >"$temporary/notes-immutable-check" 2>&1; then
+  echo 'Notes history must remain immutable after restoration' >&2
+  exit 1
+fi
 # Compare all Tracking definitions, source snapshots, corrections and settings.
 for tracking_table in tracking_trackers tracking_definitions tracking_entries tracking_entry_revisions tracking_settings; do
   tracking_query="SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text), '[]'::jsonb) FROM $tracking_table t"
@@ -341,6 +368,23 @@ with TestClient(create_app(settings), base_url=str(settings.public_base_url)) as
     login = client.post("/api/v1/auth/session", json={
         "username": "browser-test", "password": "synthetic-browser-password"})
     assert login.status_code == 200, login.text
+    assert client.get("/api/v1/notes/state").status_code == 403
+    headers = {"X-CSRF-Token": login.json()["csrf_token"]}
+    assert client.put("/api/v1/applications/notes", json={"enabled": True}, headers=headers).status_code == 200
+    notes = client.get("/api/v1/notes/state").json()
+    root = next(p for p in notes["pages"] if p["title"] == "Notes restore fixture")
+    assert root["effective_archived"] and root["favorite"] and root["tags"] == ["Restoration"]
+    restored = client.put("/api/v1/notes/pages/" + root["id"] + "/archive", headers=headers,
+        json={"expected_version": root["version"], "archived": False})
+    assert restored.status_code == 200
+    note = restored.json()
+    image = client.get(note["content"]["content"][1]["attrs"]["src"])
+    assert image.status_code == 200 and image.headers["content-type"] == "image/webp"
+    revisions = client.get("/api/v1/notes/pages/" + root["id"] + "/revisions").json()
+    assert len(revisions) >= 3
+    child = next(p for p in notes["pages"] if p["title"] == "Notes restore child")
+    assert child["parent_id"] == root["id"]
+    assert client.get("/api/v1/notes/pages/" + child["id"]).json()["backlinks"][0]["id"] == root["id"]
     for id, data in expected.items():
         response = client.get(f"/api/v1/assistant/sources/{id}/content")
         assert response.status_code == 200 and response.content == data

@@ -376,3 +376,10 @@ Publish validated `main` with `scripts/deploy.sh` and its normal backup. There i
 ## Shopping lists and archives
 
 After review, checks, CI and merge, prebuild the three images at the validated main SHA, then stop only `web` for the migration window and run `scripts/deploy.sh`. Its normal backup precedes `0023_shopping_archives`; cached builds keep this window short. Do not remove volumes. Verify the three running image SHAs, schema revision, health probes, HTTPS `/recipes`, OpenAPI and FR/EN guides. On a synthetic account: add/check/finish, disappearance from active lists, archived detail, reopen preserving purchases, copy with cleared checks, manual archive/restore and mobile 320 px/keyboard. Record backup, SHA and results in issue #125.
+
+
+## Deploying Notes
+
+After review, CI and merge, deploy `main` with `scripts/deploy.sh`. The standard backup precedes additive migration `0024_notes`, compatible with existing applications continuing to write. No new secret, service or volume. Verify the running SHA, Alembic `0024_notes` (or later), probes, `/notes`, `/settings?application=notes`, OpenAPI and Notes/API guides in both languages over HTTPS.
+
+Using a synthetic account, enable Notes, create/save/reload a rich page, check private images, subpages, conflicts, history, archive/restoration and disable/re-enable preservation, then clean up the acceptance account through the existing procedure. Also check bundled license notices. Record commit, backup and results in issue #144.

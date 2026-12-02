@@ -239,3 +239,7 @@ La finition visuelle Sport (#131) réutilise la matrice de densité mobile Sport
 ## Revue visuelle Cuisine
 
 `recipes-design.spec.ts` couvre les catalogues, fiches, éditeurs, courses, archives et import en FR/EN, clair/sombre/système, PC et 320 px. Il vérifie la place du contenu utile, les cibles de création, les titres et unités longs, les portions API, le menu clavier, les brouillons et les états vide/erreur. Les parcours existants couvrent import, magasin, archives et préparation avec clavier mobile. `LIFE_DOCS_ONLY=recipes make docs-screenshots` régénère les captures Cuisine FR/EN sur des comptes synthétiques jetables, sans navigation externe ni appel fournisseur.
+
+## Validation de Notes
+
+`backend/tests/test_notes.py` couvre documents, concurrence optimiste, arborescence, propriétaires, images, versions immuables, modèles, échanges Markdown, capacités Life AI et préservation après désactivation. Les tests de frontières/activation couvrent automatiquement les routes enregistrées. `frontend/tests/notes.spec.ts` exerce rédaction réelle, menus slash, tableaux, conflits et copie de récupération, historique, images/import/export, FR/EN, thèmes, clavier et 320 px. `LIFE_DOCS_ONLY=notes make docs-screenshots` régénère les captures fictives dédiées.
