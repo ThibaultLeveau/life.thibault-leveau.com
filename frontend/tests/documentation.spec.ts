@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const guides = [
+  { id: "notes", path: "notes", pages: ["notes"], query: ["rédaction", "writing"] },
   { id: "wealth", path: "wealth", pages: ["wealth"], query: ["relevé", "report"] },
   { id: "general", path: "applications", pages: ["applications", "settings", "progression"], query: ["applications", "applications"] },
   { id: "life_ai", path: "assistant", pages: ["assistant"], query: ["mémoire", "memory"] },

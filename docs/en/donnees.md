@@ -275,3 +275,10 @@ No additional table or migration: first report revisions provide activity facts,
 ## Completed shopping archives
 
 Migration `0023_shopping_archives` adds the invariant completed ⇒ archived to `recipes_lists`. Existing completed active lists receive an archive timestamp, a new version and an immutable `archived` snapshot in the account language; their original completion date, items and earlier events remain unchanged. No reward is replayed. Reopening/restoring clears current completion/archive timestamps together and records compensating events, retaining purchases and previous dates in history. Manual archives never imply completion. PostgreSQL backups include all of these fields and events.
+
+
+## Notes
+
+Additive migration `0024_notes` creates `notes_workspaces` (account version/preferences), `notes_pages` (tree, validated JSON, searchable text, presentation, version, dates and archive), `notes_revisions` (immutable snapshots by version), `notes_links` (internal references) and `notes_images` (private WebP bytes). Composite foreign keys enforce ownership of parents, revisions and links. A trigger rejects revision updates/deletions. Services validate cycles, depth, quotas and image references.
+
+Archive status is inherited from ancestors without rewriting children. Revision restoration adds a snapshot without moving the page. Copies redirect links inside the copied subtree. Disabling/re-enabling preserves all tables. Images and history are not automatically purged. [API](notes-api.md) and [backup](sauvegardes.md#notes).

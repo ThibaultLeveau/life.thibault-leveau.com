@@ -1,0 +1,21 @@
+{
+  "not_found": "This page is unavailable.",
+  "conflict": "This page has changed elsewhere. Your draft has not overwritten it. Reload or save your draft as a new page.",
+  "workspace_conflict": "Your workspace has changed. Refresh it before trying again.",
+  "document": "This document contains an unsupported or invalid block.",
+  "document_limit": "A page can contain up to 200,000 characters, 10,000 nodes and 16 nesting levels.",
+  "page_limit": "Your workspace can contain up to 2,000 pages, including archived pages.",
+  "parent": "Choose an active page outside this page's descendants. Pages can be nested up to 12 levels.",
+  "archived": "Restore this page and its parents before editing it.",
+  "locked": "Unlock this page before editing its contents.",
+  "url": "Use an https, http, mailto or owned Notes page link.",
+  "image": "Choose a valid PNG, JPEG or WebP image up to 5 MB and 16 million pixels.",
+  "image_limit": "Your Notes images have reached the 100 MB limit.",
+  "image_missing": "An image in this document is unavailable.",
+  "copy": "Copy of {title}",
+  "untitled": "Untitled",
+  "revision_missing": "This revision is unavailable.",
+  "tags": "Use up to 12 distinct tags with 30 characters each.",
+  "import": "Choose a UTF-8 Markdown document up to 200,000 characters.",
+  "idempotency": "This creation identifier was already used for a different page."
+}

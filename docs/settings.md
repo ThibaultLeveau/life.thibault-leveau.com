@@ -68,3 +68,8 @@ Life AI n’a pas de calendrier ou de quêtes propres. Sa section désactivée a
 ## Patrimoine
 
 **Patrimoine** propose la gestion des types de comptes/dettes et le calendrier commun des jours d’utilisation. Les types passent par `GET /api/v1/wealth/state` et `PUT /api/v1/wealth/types` avec `expected_version`. Un conflit conserve le brouillon. Les jours passent par l’API versionnée de progression ; fuseau et vacances restent dans Général. Chaque formulaire s’enregistre séparément. [Guide Patrimoine](wealth.md#suivi-quetes-et-reglages).
+
+
+## Notes
+
+La section Notes définit la typographie et la largeur des nouvelles pages et l’ordre de l’arborescence. Les réglages de chaque page restent contextuels. Les préférences sont enregistrées par API et les brouillons sont protégés. [Guide](notes.md).

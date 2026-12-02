@@ -70,6 +70,14 @@ Comptes, dettes, relevés et graphiques.
 
 </div>
 
+<div markdown>
+
+[Notes](notes.md)
+
+Pages, rédaction par blocs, modèles et historique.
+
+</div>
+
 </div>
 
 ## Documentation technique

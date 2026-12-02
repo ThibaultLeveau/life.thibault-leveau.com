@@ -114,3 +114,8 @@ Life AI est disponible sur `/ai`, désactivée par défaut pour les nouveaux com
 ## Patrimoine
 
 Activez [Patrimoine](wealth.md) pour déclarer comptes et dettes, saisir leurs montants en un relevé et suivre leur évolution. Les types sont personnalisables ; les dettes mensualisées disposent d’un échéancier prérempli corrigeable. Désactiver conserve tout l’historique.
+
+
+## Notes
+
+Activez **Notes** pour retrouver l’éditeur et les pages sur `/notes`. L’application est désactivée par défaut ; la désactivation conserve toutes les pages, images et versions. [Guide Notes](notes.md).

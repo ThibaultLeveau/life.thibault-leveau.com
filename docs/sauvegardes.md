@@ -262,3 +262,10 @@ La révision reste `0021_wealth`. Le dump existant inclut relevés Patrimoine, l
 ## Migration 0023 — Archives des courses
 
 Créer le dump habituel avant migration. Dates de fin historiques, achats, événements et XP doivent être identiques après restauration ; les anciennes listes terminées gagnent seulement un événement d’archive et une version. Le downgrade retire la contrainte mais conserve archives et événements, sans remettre les listes terminées parmi les actives. Une ancienne image peut refuser la révision et n’applique pas le nouveau cycle de vie : utiliser une image compatible ou restaurer intégralement une sauvegarde après accord explicite. Arrêter l’ancien processus web pendant la migration puis démarrer l’image validée ; une ancienne écriture de fin violerait la nouvelle contrainte. Aucun secret, service ou stockage ajouté.
+
+
+## Notes
+
+Le dump PostgreSQL standard contient les cinq tables `notes_*`, les documents JSON, images binaires et toutes les versions. Aucun fichier externe, volume supplémentaire ou secret spécifique. Sauvegarder avant `0024_notes`. L’ancienne image reste compatible avec les tables additives, mais ne propose pas Notes. Le downgrade refuse toute page, préférence ou image Notes existante pour empêcher une perte silencieuse.
+
+Restaurer sur une base jetable, démarrer une image compatible puis vérifier : arborescence et ordre, texte et formatage, tags/favoris/modèles, images privées et backlinks, versions et restauration, archives héritées, paramètres et désactivation/réactivation. Comparer les UUID, dates, versions et octets avant/après. Le test conteneur conserve une page et une image synthétiques dans le dump et les relit après restauration. Les exports Markdown/JSON d’une page ne remplacent pas cette sauvegarde complète. Surveiller la croissance des versions immuables et la limite d’images de 100 Mo par compte.
