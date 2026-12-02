@@ -6,13 +6,25 @@
 
 Activez **Cuisine** dans la bibliothèque LifeOS, puis ouvrez `/recipes`. L’application partage la connexion, les thèmes, la langue et la navigation des autres applications. Elle démarre désactivée et conserve toutes ses données lors d’une désactivation.
 
+## Une Cuisine à votre image
+
+Le logo Cuisine de la bibliothèque signe le carnet, les listes, les modèles et les archives. Les cartes mettent le nom en premier, puis les portions ou l’état et le nombre d’articles. La recherche reste directement accessible. Sur téléphone, l’introduction se fait discrète : **Nouvelle** et **Importer** ouvrent respectivement la nouvelle recette et l’import web. Les titres restent lisibles en entier ; l’extrait de préparation est raccourci dans le carnet, et complet dans la fiche.
+
+La fiche réserve l’espace aux ingrédients et aux étapes : **Ajouter** ajoute à une liste, le crayon ouvre la modification et **Actions (…) → Archiver** range la recette. Dans les courses, **Préparer** et **Magasin** changent le mode. Les cibles tactiles restent d’au moins 44 px. **Vos réussites en cuisine** se déplie au bas du catalogue ; la progression reste accessible dans le badge commun.
+
+![Le carnet Cuisine sur ordinateur, avec le logo partagé et les cartes de recettes.](assets/screenshots/fr/recipes-catalogue.png){ loading=lazy }
+
+![Le carnet compact à 320 px.](assets/screenshots/fr/recipes-catalogue-mobile.png){ loading=lazy }
+
+Autres vues : [fiche mobile](assets/screenshots/fr/recipes-detail-mobile.png), [éditeur mobile](assets/screenshots/fr/recipes-editor-mobile.png), [thème sombre](assets/screenshots/fr/recipes-catalogue-dark.png), [import web mobile](assets/screenshots/fr/recipes-web-import-mobile.png).
+
 ## Votre carnet de recettes
 
 Dans **Mes recettes → Nouvelle recette**, saisissez un nom, le nombre de personnes de référence, les ingrédients avec leur quantité et leur unité, puis les étapes de préparation. Ajoutez chaque ingrédient avant d’enregistrer la recette ; **Annuler** dans le bloc d’ajout efface seulement cet ajout en cours.
 
 Ouvrez une recette et changez **Nombre de personnes** : les quantités sont recalculées depuis la référence, sans modifier celle-ci. Exemple : 125,1 g pour deux personnes donnent 187,65 g pour trois et 375,3 g pour six. L’import utilise exactement le même calcul serveur. Les quantités en pièces peuvent être fractionnaires (par exemple un demi-citron) ; il n’y a pas d’arrondi automatique à la pièce supérieure.
 
-**Modifier** change les quantités de référence et la préparation. Dans cet éditeur, modifier le nombre de personnes indique à combien de personnes correspondent les quantités saisies ; utilisez la consultation pour obtenir une mise à l’échelle. Une recette doit contenir au moins un ingrédient. **Archiver** la range dans les archives ; **Restaurer** la rend à nouveau disponible. L’historique conserve les créations, modifications et changements d’archivage.
+**Modifier** change les quantités de référence et la préparation. Dans cet éditeur, modifier le nombre de personnes indique à combien de personnes correspondent les quantités saisies ; utilisez la consultation pour obtenir une mise à l’échelle. Une recette doit contenir au moins un ingrédient. **Actions (…) → Archiver** la range dans les archives ; **Restaurer** la rend à nouveau disponible. L’historique conserve les créations, modifications et changements d’archivage.
 
 ![Recette : ajuster les portions puis ajouter les ingrédients à une liste.](assets/screenshots/fr/recipes-detail.png){ loading=lazy }
 

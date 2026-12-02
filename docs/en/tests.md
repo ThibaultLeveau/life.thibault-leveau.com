@@ -129,7 +129,6 @@ Every French page has an English counterpart and belongs to one guide. Strict bu
 
 Run `scripts/capture-documentation.sh` to regenerate screenshots. It builds the app, creates disposable PostgreSQL and two demo accounts, starts a loopback test server, captures both languages and removes its own server/container. Playwright Chromium and its system dependencies must already be installed. Never point this fixture at production. The Node capture script accepts only an explicit loopback URL and dedicated documentation accounts; its seed state is temporary. Screenshots are versioned in docs/assets/screenshots/fr and en and contain no real account data. Review them visually and add localized alternative text/captions when updating guides. Swagger’s technical controls remain English in both captures.
 
-
 ## Sport UX (issue 74) {#finition-sport-issue-74}
 
 `test_sport_ux.py` covers partial/versioned preferences, isolation/preservation, complete facets, copies, frozen preparation/context, history navigation, statistical baselines, actual completion XP, UTC calendar and migration 0014 loss protection. `sport-ux.spec.ts` covers views by format, debounced requests, lists under latency, navigation continuity, drafts, pending-write closure, conflict comparison/copies, selection across pages, direct reorder, set focus and normalized drafts, adjustable rest and summary, collapsed measurements, neutral differences and chronological charts with keyboard access. Tests use the real API; delay/error injection is confined to specified scenarios. Shared navigation checks mobile controls remain hidden on desktop regardless of CSS loading order.
@@ -213,3 +212,7 @@ Sport visual polish (#131) uses the Sport mobile density matrix without loosenin
 ## Tasks density and visual identity
 
 `tasks-branding.spec.ts` checks agenda, list and board at 1440, 800, 390 and 320 px in FR/EN and light/dark/system themes: shared logo, two complete simple tasks visible on a small phone, no page overflow, independent 44 px targets checked with centre hit-testing, persisted filters, editing and completion through the API. Existing scenarios cover import, keyboard, selection, dragging and shared navigation. `LIFE_DOCS_ONLY=tasks make docs-screenshots` regenerates eight captures per language on synthetic accounts (desktop and mobile, including a dark board). Chromium emulation is not a physical phone test.
+
+## Cooking Planner visual review
+
+`recipes-design.spec.ts` covers catalogues, details, editors, shopping, archives and import in FR/EN, light/dark/system themes, desktop and 320 px. It checks useful content placement, creation touch targets, long titles and units, API servings, keyboard menus, drafts and empty/error states. Existing journeys cover import, shopping, archives and preparation with the mobile keyboard. `LIFE_DOCS_ONLY=recipes make docs-screenshots` regenerates FR/EN Cooking Planner screenshots on disposable synthetic accounts without external navigation or provider calls.

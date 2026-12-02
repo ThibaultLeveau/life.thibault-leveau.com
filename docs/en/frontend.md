@@ -132,3 +132,7 @@ Conversation translations live in `apps/life_ai/locales`; shared provider labels
 ## Store identity
 
 `shared/ui/ApplicationMark.tsx` draws brand marks from the existing catalogue `icon` key, with a generic fallback for unknown keys. It holds no names, descriptions or routes. Action icons stay in `Icon`. Brand colour tokens live in `shared/styles/application-mark.css`; store content styles live in `pages/library.css`. Backend manifests remain the metadata source. Library search and filters are transient; all activation changes use the common API.
+
+## Cooking Planner presentation
+
+Cooking Planner content reuses `ApplicationMark` and the `--ui-*` tokens. Styling stays in `apps/recipes/styles.css` without changing shared navigation. Mobile headings limit introductory copy; shortened commands retain their full accessible names. Cards limit previews, never titles. Recipe archiving uses the accessible menu already used for lists. API contracts, storage and database schema are unchanged.

@@ -8,7 +8,8 @@ export type MessageKey =
   | "items"
   | "shopping_items"
   | "for_people"
-  | "remaining_count";
+  | "remaining_count"
+  | "result_count";
 i18next.addResourceBundle("fr", "recipes", fr);
 i18next.addResourceBundle("en", "recipes", en);
 export function tr(key: MessageKey, values?: Record<string, unknown>): string {
@@ -28,4 +29,11 @@ export function dateLabel(value: string) {
 
 export function unitLabel(unit: Unit) {
   return tr(`unit_short_${unit}`);
+}
+
+// Remove database scale padding without rounding or changing a typed draft.
+export function quantityInput(value: string) {
+  return value.includes(".")
+    ? value.replace(/0+$/, "").replace(/\.$/, "")
+    : value;
 }
