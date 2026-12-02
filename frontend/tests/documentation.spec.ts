@@ -74,7 +74,7 @@ for (const [index, locale] of ["fr", "en"].entries()) {
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto(prefix);
     const links = page.locator(".guide-cards a, .md-content a.md-button");
-    await expect(links).toHaveCount(9);
+    await expect(links).toHaveCount(guides.length);
     for (const link of await links.all()) await expect(link).toHaveAttribute("href", /\S+/);
     await page.goto(`${prefix}technique/`);
     await expect(page.locator(".guide-toolbar")).toBeVisible();
