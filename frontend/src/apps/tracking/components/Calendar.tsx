@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../../shared/ui/Icon";
 import { trackingApi } from "../api";
-import { addDays, dateLabel, iso, number, parse, windowFor } from "../dates";
+import { addDays, dateLabel, iso, localDay, number, parse, windowFor } from "../dates";
 import { tr } from "../i18n";
 import type { Day, Tracker } from "../types";
 import { LoadState, Score, scoreStyle, useResource } from "./common";
@@ -169,6 +169,9 @@ export function CalendarView({
           ))}
         </select>
       </label>
+      <p className="tracking-calendar-hint muted">
+        {tr("calendar_all_frequencies")}
+      </p>
       <LoadState {...resource} />
       {resource.data && (
         <>
@@ -331,58 +334,6 @@ export function CalendarView({
               />
             </div>
           )}
-          {resource.data.periods.length > 0 && (
-            <section className="tracking-long-periods">
-              <div className="tracking-section-heading">
-                <div>
-                  <h2>{tr("long_periods")}</h2>
-                  <p className="muted">{tr("long_periods_hint")}</p>
-                </div>
-              </div>
-              <div className="tracking-period-list">
-                {resource.data.periods.map((p) => (
-                  <button
-                    key={`${p.tracker_id}:${p.period_start}`}
-                    disabled={
-                      p.period_start > today || p.definition.start_date > today
-                    }
-                    onClick={() =>
-                      onOpen(
-                        p.tracker_id,
-                        p.period_start < p.definition.start_date
-                          ? p.definition.start_date
-                          : p.period_start > today
-                            ? today
-                            : p.period_start,
-                      )
-                    }
-                  >
-                    <span>
-                      <strong>{p.definition.name}</strong>
-                      <small>
-                        {tr(p.definition.frequency)} ·{" "}
-                        {dateLabel(p.period_start)} — {dateLabel(p.period_end)}
-                      </small>
-                    </span>
-                    <Score value={p.entry?.score ?? null} />
-                    <span className="tracking-period-state">
-                      {tr(
-                        p.period_start > today ||
-                          p.definition.start_date > today
-                          ? "future"
-                          : p.entry?.status === "complete"
-                            ? "complete"
-                            : p.period_end >= today
-                              ? "provisional"
-                              : "missing",
-                      )}
-                    </span>
-                    <Icon name="chevron" size={16} />
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
         </>
       )}
     </section>
@@ -402,14 +353,10 @@ function DayDetail({
   onOpen: (id: string, day: string) => void;
 }) {
   const result = useResource(
-    (signal) => trackingApi.current(day, signal, true),
+    (signal) => trackingApi.current(day, signal, true, true),
     [day, revision],
   );
-  const items = result.data?.filter(
-    (o) =>
-      o.definition.frequency === "daily" &&
-      (!filter || o.tracker_id === filter),
-  );
+  const items = result.data?.filter((o) => !filter || o.tracker_id === filter);
   return (
     <aside className="tracking-day-detail" aria-label={tr("day_detail")}>
       <span className="tracking-frequency">
@@ -457,36 +404,53 @@ function DayDetail({
       )}
       <LoadState {...result} />
       <div className="tracking-detail-trackers">
-        {items?.map((o) => (
-          <button key={o.tracker_id} onClick={() => onOpen(o.tracker_id, day)}>
-            <span
-              className={
-                o.entry?.status === "complete"
-                  ? "tracking-done-mark"
-                  : "tracking-empty-mark"
-              }
+        {items?.map((o) => {
+          const today = localDay(o.definition.timezone);
+          const future = o.period_start > today || o.definition.start_date > today;
+          const rangeFormat: Intl.DateTimeFormatOptions = {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          };
+          return (
+            <button
+              key={o.tracker_id}
+              disabled={future}
+              onClick={() => onOpen(o.tracker_id, day > today ? today : day)}
             >
-              {o.entry?.status === "complete" ? (
-                <Icon name="check" size={14} />
-              ) : (
-                <Icon name="edit" size={13} />
-              )}
-            </span>
-            <span>
-              {o.definition.name}
-              <small>
-                {tr(
+              <span
+                className={
                   o.entry?.status === "complete"
-                    ? "review"
-                    : o.entry
-                      ? "resume"
-                      : "start",
-                )}
-              </small>
-            </span>
-            <Score value={o.entry?.score ?? null} />
-          </button>
-        ))}
+                    ? "tracking-done-mark"
+                    : "tracking-empty-mark"
+                }
+              >
+                <Icon
+                  name={o.entry?.status === "complete" ? "check" : "edit"}
+                  size={14}
+                />
+              </span>
+              <span>
+                {o.definition.name}
+                <small className="tracking-detail-period">
+                  {tr(o.definition.frequency)}
+                  {o.definition.frequency !== "daily" && (
+                    <>
+                      {" · "}{dateLabel(o.period_start, rangeFormat)} — {dateLabel(o.period_end, rangeFormat)}
+                    </>
+                  )}
+                </small>
+                <small>
+                  {tr(
+                    future ? "future" : o.entry?.status === "complete"
+                      ? "review" : o.entry ? "resume" : "start",
+                  )}
+                </small>
+              </span>
+              <Score value={o.entry?.score ?? null} />
+            </button>
+          );
+        })}
       </div>
       {items?.length === 0 && <p className="muted">{tr("day_empty")}</p>}
     </aside>

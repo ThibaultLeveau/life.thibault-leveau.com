@@ -13,8 +13,8 @@ L’API `/api/v1/tracking` utilise la session, le CSRF et l’activation `tracki
 | `PUT /trackers/order` | `{ "ids": ["uuid", "…"] }`, ensemble exact des suivis actifs |
 | `PUT /trackers/{id}/archive` | `archived` booléen et `expected_version` |
 | `GET /settings`, `PUT /settings` | Fuseau du tableau de bord et défaut de création |
-| `GET /current?day=YYYY-MM-DD&include_archived=false` | Périodes contenant ce jour ; sans jour, aujourd’hui dans chaque fuseau |
-| `GET /calendar?since=…&until=…&tracker_id=…` | Jours quotidiens et occurrences longues séparées |
+| `GET /current?day=YYYY-MM-DD&include_archived=false&include_future=false` | Périodes contenant ce jour ; sans jour, aujourd’hui dans chaque fuseau |
+| `GET /calendar?since=…&until=…&tracker_id=…` | Synthèses par date de toutes les fréquences et liste des périodes longues uniques |
 | `GET /statistics?since=…&until=…&tracker_id=…` | Calendrier, régularité, score moyen, réussites et tendances du suivi choisi |
 | `GET /achievements` | Ancien contrat compatible : XP recalculés des saisies et cinq badges ; le nouveau mur utilise `/progression` |
 | `GET /trackers/{id}/entries/{day}` | Occurrence, définition applicable et saisie éventuelle |
@@ -23,6 +23,10 @@ L’API `/api/v1/tracking` utilise la session, le CSRF et l’activation `tracki
 | `GET /trackers/{id}/entries/{day}/history?limit=30&offset=0` | Corrections, version décroissante, maximum 100 par page |
 
 `day` sélectionne la période. Pour une semaine, plusieurs jours pointent vers la même saisie, unique par suivi/début de période. Les périodes futures ne peuvent être saisies. Les filtres calendrier acceptent les suivis archivés ; `include_archived=true` permet de retrouver leurs occurrences passées.
+
+`calendar.days` agrège toutes les occurrences couvrant chaque date, après `start_date` : `expected`/`completed` comptent les suivis, `fields`/`filled` leurs réponses obligatoires, `score` leurs objectifs pondérés. Les périodes longues se répètent visuellement sur leurs dates ; `calendar.periods` conserve une occurrence unique par suivi/début de période. Le même contrat vaut pour `statistics.calendar`, mais régularité, moyenne, points et séries restent calculés sans multiplier les périodes. Une date future garde l’état `future`, même si une période déjà commencée possède un score.
+
+`GET /current?day=…&include_archived=true&include_future=true` fournit le détail de toutes les fréquences, y compris les périodes à venir. `include_future` vaut `false` par défaut et n’autorise aucune écriture future. L’interface désactive les périodes non commencées ; pour une période en cours couvrant une date future, elle ouvre la saisie à aujourd’hui dans le fuseau du suivi. Les contrôles de session, d’activation et de propriétaire restent identiques. Aucune migration ni nouveau stockage : les sauvegardes/restaurations PostgreSQL existantes conservent les mêmes données.
 
 ## Définitions et valeurs
 
@@ -63,6 +67,5 @@ Cette saisie est complète et vaut 0/10. Corriger avec `expected_version:1`, `wa
 Les évaluations pour une saisie transforment les erreurs de source 404/409/422 en état `unavailable`. Elles ne déconnectent pas le consommateur. Les compteurs vides valent zéro, une moyenne/dernière mesure sans observation vaut `missing`, un état historique non reconstructible vaut `unavailable`. Les réponses n’ont pas de valeur fictive de remplacement.
 
 Toutes les dates de requête sont comprises entre 2000 et 2100 ; calendrier/statistiques acceptent 367 jours inclus. Les sources sont bornées à dix ans et 20 000 observations par requête. Les entrées utilisées dans les calculs ont également une limite de 20 000 : un dépassement produit 422, sans troncature silencieuse. Voir [intégrations](integrations.md), [données](donnees.md#donnees-de-suivi) et [sauvegardes](sauvegardes.md#migration-0009-suivi).
-
 
 La progression par application, les 60 quêtes, les niveaux jusqu’à 100, les titres, l’historique XP et les jours d’utilisation et vacances passent par l’[API commune de progression](api.md#progression-par-application). Les champs historiques `EntryOutput.xp` et `Statistics.achievements` restent des indicateurs recalculés des saisies, distincts du nouveau journal acquis.

@@ -71,9 +71,13 @@ def save_settings(payload: s.Settings, user: CurrentUser, db: Database):
 
 @router.get("/current", response_model=list[s.Occurrence])
 def current(
-    user: CurrentUser, db: Database, day: date | None = None, include_archived: bool = False
+    user: CurrentUser,
+    db: Database,
+    day: date | None = None,
+    include_archived: bool = False,
+    include_future: bool = False,
 ):
-    return svc.current(db, user, day, include_archived)
+    return svc.current(db, user, day, include_archived, include_future)
 
 
 @router.get("/calendar", response_model=s.Calendar)

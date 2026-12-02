@@ -36,9 +36,9 @@ export const trackingApi = {
     api<{ timezone: string }>("/tracking/settings", "GET", undefined, signal),
   saveSettings: (timezone: string) =>
     api<{ timezone: string }>("/tracking/settings", "PUT", { timezone }),
-  current: (day?: string, signal?: AbortSignal, archived = false) =>
+  current: (day?: string, signal?: AbortSignal, archived = false, future = false) =>
     api<Occurrence[]>(
-      `/tracking/current?include_archived=${archived}${day ? `&day=${day}` : ""}`,
+      `/tracking/current?include_archived=${archived}&include_future=${future}${day ? `&day=${day}` : ""}`,
       "GET",
       undefined,
       signal,

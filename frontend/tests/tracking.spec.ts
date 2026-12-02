@@ -296,9 +296,12 @@ test("Habitudes : calendrier contrasté, mois/année, mobile, clavier et périod
   await page
     .getByRole("combobox", { name: "Mes suivis", exact: true })
     .selectOption("");
+  await expect(page.locator(".tracking-detail-trackers")).toContainText(`Mes lectures ${stamp}`);
   await expect(
-    page.getByText("Les objectifs au long cours", { exact: true }),
-  ).toBeVisible();
+    page.locator(".tracking-detail-trackers > button")
+      .filter({ hasText: `Mes lectures ${stamp}` })
+      .locator(".tracking-detail-period"),
+  ).toContainText("Hebdomadaire");
   await page.getByRole("button", { name: "Année", exact: true }).click();
   await expect(page.locator(".tracking-mini-month")).toHaveCount(12);
   await noOverflow(page);

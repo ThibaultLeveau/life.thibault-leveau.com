@@ -74,13 +74,19 @@ La vue **Mois** montre :
 
 Choisissez un jour pour voir les réponses et reprendre une saisie passée. Les flèches du clavier naviguent entre les jours ; Début/Fin naviguent dans la semaine. Le focus est conservé sur le jour choisi lors du passage à un autre mois. La vue **Année** affiche douze mini-calendriers ; choisir un mois revient à son détail. Le filtre permet de retrouver aussi les suivis archivés. Sur mobile, les cases compactes affichent le jour, le score sur 10 et l’état de saisie. Le dénominateur « /10 » et le nombre de suivis terminés ne sont pas répétés dans chaque case ; la légende indique l’échelle et le panneau du jour présente les données renseignées, le pourcentage et chaque suivi. Le détail vient sous la grille. Les cibles des jours mesurent au moins 44 px, y compris à 320 px de largeur, sans défilement horizontal de la page.
 
-Les suivis hebdomadaires, mensuels et annuels apparaissent dans **Les objectifs au long cours**. Ils ne rendent pas artificiellement tous les jours d’un mois verts. Les couleurs quotidiennes portent sur les suivis quotidiens prévus ce jour-là.
+Les vues **Mois** et **Année** affichent désormais **toutes les fréquences** dans leurs cases. Une date réunit les suivis quotidiens prévus ce jour-là et les suivis hebdomadaires, mensuels et annuels dont la période couvre cette date, à partir du premier jour du suivi. Le filtre s’applique à toutes les fréquences, y compris les archives.
 
-Le score est la moyenne pondérée des objectifs. Sans aucune réponse évaluée, il reste inconnu (`—`). Une réponse obligatoire manquante contribue provisoirement pour zéro ; les objectifs facultatifs sans réponse sont exclus. Un score 10 est réservé aux objectifs effectivement atteints. Le score moyen des statistiques est la moyenne des saisies ayant un score, toutes fréquences confondues ; la régularité rapporte les périodes terminées aux périodes attendues, même encore en cours.
+Par exemple, une saisie hebdomadaire du **16 au 22 novembre** apparaît sur ces sept dates ; celle du **30 novembre au 6 décembre** apparaît dans les deux mois. Le panneau du jour donne le nom, la fréquence, les bornes complètes, le score et l’action de chaque suivi. Tous les jours d’une même période ouvrent **la même saisie** : une correction actualise donc toute la période. Le score affiché est celui de la période enregistrée, pas la preuve d’une activité distincte chaque jour.
+
+Les périodes futures restent visibles mais leur saisie est désactivée tant qu’elles n’ont pas commencé dans le fuseau du suivi. Une date future dans une période déjà commencée permet d’ouvrir cette période à la date locale d’aujourd’hui. Les dates antérieures au premier jour du suivi restent vides. Les statistiques comptent chaque période une seule fois ; cet affichage ne multiplie ni les saisies, ni les points, ni les séries.
+
+Le score d’une case est la moyenne pondérée des objectifs de tous les suivis couvrant cette date. Sans aucune réponse évaluée, il reste inconnu (`—`). Une réponse obligatoire manquante contribue provisoirement pour zéro ; les objectifs facultatifs sans réponse sont exclus. Un score 10 est réservé aux objectifs effectivement atteints. Le score moyen des statistiques est la moyenne des saisies ayant un score, toutes fréquences confondues ; la régularité rapporte les périodes terminées aux périodes attendues, même encore en cours.
 
 ![Calendrier : les couleurs et scores distinguent les périodes renseignées.](assets/screenshots/fr/tracking-calendar.png){ loading=lazy }
 
 *Calendrier : les couleurs et scores distinguent les périodes renseignées.*
+
+![Année : les douze mois incluent les suivis de toutes les fréquences.](assets/screenshots/fr/tracking-calendar-year.png){ loading=lazy }
 
 ## Progresser et conserver l’historique
 

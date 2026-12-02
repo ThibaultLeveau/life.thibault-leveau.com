@@ -182,9 +182,7 @@
   "legend_partial": "Partial entry",
   "legend_missing": "No entry",
   "day_detail": "Day details",
-  "day_empty": "No daily trackers scheduled.",
-  "long_periods": "Longer-term goals",
-  "long_periods_hint": "Weekly, monthly and yearly trackers have their own deadlines.",
+  "day_empty": "No trackers scheduled on this date.",
   "open_month": "Open {{month}}",
   "provisional": "In progress",
   "completion_rate": "Entry completion",
@@ -274,5 +272,6 @@
   "assistant_value_mode_at_least": "At least",
   "assistant_value_mode_at_most": "At most",
   "assistant_value_mode_between": "Between",
-  "assistant_value_mode_equals": "Exactly"
+  "assistant_value_mode_equals": "Exactly",
+  "calendar_all_frequencies": "All your trackers appear on the dates in their period. Select a day to see daily, weekly, monthly and yearly trackers."
 }

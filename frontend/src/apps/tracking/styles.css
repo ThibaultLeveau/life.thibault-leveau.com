@@ -949,6 +949,12 @@
   max-width: 320px;
   margin-bottom: 18px;
 }
+.tracking-calendar-hint {
+  margin: 0 0 20px;
+  max-width: 76ch;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
 .tracking-calendar-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
@@ -1170,13 +1176,18 @@
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 14px;
 }
 .tracking-detail-trackers small {
   display: block;
   color: var(--ui-muted);
-  font-size: 10px;
+  font-size: 12px;
+  line-height: 1.5;
   margin-top: 4px;
+}
+.tracking-detail-trackers > button:disabled {
+  cursor: default;
+  opacity: 0.65;
 }
 .tracking-detail-trackers .tracking-score strong {
   font-size: 16px;
@@ -1252,36 +1263,6 @@
 .tracking-mini-grid .state-future,
 .tracking-mini-grid .state-rest {
   background: transparent;
-}
-.tracking-period-list {
-  border-top: 1px solid var(--ui-border);
-}
-.tracking-period-list > button {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-  border: 0;
-  border-bottom: 1px solid var(--ui-border);
-  background: var(--ui-paper);
-  color: var(--ui-text);
-  padding: 18px 2px;
-  text-align: left;
-}
-.tracking-period-list > button > span:first-child {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.tracking-period-list small {
-  display: block;
-  color: var(--ui-muted);
-  font-size: 11px;
-  margin-top: 4px;
-}
-.tracking-period-state {
-  font-size: 11px;
-  color: var(--ui-muted);
 }
 .tracking-level {
   display: flex;
@@ -1778,13 +1759,6 @@
   }
   .tracking-mini-grid > span {
     height: 15px;
-  }
-  .tracking-period-list > button {
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .tracking-period-state {
-    flex-basis: 100%;
   }
   .tracking-field-editor {
     padding: 16px 12px;
