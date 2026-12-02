@@ -126,7 +126,7 @@ test("kanban: insert, edit, drag between columns and reorder with API persistenc
       async () =>
         (await read(note.id)).content.content.find(
           (node: { type: string }) => node.type === "kanban",
-        ).attrs.columns[1].cards[0]?.text,
+        )?.attrs.columns[1].cards[0]?.text,
     )
     .toBe("Plan the weekend");
   await doing
