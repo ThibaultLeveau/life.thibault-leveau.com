@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ErrorMessage } from "../../../shared/ui/Dialog";
-import { Icon } from "../../../shared/ui/Icon";
+import { ApplicationMark } from "../../../shared/ui/ApplicationMark";
 import { tr, number } from "../i18n";
 
 export function LoadState({
@@ -42,7 +42,7 @@ export function Empty({
   return (
     <div className="okr-empty">
       <span className="okr-empty-icon">
-        <Icon name="flag" size={28} />
+        <ApplicationMark icon="flag" size={44} />
       </span>
       <h2>{title}</h2>
       {children && <p>{children}</p>}

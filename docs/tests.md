@@ -215,3 +215,5 @@ Les suites partagées `navigation.spec.ts` et `progression.spec.ts` incluent Pat
 ## Fin des courses et interface
 
 `test_recipes.py` couvre fin/archive atomiques, réouverture/restauration, idempotence, versions périmées, archives manuelles et migration conservant historique, achats et XP. `recipes.spec.ts` vérifie la parité API/interface réelle et FR/EN clair/sombre/système à 320 px et sur ordinateur. `LIFE_DOCS_ONLY=shopping make docs-screenshots` régénère les captures courses sur comptes jetables via `capture-shopping.mjs`. Renseigner `LD_LIBRARY_PATH` vers les bibliothèques Chromium si nécessaire sur l’hôte. Les viewports navigateur ne remplacent pas une vérification physique des claviers iOS/Android.
+
+La revue de branding OKR vérifie aussi la position du premier objectif dans le viewport, les commandes de vue et de domaine sur une même ligne, la cible bleue réutilisée et la lisibilité des champs/détails avec textes longs à 320 px. Les mesures se font dans Chromium avec des comptes synthétiques ; elles ne remplacent pas un essai du clavier sur un appareil iOS/Android physique.

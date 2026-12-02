@@ -8,95 +8,93 @@
   min-width: 0;
   outline: 0;
 }
+/* The blue target belongs to OKR content; the shared navigation keeps LifeOS tokens. */
+.okr-content,
+.app-dialog:has(.okr-detail) {
+  --ui-accent: light-dark(#285fa9, #92bfff);
+  --ui-accent-bg: light-dark(#edf3fc, #203249);
+  --ui-button-text: light-dark(#fff, #14273e);
+}
 .okr-content {
-  max-width: 1480px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 44px 48px 80px;
+  padding: 32px 40px 64px;
 }
 .okr-page-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  margin-bottom: 30px;
+  margin-bottom: 24px;
+}
+.okr-heading-copy,
+.okr-brand-heading > div {
+  min-width: 0;
+}
+.okr-brand-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 .okr-page-heading .eyebrow {
-  margin: 0 0 10px;
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ui-accent);
 }
 .okr-page-heading h1 {
-  font-size: 34px;
-  letter-spacing: -0.045em;
+  font-size: 30px;
+  letter-spacing: -0.04em;
   line-height: 1.2;
-  margin: 0 0 10px;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 .okr-page-heading h1:focus {
   outline: 0;
 }
-.okr-page-heading p {
-  margin: 0;
+.okr-page-description {
+  margin: 12px 0 0;
+  color: var(--ui-muted);
 }
-.okr-page-heading > button {
+.okr-create {
   flex-shrink: 0;
 }
-.okr-hero {
+.okr-overview {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(210px, 0.65fr);
-  align-items: center;
-  gap: 38px;
-  padding: 32px 36px;
-  margin-bottom: 28px;
-  border: 1px solid var(--ui-border);
-  border-radius: 18px;
-  background: linear-gradient(125deg, var(--ui-sidebar), var(--ui-paper));
-  overflow: hidden;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 18px 24px;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 18%, var(--ui-border));
+  border-radius: 14px;
+  background: linear-gradient(110deg, var(--ui-accent-bg), var(--ui-paper));
 }
-.okr-hero h2 {
-  max-width: 480px;
-  font-size: clamp(23px, 2.2vw, 32px);
-  letter-spacing: -0.045em;
-  line-height: 1.2;
-  margin: 14px 0;
-}
-.okr-hero p {
-  max-width: 520px;
-  margin: 0;
-  color: var(--ui-muted);
-}
-.okr-orbit {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border: 1px solid var(--ui-accent);
-  border-radius: 50%;
-  color: var(--ui-accent);
-  background: var(--ui-accent-bg);
-}
-.okr-hero-stats {
-  margin: 0;
-  display: grid;
-  gap: 18px;
-  border-left: 1px solid var(--ui-border);
-  padding-left: 30px;
-}
-.okr-hero-stats > div {
+.okr-overview > div {
   display: flex;
-  flex-direction: row-reverse;
+  flex-direction: column-reverse;
   justify-content: flex-end;
-  align-items: center;
-  gap: 20px;
+  gap: 4px;
+  min-width: 0;
 }
-.okr-hero-stats dt {
+.okr-overview > div + div {
+  border-left: 1px solid
+    color-mix(in srgb, var(--ui-accent) 18%, var(--ui-border));
+  padding-left: 24px;
+}
+.okr-overview dt {
   color: var(--ui-muted);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.4;
 }
-.okr-hero-stats dd {
+.okr-overview dd {
   margin: 0;
-  min-width: 48px;
-  font-size: 30px;
+  color: var(--ui-accent);
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
-  color: var(--ui-accent);
+  overflow-wrap: anywhere;
 }
 .okr-horizons {
   display: grid;
@@ -105,8 +103,8 @@
   margin: 0 0 24px;
 }
 .okr-horizons button {
-  min-height: 78px;
-  padding: 16px;
+  min-height: 52px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -116,16 +114,19 @@
   background: var(--ui-paper);
   color: var(--ui-muted);
 }
-.okr-horizons button > span {
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
 .okr-horizons strong {
   color: var(--ui-text);
   font-weight: 600;
 }
 .okr-horizons small {
   margin-left: auto;
+  min-width: 24px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--ui-sidebar);
+  font-size: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .okr-horizons button[aria-pressed="true"] {
   background: var(--ui-accent-bg);
@@ -139,8 +140,8 @@
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 .okr-toolbar > p {
   max-width: 600px;
@@ -155,7 +156,7 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 550;
 }
 .okr-content label small {
@@ -174,6 +175,7 @@
   color: var(--ui-text);
   padding: 10px 12px;
   font: inherit;
+  font-size: var(--ui-input-size, 14px);
 }
 .okr-content textarea,
 .okr-detail textarea {
@@ -187,7 +189,7 @@
 }
 .okr-card {
   min-width: 0;
-  padding: 20px;
+  padding: 16px;
   background: var(--ui-paper);
   border: 1px solid var(--ui-border);
   border-radius: 12px;
@@ -200,7 +202,7 @@
   box-shadow: 0 4px 12px #00000005;
 }
 .okr-card h3 {
-  margin: 12px 0;
+  margin: 6px 0;
   font-size: 16px;
   line-height: 1.45;
   letter-spacing: -0.02em;
@@ -227,7 +229,7 @@
   align-items: center;
   gap: 8px;
   color: var(--ui-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .okr-domain {
   display: inline-flex;
@@ -235,7 +237,7 @@
   border-radius: 4px;
   background: var(--ui-hover);
   color: var(--ui-text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
 }
 .okr-domain.is-personal {
@@ -293,7 +295,7 @@
 }
 .okr-progress > span {
   min-width: 36px;
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--ui-muted);
   text-align: right;
@@ -305,7 +307,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ui-muted);
 }
 .okr-card-foot > span {
@@ -319,16 +321,17 @@
 .okr-card-controls {
   display: flex;
   gap: 4px;
-  margin-top: 16px;
+  margin-top: 12px;
   align-items: center;
 }
 .okr-card-controls select {
   flex: 1;
-  font-size: 12px;
+  width: 0;
+  font-size: var(--ui-input-size, 14px);
 }
 .okr-board {
   display: grid;
-  grid-template-columns: repeat(3, minmax(min(260px, 88%), 1fr));
+  grid-template-columns: repeat(3, minmax(min(280px, 94%), 1fr));
   gap: 12px;
   align-items: start;
   overflow-x: auto;
@@ -341,7 +344,7 @@
   min-width: 0;
   scroll-snap-align: start;
   padding: 12px;
-  min-height: 260px;
+  min-height: 200px;
   background: var(--ui-sidebar);
   border: 1px solid var(--ui-border);
   border-radius: 12px;
@@ -367,7 +370,7 @@
   background: var(--ui-paper);
   border-radius: 5px;
   color: var(--ui-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .okr-column h2 > span {
   width: 7px;
@@ -397,17 +400,12 @@
   border: 1px dashed var(--ui-border);
   border-radius: 14px;
   text-align: center;
-  padding: 44px 24px;
+  padding: 32px 24px;
 }
 .okr-empty-icon {
-  display: grid;
-  place-items: center;
-  margin: 0 auto 18px;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  color: var(--ui-accent);
-  background: var(--ui-accent-bg);
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 16px;
 }
 .okr-empty h2 {
   font-size: 20px;
@@ -475,30 +473,47 @@
 }
 .okr-editor label,
 .okr-detail form label {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 .okr-form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
 }
 .okr-guidance {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 16px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   background: var(--ui-accent-bg);
   border-radius: 8px;
   color: var(--ui-accent);
 }
+.okr-guidance summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  list-style: none;
+}
+.okr-guidance summary::-webkit-details-marker {
+  display: none;
+}
+.okr-guidance summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 18px;
+}
+.okr-guidance[open] summary::after {
+  content: "−";
+}
 .okr-guidance svg {
   flex-shrink: 0;
-  margin-top: 2px;
 }
 .okr-guidance p {
   margin: 0;
-  font-size: 13px;
+  padding: 0 12px 12px;
+  font-size: 14px;
 }
 .okr-results-editor {
   border-top: 1px solid var(--ui-border);
@@ -541,7 +556,7 @@
   border-top: 1px solid var(--ui-border);
 }
 .okr-detail {
-  padding: 4px 24px 28px;
+  padding: 20px 24px 24px;
 }
 .okr-detail h3 {
   font-size: 16px;
@@ -551,7 +566,7 @@
   margin: 24px 0;
 }
 .okr-detail-summary > div {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 .okr-detail-summary dt {
   color: var(--ui-muted);
@@ -632,7 +647,7 @@
 .okr-history time {
   margin-left: 12px;
   color: var(--ui-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .okr-history p {
   margin: 8px 0;
@@ -652,8 +667,8 @@
 }
 .okr-achievement {
   display: flex;
-  gap: 24px;
-  padding: 26px;
+  gap: 16px;
+  padding: 20px;
   border: 1px solid var(--ui-border);
   border-radius: 12px;
   background: linear-gradient(110deg, var(--ui-sidebar), var(--ui-paper));
@@ -704,7 +719,7 @@
   font-weight: 550;
 }
 .okr-reopened {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ui-muted);
   border: 1px solid var(--ui-border);
   padding: 4px 8px;
@@ -732,54 +747,40 @@
 }
 @media (max-width: 560px) {
   .okr-content {
-    padding: 25px 16px 50px;
-  }
-  .okr-page-heading {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-  }
-  .okr-page-heading h1 {
-    font-size: 28px;
-  }
-  .okr-hero {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 24px;
-  }
-  .okr-hero-stats {
-    padding: 18px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--ui-border);
-    gap: 10px;
-  }
-  .okr-hero-stats dd {
-    font-size: 26px;
-  }
-  .okr-horizons {
-    grid-template-columns: 1fr 1fr;
-  }
-  .okr-horizons button {
-    min-height: 64px;
+    padding: 20px 16px 40px;
   }
   .okr-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: end;
+    gap: 12px;
+  }
+  .okr-toolbar label {
+    min-width: 0;
   }
   .okr-form-grid {
     grid-template-columns: 1fr;
     gap: 0;
   }
   .okr-editor {
-    padding: 18px 14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .okr-editor-context {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .okr-editor-context select {
+    padding-inline: 8px;
+    font-weight: 400;
   }
   .okr-result-values {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 12px;
   }
   .okr-detail {
-    padding: 0 16px 24px;
+    padding: 16px;
   }
   .okr-achievement {
     gap: 12px;
@@ -818,12 +819,10 @@
 
 /* Compact home: the selected layout and filters remain in React memory. */
 .okr-home-toolbar {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(160px, 220px);
   gap: 12px;
   margin-bottom: 12px;
-}
-.okr-home-toolbar label {
-  font-size: 12px;
 }
 .okr-view-switch {
   display: flex;
@@ -855,6 +854,7 @@
   font-size: 12px;
 }
 .okr-list {
+  background: var(--ui-paper);
   list-style: none;
   padding: 0;
   margin: 0;
@@ -869,7 +869,7 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 68px;
+  min-height: 72px;
   padding: 10px 14px;
   border: 0;
   border-radius: 10px;
@@ -890,14 +890,14 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.4;
   font-weight: 600;
 }
 .okr-list-content > span {
   display: block;
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ui-muted);
 }
 .okr-list-progress {
@@ -937,24 +937,31 @@
   margin: 8px 0;
 }
 @media (max-width: 800px) {
-  :is(.okr-home, .okr-tree-page) .okr-page-heading {
-    flex-direction: row;
-    align-items: center;
+  .okr-page-heading {
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
-  :is(.okr-home, .okr-tree-page) .okr-page-heading h1 {
-    font-size: 26px;
-    margin: 0;
+  .okr-brand-heading {
+    gap: 10px;
   }
-  :is(.okr-home, .okr-tree-page) .okr-page-heading p {
+  .okr-brand-heading .application-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .okr-page-heading h1 {
+    font-size: 24px;
+  }
+  .okr-page-heading .eyebrow,
+  .okr-page-description {
     display: none;
   }
-  :is(.okr-home, .okr-tree-page) .okr-page-heading > button {
+  .okr-create {
     width: 44px;
     padding: 10px;
   }
-  :is(.okr-home, .okr-tree-page) .okr-page-heading > button span {
+  .okr-create span,
+  .okr-view-switch button span,
+  .okr-home-toolbar label > span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -962,80 +969,64 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .okr-home .okr-hero {
-    display: block;
-    padding: 12px;
+  .okr-overview {
+    gap: 10px;
+    padding: 14px;
     margin-bottom: 16px;
-    border-radius: 10px;
+    border-radius: 12px;
   }
-  .okr-home .okr-hero > div {
-    display: none;
+  .okr-overview > div + div {
+    padding-left: 10px;
   }
-  .okr-home .okr-hero-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    border: 0;
-    padding: 0;
+  .okr-overview dd {
+    font-size: 24px;
   }
-  .okr-home .okr-hero-stats > div {
-    flex-direction: column-reverse;
-    gap: 4px;
-    align-items: flex-start;
+  .okr-overview dt {
+    font-size: 12px;
   }
-  .okr-home .okr-hero-stats dd {
-    font-size: 22px;
-    min-width: 0;
-  }
-  .okr-home .okr-hero-stats dt {
-    font-size: 10px;
-  }
-  .okr-home .okr-horizons {
+  .okr-horizons {
     display: flex;
     gap: 6px;
     overflow-x: auto;
     padding: 4px;
     margin: -4px -4px 12px;
+    overscroll-behavior-x: contain;
   }
-  .okr-home .okr-horizons button {
+  .okr-horizons button {
     flex-shrink: 0;
     min-height: 44px;
-    padding: 8px 12px;
-    font-size: 12px;
+    padding: 8px 10px;
+    font-size: 14px;
     gap: 8px;
   }
-  .okr-home .okr-horizons button > span {
-    display: none;
-  }
   .okr-home-toolbar {
-    flex-direction: row;
-    align-items: end;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
     gap: 10px;
   }
   .okr-home-toolbar label {
-    flex: 1;
-    min-width: 130px;
+    min-width: 0;
   }
   .okr-view-switch {
-    flex: 1;
+    gap: 2px;
+    padding: 2px;
   }
   .okr-view-switch button {
-    flex: 1;
-    font-size: 12px;
-    padding: 8px;
-    gap: 6px;
-  }
-  .okr-horizon-guide {
-    font-size: 11px;
-    margin-bottom: 12px;
+    width: 44px;
+    padding: 10px;
   }
   .okr-list-row {
     gap: 8px;
-    padding: 10px;
+    padding: 12px;
   }
-  .okr-home-toolbar select,
+  .okr-horizon-guide {
+    display: none;
+  }
+  .okr-column .okr-card {
+    padding: 12px;
+  }
   .okr-card-controls select {
-    font-size: 16px;
+    padding-inline: 8px;
   }
 }
 
@@ -1076,7 +1067,7 @@
   gap: 8px;
 }
 .okr-tree-actions button {
-  font-size: 12px;
+  font-size: 14px;
 }
 .okr-tree-summary {
   display: flex;
@@ -1171,7 +1162,7 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 18px;
 }
 .okr-tree-node .okr-title-button {
@@ -1256,8 +1247,11 @@
 @container (max-width: 480px) {
   .okr-tree-toolbar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px;
+  }
+  .okr-tree-search {
+    grid-column: 1 / -1;
   }
   .okr-tree-toolbar label {
     min-width: 0;
@@ -1265,8 +1259,20 @@
   .okr-tree-toolbar select {
     font-size: 1rem;
   }
+  .okr-tree-actions {
+    gap: 4px;
+  }
   .okr-tree-actions > button {
-    flex: 1;
+    width: 44px;
+    padding: 10px;
+  }
+  .okr-tree-actions button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -1276,17 +1282,34 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
+
+.app-dialog:has(.okr-detail) .dialog-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.okr-detail :is(.okr-text-button, .okr-linked-list li),
+.okr-achievement li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .okr-result,
+  .okr-result-editor {
+    padding: 12px;
+  }
+  .okr-detail-actions > button {
+    flex: 1 1 auto;
+  }
+}
+
+.okr-stat-context {
+  display: block;
+  font-size: 12px;
+}
 @media (max-width: 800px) {
-  .okr-horizon-guide {
-    display: none;
-  }
-  .okr-card-controls {
-    flex-wrap: wrap;
-  }
-  .okr-card-controls select {
-    flex-basis: 100%;
-  }
-  .okr-card-controls select + button {
-    margin-left: auto;
+  .okr-toolbar select,
+  .okr-tree-toolbar select {
+    padding-inline: 8px;
+    font-weight: 400;
   }
 }

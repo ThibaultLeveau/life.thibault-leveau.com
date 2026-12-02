@@ -619,6 +619,26 @@ test("home: list and board in both languages, themes and mobile/desktop sizes", 
         await page.setViewportSize({ width, height: 900 });
         await page.goto("/okr");
         await expect(page.locator(".okr-list-row")).toHaveCount(2);
+        await expect(
+          page.locator('.okr-brand-heading [data-mark="flag"]'),
+        ).toBeVisible();
+        const firstRow = await page
+          .locator(".okr-list-row")
+          .first()
+          .boundingBox();
+        expect(firstRow!.y).toBeLessThan(width === 320 ? 390 : 550);
+        const switchBox = await page.locator(".okr-view-switch").boundingBox();
+        const filterBox = await page
+          .locator(".okr-home-toolbar select")
+          .boundingBox();
+        expect(
+          Math.abs(
+            switchBox!.y +
+              switchBox!.height / 2 -
+              filterBox!.y -
+              filterBox!.height / 2,
+          ),
+        ).toBeLessThan(8);
         await noOverflow(page);
         await page.screenshot({
           path: info.outputPath(`home-list-${locale}-${theme}-${width}.png`),

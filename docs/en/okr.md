@@ -2,6 +2,8 @@
 
 Enable **OKR Goals** in the [application library](applications.md), then open `/okr`. Bring personal and professional goals into one direction, from a distant vision to a concrete next step. Personal content is never translated automatically.
 
+The interface uses the **blue target** from the LifeOS library. A compact header and three indicators show objectives in progress, objectives achieved in the displayed quarter and key results reached. Objectives remain prominent on desktop and mobile, in light, dark or system theme.
+
 ## Four horizons, increasing clarity
 
 | Horizon | Required details |
@@ -25,7 +27,7 @@ A quarterly goal must be achievable **within one month**, not three months. A pl
 
 Choose **Kanban** to group the same horizon into **To prepare**, **In progress** and **Done**. Horizon and area filters stay selected when switching views. Moving, reordering and completing goals use the same controls and rules as **This quarter**, across all four horizons.
 
-On mobile, counters and filters take less space. Columns stay side by side: swipe horizontally through the board to reach the next ones. With a keyboard, focus the board and use the arrow keys; tabbing to a card also reveals its column. Only the board scrolls, not the page. The layout choice is temporary: reloading returns to the list without changing your data.
+On mobile, **List** and **Kanban** become icons with accessible names, alongside the **All areas** filter. The **+** button in the header creates an objective. Controls retain 44 px touch targets and fields use text sized for mobile input. Columns stay side by side: swipe horizontally through the board to reach the next ones. With a keyboard, focus the board and use the arrow keys; tabbing to a card also reveals its column. Only the board scrolls, not the page. The layout choice is temporary: reloading returns to the list without changing your data.
 
 ![Compact OKR home list on mobile.](../assets/screenshots/en/okr-list-mobile.png){ loading=lazy }
 
@@ -40,7 +42,7 @@ On desktop and mobile down to **320 px**, the tree keeps four connected columns 
 ![Objective tree: quarterly actions connect to their long-term vision.](../assets/screenshots/en/okr-tree.png){ loading=lazy }
 
 - Open a card’s title to view details, update results or edit its parent link. Saving from the tree returns you to this view.
-- Collapse a branch with its **chevron**, or use **Collapse all / Expand all**. Buttons work with the keyboard and touch; their accessible names identify the branch.
+- Collapse a branch with its **chevron**, or use **Collapse all / Expand all**. On narrow screens, the global actions become two chevron buttons alongside the area filter. Buttons work with the keyboard and touch; their accessible names identify the action or branch.
 - Search titles without case or accent sensitivity, and filter by area. Parents stay visible to put results in context. Searching expands matching branches; **Clear filters** restores the complete view.
 - An objective without a parent appears as a root at its own horizon. An archived parent stays visible with a dashed border when it has an active descendant; its state is announced to screen readers and shown in the details. Archives without active descendants remain in **Archives**.
 - Each list of roots or children initially displays 20 cards; **Show more** reveals the next ones. Search covers all loaded active objectives, including collapsed objectives and those beyond the first 20 cards.
@@ -48,6 +50,8 @@ On desktop and mobile down to **320 px**, the tree keeps four connected columns 
 The count excludes archives and parents shown only as search context; collapsing a branch does not change it. Search, area filters and expanded branches are temporary. Links, data and owner checks use the same [OKR API](okr-api.md#reconstruct-the-objective-tree) as the other views, without new storage or a migration.
 
 ![On a 320 px mobile screen, small blocks remain connected horizontally; swipe the map to see the next horizons.](../assets/screenshots/en/okr-tree-mobile.png){ loading=lazy }
+
+In the editor, **Tips for this horizon** expands the writing guidance. On mobile, horizon and area share one row; input text remains readable and the title is accessible without scrolling past a long introduction.
 
 ## Key results and check-ins
 
@@ -61,6 +65,8 @@ Open a card and choose **Check in** to record a value and an optional learning n
 
 *Editor: define the expected outcome and key results.*
 
+![Mobile editor: grouped selectors and expandable guidance.](../assets/screenshots/en/okr-editor-mobile.png){ loading=lazy }
+
 ## Quarterly board
 
 **This quarter** shows quarterly goals in **To prepare**, **In progress** and **Done**. Filter by area and quarter. Open goals from earlier quarters carry forward with their original quarter. Completed cards appear in their actual completion quarter.
@@ -72,6 +78,8 @@ Drag a card's handle to a column or before another card. Status selectors and up
 ![Quarterly plan: move objectives as work progresses.](../assets/screenshots/en/okr-board.png){ loading=lazy }
 
 *Quarterly plan: move objectives as work progresses.*
+
+![Quarter on mobile: compact controls and a horizontally scrolling board.](../assets/screenshots/en/okr-quarter-mobile.png){ loading=lazy }
 
 ## Accomplishments and lifecycle
 

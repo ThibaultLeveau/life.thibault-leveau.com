@@ -193,3 +193,5 @@ Shared `navigation.spec.ts` and `progression.spec.ts` suites include Wealth alon
 ## Shopping finish and interface
 
 `test_recipes.py` covers atomic completion/archive, reopen/restore, idempotency, stale versions, manual archives and the migration preserving history, purchases and XP. `recipes.spec.ts` exercises real API/UI parity and FR/EN light/dark/system at 320 px and desktop. `LIFE_DOCS_ONLY=shopping make docs-screenshots` regenerates shopping captures on disposable accounts, using `capture-shopping.mjs`. Set `LD_LIBRARY_PATH` to the installed Chromium libraries if required on the host. Browser viewport checks do not replace physical iOS/Android keyboard testing.
+
+The OKR branding review also checks the first objective’s viewport position, view and domain controls sharing one row, reuse of the blue target and readable fields/details with long text at 320 px. Measurements use Chromium and synthetic accounts; they do not replace testing the keyboard on a physical iOS/Android device.
