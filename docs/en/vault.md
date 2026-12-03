@@ -6,13 +6,35 @@ Your personal vault brings invoices, contracts, records and keepsakes together a
 
 ## Add and find
 
-Choose **Add documents**, select a folder and pick up to 30 files. Drag and drop works on the page and in the upload dialog. Each file has its own result; failed items can be retried. Exact copies of a retained file, including previous versions and trash, are rejected to prevent duplicates.
+Choose **Add files** (or **Add documents** in an empty view), select a folder and pick up to 30 files. Drag and drop works on the page and in the upload dialog. Each file has its own result; failed items can be retried. Exact copies of a retained file, including previous versions and trash, are rejected to prevent duplicates.
 
 Search covers the title, original filename, notes, tags and extracted text of the current version. It is case-insensitive, accent-sensitive and matches literal substrings: `%` and `_` are ordinary characters. Combine file type, tag, folder and view filters. Results are paginated (40 per page in the interface). Press `/` outside a form to focus search.
 
 **Recently added** covers the last 30 days. **Unfiled** shows documents without a folder. **Expiring soon** includes expired documents and those due within 30 days (Europe/Paris server date); this filter does not send notifications. **Favorites** keeps useful documents close. Sort by last updated, date added, name, size or expiry. The account API persists list/grid display.
 
-## Organize
+## Browse folders
+
+**My files** is the vault home: top-level folders and documents stored at the root. Opening a folder shows its immediate subfolders and documents. **All documents** keeps the cross-folder view. Searching from My files at the root searches the entire vault; inside a folder, search covers its direct documents only.
+
+Use the breadcrumbs to return to any parent or My files. The sidebar provides a collapsible folder hierarchy, also available through the shared navigation button on mobile. Browser Back/Forward restores the visited location. Folders remain visible even without direct documents.
+
+**New folder** uses the current location. **Parent folder** displays the selected path: expand it to browse one level at a time, filter the current location’s children, and go up using breadcrumbs. Confirm with **Use this location**. Uploads and document details use the same folder browser; there is no dropdown of every folder.
+
+![A folder with its child folder and direct documents.](../assets/screenshots/en/vault-folder.png)
+
+## Organize and move
+
+On desktop, drag a document or selected documents onto a folder card, a sidebar folder, or a breadcrumb ancestor. Drop on **My files** to return to the root. Folder cards can also be dragged into other folders, preserving their entire subtree and documents. Valid targets are highlighted. Moving into the same location, into oneself or a descendant, or beyond eight levels is prevented. Files dragged from your device still open the upload queue in the current folder.
+
+On every screen size, **⋯ → Move** opens a destination browser. Browse folders and confirm **Move here**; the chosen path stays visible. **New subfolder** creates a destination inside this dialog. A created folder is saved immediately, even if the move is then cancelled. Opening Move on a selected document moves all checked documents. Documents already at the destination are unchanged.
+
+![Browse the destination one level at a time.](../assets/screenshots/en/vault-move.png)
+
+Right-click, the Menu key, or **Shift+F10** opens the same actions as **⋯**: preview, download, details, move, favorites, new version, and trash. Folder actions include open, create a child, edit, move, and delete. Trash offers restore and permanent deletion.
+
+On mobile, hold for about half a second to open a bottom action sheet. Movement or scrolling cancels the long press; a short tap opens the document. **⋯** also works without a special gesture. Drag-and-drop is designed for a mouse; **Move** is the touch and keyboard alternative. Menus support Up/Down, Home/End, Escape and return focus to the trigger.
+
+A rejected move leaves documents in place and shows the error. After a version conflict, close the dialog and reload before retrying with current versions. Success is shown only after the server confirms the operation.
 
 Create up to 100 folders and eight levels of subfolders. A folder view shows its direct documents and child folders; All documents provides global search. Rename or move a folder from its heading. Cycles and duplicate sibling names are rejected. A folder must be empty, including trashed documents, before deletion.
 
@@ -35,6 +57,8 @@ Trash is never purged automatically. Preview, download and restore its documents
 ## Mobile, keyboard and privacy
 
 ![The 320-pixel vault in dark mode.](../assets/screenshots/en/vault-mobile.png)
+
+![Folder actions in the mobile sheet.](../assets/screenshots/en/vault-actions-mobile.png)
 
 Navigation, theme and language match LifeOS. The interface adapts to 320 px with touch and keyboard controls. Dialogs contain focus, support Escape and return focus. Detail tabs support arrow keys, Home and End. Drafts and active uploads guard language changes, signing out and navigation.
 

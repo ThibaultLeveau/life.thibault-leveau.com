@@ -6,7 +6,7 @@ const applications = [
     path: "/vault",
     name: "Documents",
     document: "vault",
-    current: "Tous les documents",
+    current: "Mes fichiers",
   },
   {
     path: "/wealth",
@@ -356,7 +356,7 @@ test("menu mobile : focus, Échap, fond et passage au bureau", async ({
     await opener.click();
     await sidebar
       .getByRole("button", {
-        name: app.path === "/ai" ? "Nouvelle conversation" : app.path === "/vault" ? /^Tous les documents(?: \d+)?$/ : app.current,
+        name: app.path === "/ai" ? "Nouvelle conversation" : app.path === "/vault" ? /^Mes fichiers(?: \d+)?$/ : app.current,
         exact: true,
       })
       .click();

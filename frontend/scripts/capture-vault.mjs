@@ -29,11 +29,21 @@ export async function captureVault({api,page,capture,t}){
   const updated=await api('PUT',`/vault/documents/${doc.id}`,{expected_version:doc.version,title,folder_id:folders[folder].id,tags,favorite,expires_on,document_date:'2026-12-02',notes:t('Document de démonstration pour le guide LifeOS.','Demonstration document for the LifeOS guide.')});
   if(!index)first=updated;
  }
- await capture('vault-overview','/vault',async()=>{await expect(page.locator('.vault-document')).toHaveCount(samples.length)});
+ await api('POST','/vault/folders',{name:t('Contrats','Contracts'),parent_id:folders[0].id});
+ await api('POST','/vault/files?filename='+encodeURIComponent(t('À classer.txt','To file.txt')),Buffer.from('Synthetic root document for the file explorer guide.'));
+ await capture('vault-overview','/vault',async()=>{await expect(page.locator('.vault-folder-card')).toHaveCount(4);await expect(page.locator('.vault-document')).toHaveCount(1)});
+ await capture('vault-folder',`/vault?folder=${folders[0].id}`,async()=>{await expect(page.locator('.vault-folder-card')).toHaveCount(1);await expect(page.locator('.vault-document')).toHaveCount(2)});
+ await page.locator('.vault-document').first().click({button:'right'});
+ await page.getByRole('menuitem',{name:t('Déplacer','Move'),exact:true}).click();
+ await capture('vault-move',null,async()=>{await expect(page.locator('.vault-folder-browser')).toBeVisible()});
+ await page.keyboard.press('Escape');
  await capture('vault-document',`/vault?document=${first.id}`,async()=>{await expect(page.getByRole('dialog')).toBeVisible();await expect(page.locator(await page.evaluate(()=>navigator.pdfViewerEnabled) ? '.vault-preview iframe' : '.vault-preview pre')).toBeVisible()});
  await api('PUT','/preferences',{theme:'dark'});
  await page.setViewportSize({width:320,height:844});
- await capture('vault-mobile','/vault',async()=>{await expect(page.locator('.vault-document')).toHaveCount(samples.length);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)});
+ await capture('vault-mobile','/vault',async()=>{await expect(page.locator('.vault-folder-card')).toHaveCount(4);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)});
+ await page.locator('.vault-folder-card').first().getByRole('button',{name:/Actions/}).click();
+ await capture('vault-actions-mobile',null,async()=>{await expect(page.getByRole('menu')).toBeVisible()});
+ await page.keyboard.press('Escape');
  await api('PUT','/preferences',{theme:'light'});
  await page.setViewportSize({width:1360,height:920});
 }

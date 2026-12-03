@@ -4,7 +4,7 @@ import { Icon } from "../../../shared/ui/Icon";
 import { vaultApi } from "../api";
 import { bytes, tr } from "../i18n";
 import type { Document, Folder } from "../types";
-import { FolderOptions } from "./common";
+import { FolderField } from "./FolderBrowser";
 interface QueueItem {
   id: number;
   file: File;
@@ -145,16 +145,13 @@ export function UploadDialog({
         {document ? (
           <p className="muted">{tr("replace_hint")}</p>
         ) : (
-          <label className="vault-field">
-            {tr("folder")}
-            <select
-              value={folder}
-              disabled={busy}
-              onChange={(e) => setFolder(e.target.value)}
-            >
-              <FolderOptions folders={folders} />
-            </select>
-          </label>
+          <FolderField
+            label={tr("folder")}
+            folders={folders}
+            value={folder || null}
+            onChange={(id) => setFolder(id ?? "")}
+            disabled={busy}
+          />
         )}
         <div
           className={`vault-drop ${drag ? "is-dragging" : ""}`}
