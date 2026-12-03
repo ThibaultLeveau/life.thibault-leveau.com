@@ -20,7 +20,7 @@ export function useEntryMenu(
 ): HTMLAttributes<HTMLElement> {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const start = useRef({ x: 0, y: 0 });
-  const suppress = useRef(0);
+  const suppress = useRef(false);
   const cancel = () => {
     clearTimeout(timer.current);
   };
@@ -60,6 +60,8 @@ export function useEntryMenu(
     },
     onPointerDown: (event) => {
       cancel();
+      // A new gesture is intentional, even immediately after closing the menu.
+      suppress.current = false;
       if (
         event.pointerType === "mouse" ||
         !event.isPrimary ||
@@ -69,7 +71,7 @@ export function useEntryMenu(
       start.current = { x: event.clientX, y: event.clientY };
       const element = event.currentTarget;
       timer.current = setTimeout(() => {
-        suppress.current = Date.now() + 1000;
+        suppress.current = true;
         open({
           ...position(element, start.current.x, start.current.y),
           longPress: true,
@@ -89,7 +91,8 @@ export function useEntryMenu(
     onPointerCancel: cancel,
     onPointerLeave: cancel,
     onClickCapture: (event) => {
-      if (Date.now() < suppress.current) {
+      if (suppress.current && event.detail > 0) {
+        suppress.current = false;
         event.preventDefault();
         event.stopPropagation();
       }

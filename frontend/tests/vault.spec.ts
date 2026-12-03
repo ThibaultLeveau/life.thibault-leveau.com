@@ -735,6 +735,13 @@ test.describe("folder explorer", () => {
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
     await page.getByRole("button", { name: "Fermer", exact: true }).tap();
+    // A fresh tap must work immediately; the previous release guard is gesture-scoped.
+    await row.tap();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Fermer", exact: true })
+      .tap();
     await session.send("Input.dispatchTouchEvent", {
       type: "touchStart",
       touchPoints: [{ x, y }],
