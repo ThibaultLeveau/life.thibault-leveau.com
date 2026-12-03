@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+} from "react";
 import { ApplicationFooter } from "../../platform/auth/ApplicationFooter";
 import {
   navigateLocation,
@@ -11,24 +17,30 @@ import {
   ApplicationTopbar,
 } from "../../shared/ui/ApplicationNavigation";
 import { ApplicationMark } from "../../shared/ui/ApplicationMark";
-import { Dialog, ErrorMessage } from "../../shared/ui/Dialog";
+import { ErrorMessage } from "../../shared/ui/Dialog";
 import { tr as common } from "../../shared/i18n";
 import { Icon, type IconName } from "../../shared/ui/Icon";
 import { contentUrl, vaultApi } from "./api";
 import { FolderDialog } from "./components/FolderDialog";
 import { UploadDialog } from "./components/UploadDialog";
 import { DocumentDialog } from "./components/DocumentDialog";
-import {
-  Expiry,
-  FileMark,
-  FolderOptions,
-  LoadState,
-  folderPath,
-} from "./components/common";
+import { Expiry, FileMark, LoadState, folderPath } from "./components/common";
 import { bytes, dateLabel, tr } from "./i18n";
 import type { BatchAction, Document, Folder, Kind, Sort, View } from "./types";
+import { ancestors, canPlaceFolder } from "./folders";
+import { ExplorerEntry } from "./components/ExplorerEntry";
+import {
+  EntryMenu,
+  type EntryAction,
+  type MenuPosition,
+} from "./components/EntryMenu";
+import { MoveDialog, type MoveItems } from "./components/MoveDialog";
 import "./styles.css";
-const views: { id: View; icon: IconName }[] = [
+type ExplorerView = View | "files";
+type ContextItem =
+  { document: Document; folder?: never } | { folder: Folder; document?: never };
+const views: { id: ExplorerView; icon: IconName }[] = [
+  { id: "files", icon: "folder" },
   { id: "all", icon: "vault" },
   { id: "recent", icon: "clock" },
   { id: "favorites", icon: "star" },
@@ -39,14 +51,15 @@ const views: { id: View; icon: IconName }[] = [
 function locationState() {
   const q = new URLSearchParams(location.search);
   return {
-    view: (views.find((v) => v.id === q.get("view"))?.id ?? "all") as View,
+    view: (views.find((v) => v.id === q.get("view"))?.id ??
+      "files") as ExplorerView,
     folder: q.get("folder"),
     document: q.get("document"),
   };
 }
 export function Page() {
   const initial = locationState();
-  const [view, setView] = useState<View>(initial.view),
+  const [view, setView] = useState<ExplorerView>(initial.view),
     [folder, setFolder] = useState<string | null>(initial.folder),
     [document, setDocument] = useState<string | null>(initial.document),
     [mobile, setMobile] = useState(false),
@@ -63,11 +76,17 @@ export function Page() {
       files: File[];
       document?: Document;
     } | null>(null),
-    [folderEditor, setFolderEditor] = useState<{ folder?: Folder } | null>(
-      null,
-    ),
-    [moving, setMoving] = useState<Document[] | null>(null),
-    [destination, setDestination] = useState(""),
+    [folderEditor, setFolderEditor] = useState<{
+      folder?: Folder;
+      parent?: string | null;
+    } | null>(null),
+    [moving, setMoving] = useState<MoveItems | null>(null),
+    [context, setContext] = useState<{
+      item: ContextItem;
+      position: MenuPosition;
+    } | null>(null),
+    [expanded, setExpanded] = useState<Set<string>>(new Set()),
+    [dropTarget, setDropTarget] = useState<string | null>(null),
     [notice, setNotice] = useState(""),
     [drag, setDrag] = useState(false);
   const overview = useApiResource(vaultApi.overview, [revision], {
@@ -76,7 +95,7 @@ export function Page() {
   const results = useApiResource(
     (signal) => {
       const params = new URLSearchParams({
-        view,
+        view: view === "files" ? (folder || query ? "all" : "unfiled") : view,
         q: query,
         kind,
         tag,
@@ -93,6 +112,7 @@ export function Page() {
     dirty = useRef(false),
     busy = useRef(false),
     pageBusy = useRef(false),
+    dragging = useRef<MoveItems | null>(null),
     searchRef = useRef<HTMLInputElement>(null),
     heading = useRef<HTMLHeadingElement>(null);
   pageBusy.current = action.busy;
@@ -137,6 +157,8 @@ export function Page() {
         setDocument(next.document);
         setSelected([]);
         setMobile(false);
+        setMoving(null);
+        setContext(null);
         setFolderEditor(null);
         setUpload(null);
         dirty.current = false;
@@ -179,22 +201,24 @@ export function Page() {
     setSelected([]);
   }
   function route(
-    nextView: View,
+    nextView: ExplorerView,
     nextFolder: string | null,
     nextDocument: string | null = null,
   ) {
     const params = new URLSearchParams();
-    if (nextView !== "all") params.set("view", nextView);
+    if (nextView !== "files") params.set("view", nextView);
     if (nextFolder) params.set("folder", nextFolder);
     if (nextDocument) params.set("document", nextDocument);
     return `/vault${params.size ? `?${params}` : ""}`;
   }
-  function choose(next: View, id: string | null = null) {
+  function choose(next: ExplorerView, id: string | null = null) {
     if (navigateLocation(route(next, id))) {
       setView(next);
       setFolder(id);
       setDocument(null);
       setSearch("");
+      setQuery("");
+      setContext(null);
       setTag("");
       setKind("all");
       setOffset(0);
@@ -254,40 +278,263 @@ export function Page() {
     currentFolder = data?.folders.find((f) => f.id === folder),
     layout = data?.preferences.view ?? "list";
   const title = currentFolder?.name ?? tr(view),
-    count = (id: View) =>
+    count = (id: ExplorerView) =>
       data
         ? (
             {
+              files: data.unfiled,
               all: data.documents,
               favorites: data.favorites,
               unfiled: data.unfiled,
               expiring: data.expiring,
               trash: data.trash,
-            } as Partial<Record<View, number>>
+            } as Partial<Record<ExplorerView, number>>
           )[id]
         : undefined;
+  const folderMode = !!folder || view === "files";
+  const childFolders =
+    data?.folders
+      .filter((row) => row.parent_id === folder)
+      .sort((a, b) => a.name.localeCompare(b.name)) ?? [];
+  const path = ancestors(data?.folders ?? [], folder);
+  useEffect(() => {
+    if (folder && data)
+      setExpanded(
+        (current) =>
+          new Set([
+            ...current,
+            ...ancestors(data.folders, folder)
+              .slice(0, -1)
+              .map((row) => row.id),
+          ]),
+      );
+  }, [folder, data?.folders]);
+  function deleteFolder(target: Folder) {
+    if (!window.confirm(tr("folder_delete_confirm"))) return;
+    void action.run(
+      () => vaultApi.deleteFolder(target),
+      () => {
+        pageBusy.current = false;
+        if (folder === target.id) choose("files", target.parent_id);
+        setNotice(tr("folder_deleted"));
+        refresh();
+      },
+    );
+  }
+  function startDrag(event: DragEvent<HTMLElement>, value: MoveItems) {
+    if (action.busy || view === "trash") {
+      event.preventDefault();
+      return;
+    }
+    dragging.current = value;
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("application/x-life-vault", "move");
+    event.currentTarget.dataset.dragging = "true";
+  }
+  function endDrag() {
+    dragging.current = null;
+    setDropTarget(null);
+    window.document
+      .querySelectorAll("[data-dragging]")
+      .forEach((element) => element.removeAttribute("data-dragging"));
+  }
+  function dropProps(target: string | null) {
+    const key = target ?? "root";
+    function valid() {
+      const value = dragging.current;
+      return (
+        !action.busy &&
+        !!value &&
+        (value.folder
+          ? value.folder.parent_id !== target &&
+            canPlaceFolder(data?.folders ?? [], value.folder, target)
+          : value.documents.some((doc) => doc.folder_id !== target))
+      );
+    }
+    return {
+      "data-drop-target": dropTarget === key,
+      onDragOver: (event: DragEvent<HTMLElement>) => {
+        if (!dragging.current) return;
+        event.stopPropagation();
+        if (valid()) {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          setDropTarget(key);
+        } else {
+          event.dataTransfer.dropEffect = "none";
+          setDropTarget(null);
+        }
+      },
+      onDragLeave: (event: DragEvent<HTMLElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node))
+          setDropTarget((current) => (current === key ? null : current));
+      },
+      onDrop: (event: DragEvent<HTMLElement>) => {
+        if (!dragging.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const value = dragging.current,
+          allowed = valid();
+        endDrag();
+        if (!allowed) return;
+        if (value.folder)
+          void action.run(
+            () => vaultApi.folder(value.folder!.name, target, value.folder),
+            () => {
+              setNotice(tr("folder_moved"));
+              refresh();
+            },
+          );
+        else
+          runBatch(
+            value.documents.filter((doc) => doc.folder_id !== target),
+            "move",
+            target,
+          );
+      },
+    };
+  }
   function folderLinks(
     parent: string | null = null,
     depth = 0,
   ): React.ReactNode {
     return data?.folders
-      .filter((f) => f.parent_id === parent)
-      .map((f) => (
-        <div key={f.id}>
-          <button
-            className={`application-nav-item ${folder === f.id ? "is-active" : ""}`}
-            style={{ paddingInlineStart: 12 + depth * 14 }}
-            aria-current={folder === f.id ? "page" : undefined}
-            title={folderPath(data.folders, f.id)}
-            onClick={() => choose("all", f.id)}
-          >
-            <Icon name="folder" />
-            <span className="vault-nav-label">{f.name}</span>
-            <span className="vault-nav-count">{f.count || ""}</span>
-          </button>
-          {depth < 7 && folderLinks(f.id, depth + 1)}
-        </div>
-      ));
+      .filter((row) => row.parent_id === parent)
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((row) => {
+        const hasChildren = data.folders.some(
+          (child) => child.parent_id === row.id,
+        );
+        const open = expanded.has(row.id);
+        return (
+          <div key={row.id}>
+            <div
+              className="vault-tree-row"
+              style={{ paddingInlineStart: depth * 12 }}
+              {...dropProps(row.id)}
+            >
+              {hasChildren ? (
+                <button
+                  className="icon-button vault-tree-toggle"
+                  aria-label={tr(open ? "collapse_folder" : "expand_folder", {
+                    name: row.name,
+                  })}
+                  aria-expanded={open}
+                  onClick={() =>
+                    setExpanded((current) => {
+                      const next = new Set(current);
+                      if (open) next.delete(row.id);
+                      else next.add(row.id);
+                      return next;
+                    })
+                  }
+                >
+                  <Icon name={open ? "down" : "chevron"} size={14} />
+                </button>
+              ) : (
+                <span className="vault-tree-spacer" />
+              )}
+              <button
+                className={`application-nav-item ${folder === row.id ? "is-active" : ""}`}
+                aria-current={folder === row.id ? "page" : undefined}
+                title={folderPath(data.folders, row.id)}
+                onClick={() => choose("files", row.id)}
+              >
+                <Icon name="folder" />
+                <span className="vault-nav-label">{row.name}</span>
+                <span className="vault-nav-count">{row.count || ""}</span>
+              </button>
+            </div>
+            {open && depth < 7 && folderLinks(row.id, depth + 1)}
+          </div>
+        );
+      });
+  }
+  function contextActions(item: ContextItem): EntryAction[] {
+    if (item.folder) {
+      const target = item.folder;
+      return [
+        {
+          label: tr("open_folder"),
+          icon: "folder",
+          run: () => choose("files", target.id),
+        },
+        {
+          label: tr("new_folder_here"),
+          icon: "plus",
+          run: () => setFolderEditor({ parent: target.id }),
+        },
+        {
+          label: tr("edit_folder"),
+          icon: "edit",
+          run: () => setFolderEditor({ folder: target }),
+        },
+        {
+          label: tr("move"),
+          icon: "folder",
+          run: () => setMoving({ folder: target }),
+        },
+        {
+          label: tr("delete_folder"),
+          icon: "trash",
+          danger: true,
+          run: () => deleteFolder(target),
+        },
+      ];
+    }
+    const doc = item.document;
+    return [
+      { label: tr("preview"), icon: "file", run: () => openDocument(doc.id) },
+      { label: tr("download"), icon: "download", href: contentUrl(doc.id) },
+      ...(doc.deleted_at
+        ? [
+            {
+              label: tr("restore"),
+              icon: "restore" as const,
+              run: () => runBatch([doc], "restore"),
+            },
+            {
+              label: tr("delete"),
+              icon: "trash" as const,
+              danger: true,
+              run: () => runBatch([doc], "delete"),
+            },
+          ]
+        : [
+            {
+              label: tr("rename_details"),
+              icon: "edit" as const,
+              run: () => openDocument(doc.id),
+            },
+            {
+              label: tr("move"),
+              icon: "folder" as const,
+              run: () =>
+                setMoving({
+                  documents: selected.some((row) => row.id === doc.id)
+                    ? selected
+                    : [doc],
+                }),
+            },
+            {
+              label: tr(doc.favorite ? "unfavorite" : "favorite"),
+              icon: "star" as const,
+              run: () =>
+                runBatch([doc], doc.favorite ? "unfavorite" : "favorite"),
+            },
+            {
+              label: tr("replace"),
+              icon: "upload" as const,
+              run: () => setUpload({ files: [], document: doc }),
+            },
+            {
+              label: tr("trash_action"),
+              icon: "trash" as const,
+              danger: true,
+              run: () => runBatch([doc], "trash"),
+            },
+          ]),
+    ];
   }
   return (
     <div className="ui-scope vault-shell">
@@ -311,6 +558,7 @@ export function Page() {
               key={id}
               className={`application-nav-item ${view === id && !folder ? "is-active" : ""}`}
               aria-current={view === id && !folder ? "page" : undefined}
+              {...(id === "files" ? dropProps(null) : {})}
               onClick={() => choose(id)}
             >
               <Icon name={icon} />
@@ -328,13 +576,18 @@ export function Page() {
             aria-label={tr("new_folder")}
             onClick={() => {
               setMobile(false);
-              setFolderEditor({});
+              setFolderEditor({ parent: folder });
             }}
           >
             <Icon name="plus" size={16} />
           </button>
         </div>
-        <nav aria-label={tr("folders")}>{folderLinks()}</nav>
+        <nav aria-label={tr("folders")}>
+          {folderLinks()}
+          {data && !data.folders.length && (
+            <p className="vault-tree-empty">{tr("no_folders")}</p>
+          )}
+        </nav>
         <a
           className="application-nav-item"
           href="/settings?application=vault"
@@ -394,60 +647,77 @@ export function Page() {
               <strong>{tr("drop_title")}</strong>
             </div>
           )}
+          {folderMode && folder && data && (
+            <nav
+              className="vault-breadcrumbs vault-explorer-path"
+              aria-label={tr("folder_location")}
+            >
+              {[{ id: null, name: tr("files") }, ...path].map((row) => (
+                <button
+                  key={row.id ?? "root"}
+                  type="button"
+                  aria-current={row.id === folder ? "location" : undefined}
+                  {...dropProps(row.id)}
+                  onClick={() => choose("files", row.id)}
+                >
+                  <Icon name={row.id ? "chevron" : "folder"} size={16} />
+                  <span>{row.name}</span>
+                </button>
+              ))}
+            </nav>
+          )}
           <header className="vault-page-heading">
             <div>
-              <p className="eyebrow">{tr("eyebrow")}</p>
+              <p className="eyebrow">
+                {tr(folderMode ? "storage_heading" : "eyebrow")}
+              </p>
               <h1 ref={heading} tabIndex={-1}>
                 {title}
               </h1>
-              <p className={`muted ${view === "all" ? "vault-intro" : ""}`}>
+              <p
+                className={`muted ${folderMode || view === "all" ? "vault-intro" : ""}`}
+              >
                 {view === "trash"
                   ? tr("trash_hint")
                   : view === "expiring"
                     ? tr("expiring_hint")
                     : view === "recent"
                       ? tr("recent_hint")
-                      : tr("subtitle")}
+                      : tr(folderMode ? "folder_hint" : "subtitle")}
               </p>
             </div>
-            <button
-              className="primary-button vault-add"
-              onClick={() => setUpload({ files: [] })}
-            >
-              <Icon name="plus" />
-              {tr("upload")}
-            </button>
-          </header>
-          {data && (
-            <div className="vault-summary">
-              <span className="vault-private" title={tr("private_hint")}>
-                <Icon name="vault" />
-                <strong>{tr("private")}</strong>
-              </span>
-              <span>{tr("result_count", { count: data.documents })}</span>
-              <div className="vault-storage">
-                <span>
-                  {tr("storage_usage", {
-                    used: bytes(data.used_bytes),
-                    total: bytes(data.quota_bytes),
-                  })}
-                </span>
-                <meter
-                  aria-label={tr("storage")}
-                  min={0}
-                  max={data.quota_bytes}
-                  value={data.used_bytes}
-                />
-              </div>
+            <div className="vault-heading-actions">
+              {view !== "trash" && (
+                <button
+                  className="secondary-button"
+                  onClick={() => setFolderEditor({ parent: folder })}
+                >
+                  <Icon name="plus" />
+                  {tr("new_folder")}
+                </button>
+              )}
+              <button
+                className="primary-button vault-add"
+                onClick={() => setUpload({ files: [] })}
+              >
+                <Icon name="plus" />
+                {tr("upload_short")}
+              </button>
             </div>
-          )}
+          </header>
           <div className="vault-toolbar">
             <div className="vault-search">
               <Icon name="search" />
               <input
                 ref={searchRef}
                 aria-label={tr("search")}
-                placeholder={tr("search_placeholder")}
+                placeholder={tr(
+                  folder
+                    ? "search_folder"
+                    : view === "files" || view === "all"
+                      ? "search_global"
+                      : "search_view",
+                )}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -557,13 +827,11 @@ export function Page() {
           )}
           {data && currentFolder && (
             <div className="vault-folder-heading">
-              <span>
-                <Icon name="folder" />
-                {folderPath(data.folders, folder)}
-              </span>
+              <span className="muted">{tr("folder_contents")}</span>
               <div>
                 <button
                   className="icon-button"
+                  disabled={action.busy}
                   aria-label={tr("edit_folder")}
                   onClick={() => setFolderEditor({ folder: currentFolder })}
                 >
@@ -572,19 +840,16 @@ export function Page() {
                 <button
                   className="icon-button"
                   disabled={action.busy}
+                  aria-label={tr("move_folder")}
+                  onClick={() => setMoving({ folder: currentFolder })}
+                >
+                  <Icon name="folder" />
+                </button>
+                <button
+                  className="icon-button"
+                  disabled={action.busy}
                   aria-label={tr("delete_folder")}
-                  onClick={() => {
-                    if (window.confirm(tr("folder_delete_confirm")))
-                      void action.run(
-                        () => vaultApi.deleteFolder(currentFolder),
-                        () => {
-                          setNotice(tr("folder_deleted"));
-                          pageBusy.current = false;
-                          choose("all", currentFolder.parent_id);
-                          refresh();
-                        },
-                      );
-                  }}
+                  onClick={() => deleteFolder(currentFolder)}
                 >
                   <Icon name="trash" />
                 </button>
@@ -592,25 +857,49 @@ export function Page() {
             </div>
           )}
           {data &&
-            view === "all" &&
+            folderMode &&
             !query &&
             !tag &&
             kind === "all" &&
-            data.folders.some((f) => f.parent_id === folder) && (
-              <div className="vault-folder-grid">
-                {data.folders
-                  .filter((f) => f.parent_id === folder)
-                  .map((f) => (
-                    <button key={f.id} onClick={() => choose("all", f.id)}>
-                      <Icon name="folder" size={22} />
-                      <span>
-                        <strong>{f.name}</strong>
-                        <small>{tr("result_count", { count: f.count })}</small>
-                      </span>
-                      <Icon name="chevron" size={16} />
-                    </button>
+            childFolders.length > 0 && (
+              <section aria-label={tr("folders")}>
+                <div className="vault-section-heading">
+                  <h2>{tr("folders")}</h2>
+                  <span>{childFolders.length}</span>
+                </div>
+                <div className="vault-folder-grid">
+                  {childFolders.map((row) => (
+                    <ExplorerEntry
+                      key={row.id}
+                      name={row.name}
+                      className="vault-folder-card"
+                      busy={action.busy}
+                      onMenu={(position) =>
+                        setContext({ item: { folder: row }, position })
+                      }
+                      onDragStart={(event) => startDrag(event, { folder: row })}
+                      onDragEnd={endDrag}
+                      dropProps={dropProps(row.id)}
+                    >
+                      <button
+                        className="vault-folder-open vault-entry-open"
+                        onClick={() => choose("files", row.id)}
+                      >
+                        <Icon name="folder" size={28} />
+                        <span>
+                          <strong>{row.name}</strong>
+                          <small>
+                            {tr("result_count", { count: row.count })}
+                            {data.folders.some(
+                              (child) => child.parent_id === row.id,
+                            ) && ` · ${tr("subfolders")}`}
+                          </small>
+                        </span>
+                      </button>
+                    </ExplorerEntry>
                   ))}
-              </div>
+                </div>
+              </section>
             )}
           {selected.length > 0 && (
             <div
@@ -647,8 +936,7 @@ export function Page() {
                       className="secondary-button"
                       disabled={action.busy}
                       onClick={() => {
-                        setMoving(selected);
-                        setDestination(folder ?? "");
+                        setMoving({ documents: selected });
                       }}
                     >
                       <Icon name="folder" />
@@ -689,6 +977,13 @@ export function Page() {
               error={overview.error || results.error}
               onRetry={refresh}
             />
+          ) : items.length === 0 &&
+            folderMode &&
+            childFolders.length > 0 &&
+            !query &&
+            !tag &&
+            kind === "all" ? (
+            <p className="vault-folder-only muted">{tr("no_files_here")}</p>
           ) : items.length === 0 ? (
             <div className="vault-empty">
               <ApplicationMark icon="vault" size={72} />
@@ -747,15 +1042,33 @@ export function Page() {
                     {tr("result_count", { count: results.data?.total })}
                   </span>
                 </label>
-                <span className="vault-search-hint">{tr("search_hint")}</span>
+                <span className="vault-search-hint">{tr("drag_hint")}</span>
               </div>
               <div
                 className={`vault-documents is-${layout}`}
                 aria-label={tr("all")}
               >
                 {items.map((doc) => (
-                  <article
+                  <ExplorerEntry
                     key={doc.id}
+                    name={doc.title}
+                    busy={action.busy}
+                    onMenu={(position) =>
+                      setContext({ item: { document: doc }, position })
+                    }
+                    onDragStart={
+                      view !== "trash"
+                        ? (event) =>
+                            startDrag(event, {
+                              documents: selected.some(
+                                (row) => row.id === doc.id,
+                              )
+                                ? selected
+                                : [doc],
+                            })
+                        : undefined
+                    }
+                    onDragEnd={endDrag}
                     className={`vault-document ${selected.some((s) => s.id === doc.id) ? "is-selected" : ""}`}
                   >
                     <label className="vault-select">
@@ -767,7 +1080,7 @@ export function Page() {
                       />
                     </label>
                     <button
-                      className="vault-document-open"
+                      className="vault-document-open vault-entry-open"
                       onClick={() => openDocument(doc.id)}
                     >
                       <FileMark revision={doc.current} />
@@ -829,43 +1142,68 @@ export function Page() {
                         <Icon name="download" />
                       </a>
                     </div>
-                  </article>
+                  </ExplorerEntry>
                 ))}
               </div>
-              <nav className="vault-pagination" aria-label={tr("all")}>
+              {(results.data?.total ?? 0) > 40 && (
+                <nav className="vault-pagination" aria-label={tr("all")}>
+                  <span>
+                    {tr("pagination", {
+                      start: offset + 1,
+                      end: offset + items.length,
+                      total: results.data?.total,
+                    })}
+                  </span>
+                  <div>
+                    <button
+                      className="secondary-button"
+                      disabled={offset === 0}
+                      onClick={() => {
+                        setOffset(Math.max(0, offset - 40));
+                        setSelected([]);
+                      }}
+                    >
+                      {tr("previous")}
+                    </button>
+                    <button
+                      className="secondary-button"
+                      disabled={
+                        offset + items.length >= (results.data?.total ?? 0)
+                      }
+                      onClick={() => {
+                        setOffset(offset + 40);
+                        setSelected([]);
+                      }}
+                    >
+                      {tr("next")}
+                    </button>
+                  </div>
+                </nav>
+              )}
+            </>
+          )}
+          {data && (
+            <div className="vault-summary">
+              <span className="vault-private" title={tr("private_hint")}>
+                <Icon name="vault" />
+                <strong>{tr("private")}</strong>
+              </span>
+              <span>{tr("result_count", { count: data.documents })}</span>
+              <div className="vault-storage">
                 <span>
-                  {tr("pagination", {
-                    start: offset + 1,
-                    end: offset + items.length,
-                    total: results.data?.total,
+                  {tr("storage_usage", {
+                    used: bytes(data.used_bytes),
+                    total: bytes(data.quota_bytes),
                   })}
                 </span>
-                <div>
-                  <button
-                    className="secondary-button"
-                    disabled={offset === 0}
-                    onClick={() => {
-                      setOffset(Math.max(0, offset - 40));
-                      setSelected([]);
-                    }}
-                  >
-                    {tr("previous")}
-                  </button>
-                  <button
-                    className="secondary-button"
-                    disabled={
-                      offset + items.length >= (results.data?.total ?? 0)
-                    }
-                    onClick={() => {
-                      setOffset(offset + 40);
-                      setSelected([]);
-                    }}
-                  >
-                    {tr("next")}
-                  </button>
-                </div>
-              </nav>
-            </>
+                <meter
+                  aria-label={tr("storage")}
+                  min={0}
+                  max={data.quota_bytes}
+                  value={data.used_bytes}
+                />
+              </div>
+            </div>
           )}
         </div>
       </main>
@@ -873,7 +1211,9 @@ export function Page() {
         <FolderDialog
           folder={folderEditor.folder}
           folders={data.folders}
-          parentId={folder}
+          parentId={
+            folderEditor.parent === undefined ? folder : folderEditor.parent
+          }
           onClose={() => setFolderEditor(null)}
           onSaved={() => {
             setFolderEditor(null);
@@ -909,41 +1249,31 @@ export function Page() {
         />
       )}
       {moving && data && (
-        <Dialog
-          title={tr("move_title")}
-          onClose={() => {
-            if (!action.busy) setMoving(null);
+        <MoveDialog
+          items={moving}
+          folders={data.folders}
+          onClose={() => setMoving(null)}
+          onSaved={() => {
+            setMoving(null);
+            setNotice(tr("move_done"));
+            refresh();
           }}
-        >
-          <div className="vault-form">
-            <label>
-              {tr("move_destination")}
-              <select
-                value={destination}
-                onChange={(e) => setDestination(e.target.value)}
-              >
-                <FolderOptions folders={data.folders} />
-              </select>
-            </label>
-            <ErrorMessage message={action.error} />
-            <footer className="vault-form-actions">
-              <button
-                className="secondary-button"
-                disabled={action.busy}
-                onClick={() => setMoving(null)}
-              >
-                {tr("cancel")}
-              </button>
-              <button
-                className="primary-button"
-                disabled={action.busy}
-                onClick={() => runBatch(moving, "move", destination || null)}
-              >
-                {tr("move_confirm")}
-              </button>
-            </footer>
-          </div>
-        </Dialog>
+          onFolderCreated={overview.reload}
+          onDirty={onDirty}
+          onBusy={onBusy}
+        />
+      )}
+      {context && (
+        <EntryMenu
+          title={
+            context.item.folder
+              ? context.item.folder.name
+              : context.item.document.title
+          }
+          position={context.position}
+          actions={contextActions(context.item)}
+          onClose={() => setContext(null)}
+        />
       )}
     </div>
   );

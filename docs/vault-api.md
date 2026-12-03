@@ -60,3 +60,17 @@ Codes : 401 session absente/expirée ; 403 CSRF/origine/application désactivée
 ## Life AI
 
 Les neuf capacités d’organisation utilisent les mêmes services et préconditions que l’API. Les écritures demandent un aperçu et une confirmation. Les détails retournés à Life AI sont volontairement limités aux métadonnées : texte extrait, octets et événements ne sont pas envoyés au modèle. Les deux opérations techniques d’import/téléchargement restent réservées à l’utilisateur direct et sont exclues explicitement du contrat de capacités. Aucune progression artificielle n’est attribuée au stockage de documents.
+
+## Correspondance de l’explorateur avec l’API
+
+Mes fichiers à la racine utilise `GET /documents?view=unfiled`, un dossier `GET /documents?folder_id=UUID`, Tous les documents et la recherche depuis la racine `view=all`. La valeur `view=files` dans l’URL de l’interface est un état de navigation, pas une valeur d’énumération API. `GET /overview` fournit l’arbre (`parent_id`) et les compteurs de documents directs. La création fournit le `parent_id` courant ; la racine vaut `null`.
+
+Le glisser-déposer et la fenêtre Déplacer utilisent `POST /documents/batch` avec `action=move`, ou `PUT /folders/{id}` avec `name`, `parent_id` et `expected_version`. Déplacer un dossier conserve descendants, identifiants, versions, dates et octets de ses documents. Cycles/profondeur invalide : 422 ; nom frère déjà pris ou version périmée : 409. Aucun changement de schéma, stockage, migration ni procédure de sauvegarde.
+
+```bash
+# Déplacer un dossier à la racine ; reprendre sa version actuelle depuis /overview.
+curl --fail-with-body --cookie cookies.txt -H "X-CSRF-Token: $CSRF" \
+  -H 'Content-Type: application/json' -X PUT \
+  --data '{"name":"Contrats","parent_id":null,"expected_version":2}' \
+  'https://life.thibault-leveau.com/api/v1/vault/folders/ID_DOSSIER'
+```

@@ -412,3 +412,39 @@ def test_folder_depth_limit_applies_to_creation_and_subtree_moves(vault):
     )
     folders = vault.get("/api/v1/vault/overview").json()["folders"]
     assert next(f for f in folders if f["id"] == child["id"])["parent_id"] == root["id"]
+
+
+def test_explorer_root_and_subtree_moves_preserve_documents(vault):
+    root_doc = create(vault, text=b"Document at the root of the file explorer")
+    parent = vault.post("/api/v1/vault/folders", json={"name": "Parent"}).json()
+    child = vault.post(
+        "/api/v1/vault/folders", json={"name": "Child", "parent_id": parent["id"]}
+    ).json()
+    destination = vault.post("/api/v1/vault/folders", json={"name": "Destination"}).json()
+    nested = create(vault, text=b"Original nested document", folder_id=child["id"])
+    root = vault.get("/api/v1/vault/documents", params={"view": "unfiled"}).json()
+    assert [doc["id"] for doc in root["items"]] == [root_doc["id"]]
+    assert vault.get("/api/v1/vault/documents").json()["total"] == 2
+    assert (
+        vault.get("/api/v1/vault/documents", params={"folder_id": parent["id"]}).json()["total"]
+        == 0
+    )
+    moved = vault.put(
+        f"/api/v1/vault/folders/{parent['id']}",
+        json={"name": parent["name"], "parent_id": destination["id"], "expected_version": 1},
+    )
+    assert moved.status_code == 200
+    assert moved.json()["version"] == 2
+    assert vault.get(f"/api/v1/vault/documents/{nested['id']}").json() == nested
+    assert (
+        vault.get(f"/api/v1/vault/documents/{nested['id']}/content").content
+        == b"Original nested document"
+    )
+    stale = vault.put(
+        f"/api/v1/vault/folders/{parent['id']}",
+        json={"name": parent["name"], "parent_id": None, "expected_version": 1},
+    )
+    assert stale.status_code == 409
+    assert batch(vault, nested, "move", folder_id=None).status_code == 200
+    unfiled = vault.get("/api/v1/vault/documents", params={"view": "unfiled"}).json()
+    assert {doc["id"] for doc in unfiled["items"]} == {root_doc["id"], nested["id"]}

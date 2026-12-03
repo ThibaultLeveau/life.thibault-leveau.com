@@ -60,3 +60,17 @@ Status codes: 401 absent/expired session; 403 CSRF/origin/disabled app; 404 unkn
 ## Life AI
 
 Nine organization capabilities share API services and preconditions. Writes require preview and confirmation. Details returned to Life AI deliberately contain metadata only: extracted text, bytes and events are not sent to the model. The two technical binary upload/download operations remain direct-user controls, explicitly excluded from the capabilities contract. Document storage awards no artificial progression points.
+
+## Folder explorer API mapping
+
+The interface uses the existing versioned contracts: root My files maps to `GET /documents?view=unfiled`; a folder to `GET /documents?folder_id=UUID`; All documents and a root search use `view=all`. The interface's `view=files` URL value is navigation state, not an API enum. `GET /overview` provides the folder tree (`parent_id`) and direct document counts. Folder creation supplies the current `parent_id`; the root is `null`.
+
+Drag-and-drop and the Move dialog both use `POST /documents/batch` with `action=move`, or `PUT /folders/{id}` with `name`, `parent_id` and `expected_version`. Moving a folder preserves descendants and document IDs, versions, dates and original bytes. Cycles/depth violations return 422; duplicate sibling names and stale versions return 409. No new schema, storage, migration or backup procedure is required.
+
+```bash
+# Move a folder to the root; use its current version from /overview.
+curl --fail-with-body --cookie cookies.txt -H "X-CSRF-Token: $CSRF" \
+  -H 'Content-Type: application/json' -X PUT \
+  --data '{"name":"Contracts","parent_id":null,"expected_version":2}' \
+  'https://life.thibault-leveau.com/api/v1/vault/folders/FOLDER_ID'
+```

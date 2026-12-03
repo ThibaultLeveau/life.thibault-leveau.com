@@ -38,7 +38,7 @@ FastAPI / Python 3.13 sert React / TypeScript, l'API et MkDocs depuis une image 
 | `docs/` | Guides utilisateur, architecture, API et exploitation |
 | `infrastructure/`, `scripts/` | Intégration Caddy/PostgreSQL, publication et sauvegardes |
 
-**Documents** (`/vault`) conserve vos originaux, dossiers, tags, favoris et versions avec recherche, aperçu, téléchargement et corbeille récupérable. [Guide FR/EN](docs/vault.md) · [API](docs/vault-api.md).
+**Documents** (`/vault`) propose un explorateur de dossiers avec fil d’Ariane, création contextuelle, déplacements par glisser-déposer ou navigateur de destination, clic droit et appui long mobile. Il conserve vos originaux, dossiers, tags, favoris et versions avec recherche, aperçu, téléchargement et corbeille récupérable. [Guide FR/EN](docs/vault.md) · [API](docs/vault-api.md).
 
 Voir [l'architecture](docs/architecture.md), l'[ADR des applications](docs/decisions/003-applications-lifeos.md) et le [guide utilisateur](docs/taches.md).
 

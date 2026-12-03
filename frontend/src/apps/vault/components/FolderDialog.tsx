@@ -3,8 +3,9 @@ import { useApiAction } from "../../../platform/useApiResource";
 import { Dialog, ErrorMessage } from "../../../shared/ui/Dialog";
 import { vaultApi } from "../api";
 import { tr } from "../i18n";
+import { canPlaceFolder } from "../folders";
 import type { Folder } from "../types";
-import { FolderOptions } from "./common";
+import { FolderField } from "./FolderBrowser";
 export function FolderDialog({
   folder,
   folders,
@@ -23,8 +24,11 @@ export function FolderDialog({
   onBusy: (value: boolean) => void;
 }) {
   const [name, setName] = useState(folder?.name ?? ""),
-    [parent, setParent] = useState((folder ? folder.parent_id : parentId) ?? "");
+    [parent, setParent] = useState(
+      (folder ? folder.parent_id : parentId) ?? "",
+    );
   const action = useApiAction();
+  const validParent = canPlaceFolder(folders, folder, parent || null);
   const dirty =
     name !== (folder?.name ?? "") ||
     parent !== ((folder ? folder.parent_id : parentId) ?? "");
@@ -54,19 +58,27 @@ export function FolderDialog({
         <label>
           {tr("folder_name")}
           <input
+            disabled={action.busy}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
             maxLength={80}
           />
         </label>
-        <label>
-          {tr("folder_parent")}
-          <select value={parent} onChange={(e) => setParent(e.target.value)}>
-            <FolderOptions folders={folders} exclude={folder?.id} />
-          </select>
-        </label>
-        <ErrorMessage message={action.error} />
+        <FolderField
+          label={tr("folder_parent")}
+          folders={folders}
+          value={parent || null}
+          onChange={(id) => setParent(id ?? "")}
+          moving={folder}
+          creating={!folder}
+          disabled={action.busy}
+        />
+        <ErrorMessage
+          message={
+            action.error || (!validParent ? tr("invalid_destination") : "")
+          }
+        />
         <footer className="vault-form-actions">
           <button
             type="button"
@@ -78,7 +90,7 @@ export function FolderDialog({
           </button>
           <button
             className="primary-button"
-            disabled={action.busy || !name.trim()}
+            disabled={action.busy || !name.trim() || !validParent}
           >
             {tr(action.busy ? "saving" : "save")}
           </button>

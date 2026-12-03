@@ -42,33 +42,6 @@ export function folderPath(folders: Folder[], id: string | null): string {
   }
   return names.join(" / ") || tr("root");
 }
-export function FolderOptions({
-  folders,
-  exclude,
-}: {
-  folders: Folder[];
-  exclude?: string;
-}) {
-  const descendants = new Set(exclude ? [exclude] : []);
-  for (let i = 0; i < 8; i++)
-    for (const f of folders)
-      if (f.parent_id && descendants.has(f.parent_id)) descendants.add(f.id);
-  return (
-    <>
-      <option value="">{tr("root")}</option>
-      {folders
-        .filter((f) => !descendants.has(f.id))
-        .sort((a, b) =>
-          folderPath(folders, a.id).localeCompare(folderPath(folders, b.id)),
-        )
-        .map((f) => (
-          <option key={f.id} value={f.id}>
-            {folderPath(folders, f.id)}
-          </option>
-        ))}
-    </>
-  );
-}
 export function Expiry({ document }: { document: Document }) {
   if (!document.expires_on) return null;
   const days =

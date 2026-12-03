@@ -5,7 +5,8 @@ import { Icon } from "../../../shared/ui/Icon";
 import { contentUrl, vaultApi } from "../api";
 import { bytes, dateLabel, tr, type MessageKey } from "../i18n";
 import type { Detail, Document, Folder } from "../types";
-import { FileMark, FolderOptions, LoadState } from "./common";
+import { FileMark, LoadState } from "./common";
+import { FolderField } from "./FolderBrowser";
 export function DocumentDialog({
   id,
   folders,
@@ -154,7 +155,8 @@ function DocumentEditor({
         <section className="vault-preview" aria-label={tr("preview")}>
           {doc.current.previewable &&
             doc.current.media_type === "application/pdf" &&
-            navigator.pdfViewerEnabled && doc.text && (
+            navigator.pdfViewerEnabled &&
+            doc.text && (
               <button
                 type="button"
                 className="secondary-button vault-preview-switch"
@@ -171,7 +173,8 @@ function DocumentEditor({
             />
           ) : doc.current.previewable &&
             doc.current.media_type === "application/pdf" &&
-            !textView && navigator.pdfViewerEnabled ? (
+            !textView &&
+            navigator.pdfViewerEnabled ? (
             <iframe
               title={`${tr("preview")} · ${doc.title}`}
               src={`${contentUrl(doc.id, doc.current.number, true)}#navpanes=0&view=FitH`}
@@ -265,17 +268,13 @@ function DocumentEditor({
                     }
                   />
                 </label>
-                <label>
-                  {tr("folder")}
-                  <select
-                    value={form.folder_id}
-                    onChange={(e) =>
-                      setForm({ ...form, folder_id: e.target.value })
-                    }
-                  >
-                    <FolderOptions folders={folders} />
-                  </select>
-                </label>
+                <FolderField
+                  label={tr("folder")}
+                  folders={folders}
+                  value={form.folder_id || null}
+                  onChange={(id) => setForm({ ...form, folder_id: id ?? "" })}
+                  disabled={frozen || action.busy}
+                />
                 <label>
                   {tr("tags")}
                   <input
