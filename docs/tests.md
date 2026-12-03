@@ -247,3 +247,9 @@ La finition visuelle Sport (#131) réutilise la matrice de densité mobile Sport
 ## Documents
 
 `test_vault.py` couvre recherche/versions, téléchargements, propriétaire, CSRF, quotas, admissions, formats invalides, conflits atomiques, dossiers/cycles, corbeille et activation. Les contrats couvrent toutes les routes désactivées et les exclusions techniques assistant. `vault.spec.ts` vérifie les parcours réels, brouillons, erreurs, clavier et FR/EN clair/sombre/système à 320 px. `LIFE_DOCS_ONLY=vault make docs-screenshots` régénère les captures synthétiques. Les captures Chromium ne remplacent pas une recette sur téléphone physique.
+
+## Régressions Dots Tâches
+
+`test_tasks.py` couvre recherche avec/sans accents et casse, Unicode composé/décomposé, caractères littéraux, pagination, archives et propriétaires. Il force le fuseau de chaque connexion PostgreSQL à UTC, Europe/Paris puis America/Sao_Paulo pour vérifier les sorties UTC `Z`, les instants et les dates calendaires. Aucune configuration de production n’est modifiée.
+
+`tasks-dots.spec.ts` couvre recherche globale/espace/agenda, confirmation d’archivage, annulation sans requête et restauration avec historique conservé : FR/EN, 1440/390/320 px, mobile tactile émulé et trois thèmes. `task-import.spec.ts` vérifie le focus titre → liste → actions, le retour à la saisie et Échap. Les deux tests de tâches terminées dans `tasks.spec.ts` comparent les instants des horodatages ; pour reproduire #153, les exécuter contre une application de test dont PostgreSQL démarre avec `-c timezone=Europe/Paris`, puis UTC. Ne jamais utiliser la base de production.

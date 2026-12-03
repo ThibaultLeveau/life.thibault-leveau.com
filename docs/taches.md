@@ -36,6 +36,10 @@ Attendez la fin du statut d’enregistrement avant de fermer ou recharger la pag
 
 **Rechercher** dans la barre latérale, ou Ctrl/⌘ K hors dialogue, ouvre une recherche dans les titres et descriptions de tous les espaces. Les filtres choisissent espace, priorité, étiquette et état : ouvertes, terminées, ouvertes et terminées, ou archives. L’état initial de la recherche inclut les tâches terminées. La recherche dans la barre d’un espace reste limitée à cet espace.
 
+La recherche ignore la casse et les accents, dans toutes les vues et par API : « Preparer » retrouve « Préparer ». Les titres et descriptions restent affichés tels qu’ils ont été enregistrés. `%` et `_` sont des caractères littéraux. Il s’agit d’une recherche de sous-chaîne, sans correction orthographique ni translittération (par exemple `œ` et `oe` restent distincts).
+
+![Recherche sans accents, avec le titre original conservé.](assets/screenshots/fr/tasks-search.png)
+
 **Toutes les tâches**, **Sans échéance** et **Archives des tâches** donnent des accès directs. Les filtres globaux sont dans l’URL, sans stockage métier dans le navigateur. Les boutons précédent/suivant du navigateur retrouvent ces vues et leurs critères. Les liens d’espace sur les résultats et les liens parents dans un espace rendent la hiérarchie navigable.
 
 Dans **À venir**, la recherche, l’espace, la priorité et l’étiquette sont enregistrés avec les préférences d’agenda via l’API. **Nouvelle tâche** demande l’espace de destination. Les réglages, les périodes et les filtres s’appliquent aussi à `GET /agenda/tasks`.
@@ -265,7 +269,7 @@ Dans **Configurer l’espace → Sections**, le champ de la section en cours res
 
 Archiver une tâche dans ses détails. L'onglet **Archives** des réglages restaure tâches et sections. Restaurer d'abord une section archivée, puis ses tâches archivées individuellement si nécessaire. Une tâche seulement masquée par l'archive de sa section redevient visible avec celle-ci.
 
-Les réglages de l'espace permettent de l'archiver. **Archives des espaces** dans la navigation permet de le restaurer. Aucune de ces opérations ne termine une tâche ni n'efface son historique.
+Les réglages de l'espace permettent de l'archiver. Le bouton **Archiver** ouvre une confirmation du navigateur qui nomme l’espace et indique que ses tâches seront masquées des vues actives. **Annuler** conserve l’espace et ses tâches sans enregistrer de changement. **Archives des espaces** dans la navigation permet de le restaurer. Aucune de ces opérations ne termine une tâche ni n'efface son historique.
 
 Avant d'archiver un espace parent, archiver ou déplacer ses sous-espaces actifs. L'archivage n'est pas automatique en cascade. Dans **Archives des espaces**, restaurer d'abord le parent, puis les enfants souhaités : le bouton d'un enfant reste désactivé tant que son parent est archivé. Un nouvel espace ou un déplacement ne peut pas cibler un parent archivé.
 
@@ -303,6 +307,10 @@ Les préférences sont réunies dans les [réglages généraux](settings.md). Le
 Dans un espace, choisissez **Afficher → Importer des tâches**. Collez une tâche par ligne (les lignes vides sont ignorées), ou sélectionnez JSON et collez un tableau d’objets contenant `title` et les autres champs de création de l’[API](api.md#import-de-taches). Choisissez éventuellement une section. L’import accepte 1 à 100 tâches et le champ de collage 200 000 caractères. Les titres sont littéraux : « demain » reste dans le titre ; utilisez `due_date` et `recurrence` en JSON pour planifier.
 
 **Vérifier l’import** présente la destination, le nombre et toutes les entrées ; **Modifier le lot** permet de corriger avant de confirmer. Un `section_id` JSON explicite remplace la section choisie ; `workspace_id`, s’il est présent, doit correspondre à l’espace affiché. La validation serveur reste l’autorité pour les dates, statuts, étiquettes et références. Une tâche invalide annule tout le lot ; le brouillon reste disponible pour correction. Les titres identiques créent des tâches distinctes. Aucun import ni nouvel envoi n’est relancé automatiquement après erreur réseau : vérifiez la liste avant de réessayer si la réponse a été perdue.
+
+Au clavier, **Vérifier l’import** place le focus sur le titre de l’aperçu ; Tab rejoint sa liste défilante. **Modifier le lot** replace le focus dans le texte conservé. Échap garde la protection du brouillon ; une fermeture confirmée rend le focus au bouton **Importer des tâches**.
+
+![Aperçu d’import, accessible au clavier avant confirmation.](assets/screenshots/fr/tasks-import.png)
 
 Chaque tâche reçoit son identifiant, ses dates, sa version et son historique habituels. Désactiver/réactiver Tâches et sauvegarder/restaurer préservent ces tâches comme les créations unitaires. Aucun fichier ou stockage navigateur permanent n’est ajouté.
 

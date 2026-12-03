@@ -571,7 +571,10 @@ test("espaces parents : création, déplacement, ordre et archives persistantes"
   for (const id of [parent.id, child.id, leaf.id, sibling.id]) {
     await expect(parents.locator(`option[value="${id}"]`)).toHaveCount(0);
   }
-  page.once("dialog", async confirmation => { expect(confirmation.message()).toContain("Archiver cette tâche"); await confirmation.accept(); });
+  page.once("dialog", async (confirmation) => {
+    expect(confirmation.message()).toContain("Archiver l’espace");
+    await confirmation.accept();
+  });
   await dialog.getByRole("button", { name: "Archiver", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole("alert")).toContainText("sous-espaces actifs");
@@ -622,7 +625,10 @@ test("espaces parents : création, déplacement, ordre et archives persistantes"
   await page
     .getByRole("button", { name: "Configurer l’espace", exact: true })
     .click();
-  page.once("dialog", async confirmation => { expect(confirmation.message()).toContain("Archiver cette tâche"); await confirmation.accept(); });
+  page.once("dialog", async (confirmation) => {
+    expect(confirmation.message()).toContain("Archiver l’espace");
+    await confirmation.accept();
+  });
   await dialog.getByRole("button", { name: "Archiver", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.locator(".task-sync-status")).toHaveAttribute(
@@ -747,9 +753,17 @@ for (const layout of ["list", "board"] as const) {
     await expect(
       page.locator(layout === "list" ? ".task-lists" : ".board-scroll"),
     ).toBeVisible();
-    expect(
-      await (await page.request.get(`/api/v1/tasks/${completed.id}`)).json(),
-    ).toEqual(completed);
+    const instants = (task: Task) => ({
+      ...task,
+      created_at: Date.parse(task.created_at),
+      updated_at: Date.parse(task.updated_at),
+      completed_at: task.completed_at ? Date.parse(task.completed_at) : null,
+      archived_at: task.archived_at ? Date.parse(task.archived_at) : null,
+    });
+    const reloaded: Task = await (
+      await page.request.get(`/api/v1/tasks/${completed.id}`)
+    ).json();
+    expect(instants(reloaded)).toEqual(instants(completed));
     expect(
       await (
         await page.request.get(`/api/v1/tasks/${completed.id}/events`)

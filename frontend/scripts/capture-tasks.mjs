@@ -38,4 +38,16 @@ export async function captureTasks({ api, page, capture, t, today, data }) {
   await api('PUT', '/preferences', { theme: 'light' });
   await page.setViewportSize({ width: 1360, height: 920 });
   await capture('tasks-settings', '/settings?application=tasks');
+  await api('POST', '/tasks', { workspace_id: space.id, title: t('Préparer le CV', 'Review the résumé') });
+  await capture('tasks-search', `/tasks?view=search&q=${t('preparer le cv', 'resume')}`, ready);
+  await capture('tasks-import', `/tasks?space=${space.id}`, async () => {
+    await page.getByRole('button', { name: t('Afficher', 'Show'), exact: true }).click();
+    await page.getByRole('button', { name: t('Importer des tâches', 'Import tasks'), exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('textbox').fill(t('Préparer le CV\nRelire la lettre', 'Prepare the CV\nReview the letter'));
+    await dialog.getByRole('button', { name: t('Vérifier l’import', 'Review import'), exact: true }).click();
+    await expect(dialog.getByRole('heading', { level: 3 })).toBeFocused();
+  });
+  page.once('dialog', (prompt) => prompt.accept());
+  await page.keyboard.press('Escape');
 }

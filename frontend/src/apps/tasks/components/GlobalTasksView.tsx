@@ -1,3 +1,4 @@
+import { matchesTaskSearch } from "../search";
 import { useEffect, useMemo, useState } from "react";
 import { tr } from "../i18n";
 import { activeTasks } from "../optimistic";
@@ -53,10 +54,7 @@ export function GlobalTasksView({
         (mode !== "undated" || !task.due_date) &&
         (scope !== "open" || !task.completed_at || sync.flashes.has(task.id)) &&
         (scope !== "completed" || !!task.completed_at) &&
-        (!search ||
-          `${task.title}\n${task.description}`
-            .toLocaleLowerCase()
-            .includes(search.trim().toLocaleLowerCase())),
+        matchesTaskSearch(task, search.trim()),
     )
     .sort(
       (a, b) =>

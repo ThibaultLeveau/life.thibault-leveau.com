@@ -225,6 +225,12 @@ export function WorkspaceSettings({
     draft.clean();
   }
   async function archiveSpace() {
+    if (
+      !window.confirm(
+        tr("archive_workspace_confirmation", { name: workspace.name }),
+      )
+    )
+      return;
     sync.mutate(
       base,
       "PATCH",

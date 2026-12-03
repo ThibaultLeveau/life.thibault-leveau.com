@@ -1,8 +1,8 @@
-from datetime import date, datetime
+from datetime import UTC, date
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from life_app.apps.tasks.messages import tr
 from life_app.apps.tasks.recurrence import Recurrence
@@ -10,6 +10,11 @@ from life_app.apps.tasks.recurrence import Recurrence
 Name = Annotated[str, Field(min_length=1, max_length=120)]
 Color = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 Description = Annotated[str, Field(max_length=20000)]
+UTCInstant = Annotated[
+    AwareDatetime,
+    AfterValidator(lambda value: value.astimezone(UTC)),
+    Field(description="Instant UTC, sérialisé au format ISO 8601 avec le suffixe Z."),
+]
 
 
 class Schema(BaseModel):
@@ -50,8 +55,8 @@ class WorkspacePatch(EntityPatch):
 class WorkspaceOutput(WorkspaceCreate):
     id: UUID
     position: int
-    archived_at: datetime | None
-    created_at: datetime
+    archived_at: UTCInstant | None
+    created_at: UTCInstant
 
 
 class SectionCreate(Schema):
@@ -69,7 +74,7 @@ class SectionOutput(SectionCreate):
     id: UUID
     workspace_id: UUID
     position: int
-    archived_at: datetime | None
+    archived_at: UTCInstant | None
 
 
 class StatusCreate(Schema):
@@ -248,10 +253,10 @@ class TaskOutput(Schema):
     label_ids: list[UUID] = Field(default_factory=list)
     position: int
     version: int
-    created_at: datetime
-    updated_at: datetime
-    completed_at: datetime | None
-    archived_at: datetime | None
+    created_at: UTCInstant
+    updated_at: UTCInstant
+    completed_at: UTCInstant | None
+    archived_at: UTCInstant | None
     workspace_name: str = ""
     section_name: str | None = None
     status_name: str = ""
@@ -318,7 +323,7 @@ class EventOutput(Schema):
     id: UUID
     task_id: UUID
     kind: str
-    occurred_at: datetime
+    occurred_at: UTCInstant
     workspace_id: UUID
     section_id: UUID | None
     previous_status_id: UUID | None

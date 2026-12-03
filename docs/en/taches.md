@@ -38,6 +38,8 @@ Choose **New workspace** to create a personal space, work area or project. Give 
 
 Workspace settings let you edit its name, parent, sections, statuses and labels. Selecting no parent moves it to the root. Descendants move with their parent, but tasks keep their original workspace, dates and history. Cycles are rejected. Each workspace owns its own tasks and settings; opening a parent does not combine its descendants’ tasks. The full path appears in navigation and workspace choices. Reorder workspaces within the same parent using the arrow controls.
 
+**Archive** in workspace settings opens a browser confirmation naming the workspace and explaining that its tasks will be hidden from active views. **Cancel** leaves the workspace and tasks unchanged. **Workspace archives** restores it with its tasks, dates and history. Archive or move active children first; restore a parent before its children. Archiving never completes a task.
+
 Sections organize tasks inside a workspace and can appear in lists, boards or both. Statuses determine whether a task is open or complete. At least one open and one completed status must remain; a status used by tasks, including archived tasks, cannot change its completion meaning. Labels belong to their workspace.
 
 ### Choosing colours
@@ -91,6 +93,10 @@ Selection supports **Select all**, per-section selection, Shift-click ranges and
 Changed drafts are protected on dialog close, view or language change, sign-out and reload. Ctrl/⌘ K never replaces an open dialog. Drafts remain temporary. Session expiry still removes private views. Task controls own non-overlapping 44px targets. Completion feedback does not shift the list, keyboard focus follows the remaining rows, and reduced motion disables both CSS and drag animations. Drag announcements name the task and destination in the account language.
 
 Global results and each list/agenda/board group initially render 100 tasks; **Show more** adds 100. Counts and selection cover all results. The existing synchronizer still downloads task data in API pages of 200; this is not server-side lazy loading or an unlimited-volume guarantee.
+
+Search ignores case and accents in every view and through the API: “Preparer” finds “Préparer”. Titles and descriptions keep their original spelling. `%` and `_` are literal characters. Matching uses substrings, without spelling correction or transliteration (`œ` and `oe` remain distinct).
+
+![Accent-free search preserves the original task title.](../assets/screenshots/en/tasks-search.png)
 
 ## Dates and natural-language recurrence
 
@@ -153,6 +159,10 @@ In a workspace, choose **Show → Import tasks**. Paste one task per line (blank
 **Review import** shows the destination, count and every entry; **Edit batch** returns to editing before confirmation. An explicit JSON `section_id` overrides the selected section; `workspace_id`, if supplied, must match the displayed workspace. Server validation remains authoritative for dates, statuses, labels and references. An invalid task cancels the entire batch; the draft remains available for correction. Identical titles create separate tasks. Imports are never automatically retried after network errors: check the task list before trying again if the response was lost.
 
 Each task receives its normal identifier, dates, version and history. Disabling/re-enabling Tasks and backing up/restoring preserve imported tasks just like individual creations. No permanent browser storage or uploaded file store is added.
+
+With a keyboard, **Review import** focuses the preview heading; Tab reaches its scrollable list. **Edit batch** focuses the preserved input. Escape keeps the draft guard; confirming closure returns focus to **Import tasks**.
+
+![Keyboard-accessible import preview before confirmation.](../assets/screenshots/en/tasks-import.png)
 
 ## Tasks in Life AI
 

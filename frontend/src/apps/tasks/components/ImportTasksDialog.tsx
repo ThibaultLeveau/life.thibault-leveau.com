@@ -22,8 +22,19 @@ export function ImportTasksDialog({
   const [busy, setBusy] = useState(false);
   const active = useRef(true);
   const sending = useRef(false);
+  const sourceInput = useRef<HTMLTextAreaElement>(null);
+  const previewTitle = useRef<HTMLHeadingElement>(null);
+  const hasReviewed = useRef(false);
   const draft = useDraftForm();
   const sync = useTaskSync();
+  useEffect(() => {
+    if (preview) {
+      hasReviewed.current = true;
+      previewTitle.current?.focus();
+    } else if (hasReviewed.current) {
+      sourceInput.current?.focus();
+    }
+  }, [preview]);
   useEffect(() => {
     active.current = true;
     return () => {
@@ -142,6 +153,7 @@ export function ImportTasksDialog({
             <label>
               {tr("import_content")}
               <textarea
+                ref={sourceInput}
                 name="source"
                 value={source}
                 disabled={busy || !!preview}
@@ -163,7 +175,9 @@ export function ImportTasksDialog({
         )}
         {preview && (
           <section aria-label={tr("import_preview")}>
-            <h3>{tr("import_review_count", { count: preview.length })}</h3>
+            <h3 ref={previewTitle} tabIndex={-1}>
+              {tr("import_review_count", { count: preview.length })}
+            </h3>
             <ol
               className="task-import-preview"
               tabIndex={0}

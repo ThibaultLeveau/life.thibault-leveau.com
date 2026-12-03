@@ -1,4 +1,5 @@
 {
+  "archive_workspace_confirmation": "Archive workspace “{{name}}”? Its tasks will be hidden from active views. You can restore the workspace from the archives; tasks and their history will be preserved.",
   "tasks_lifeos": "Tasks · LifeOS",
   "task_reopened": "Task reopened.",
   "last_occurrence_completed": "Last occurrence completed.",
