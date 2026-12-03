@@ -247,7 +247,9 @@ def tasks(
     status_id: UUID | None = None,
     priority: int | None = Query(None, ge=1, le=4),
     label_id: UUID | None = None,
-    search: str = Query("", max_length=500),
+    search: str = Query(
+        "", max_length=500, description="Sous-chaîne du titre/description, sans casse ni accents."
+    ),
     completed: bool | None = None,
     archived: bool = False,
     due: Literal["all", "overdue", "today", "upcoming", "none"] = "all",

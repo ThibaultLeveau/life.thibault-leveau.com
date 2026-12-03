@@ -224,3 +224,9 @@ Sport visual polish (#131) uses the Sport mobile density matrix without loosenin
 ## Documents
 
 `test_vault.py` covers search/versions, downloads, ownership, CSRF, quotas, admission, invalid formats, atomic conflicts, folders/cycles, trash and activation. Contract tests cover every disabled route and technical assistant exclusions. `vault.spec.ts` verifies real flows, drafts, errors, keyboard and FR/EN light/dark/system at 320 px. `LIFE_DOCS_ONLY=vault make docs-screenshots` regenerates synthetic screenshots. Chromium screenshots do not replace physical phone testing.
+
+## Tasks Dots regressions
+
+`test_tasks.py` covers accent/case-insensitive search, composed/decomposed Unicode, literal characters, pagination, archives and ownership. It sets each PostgreSQL connection to UTC, Europe/Paris and America/Sao_Paulo to verify UTC `Z` outputs, instants and calendar dates. Production configuration is untouched.
+
+`tasks-dots.spec.ts` covers global/workspace/agenda search, workspace archive confirmation, cancellation without a request and restoration preserving history: FR/EN, 1440/390/320 px, emulated touch and all three themes. `task-import.spec.ts` checks heading → list → action focus, return to editing and Escape. The two completed-task tests in `tasks.spec.ts` compare timestamp instants; to reproduce #153 run them against a test application with PostgreSQL started using `-c timezone=Europe/Paris`, then UTC. Never use production data.

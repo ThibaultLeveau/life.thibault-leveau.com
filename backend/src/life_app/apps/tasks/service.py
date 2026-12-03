@@ -11,6 +11,7 @@ from life_app.apps.tasks import schemas as s
 from life_app.apps.tasks.messages import tr
 from life_app.apps.tasks.recurrence import Recurrence, dates, describe, next_due
 from life_app.apps.tasks.scheduling import parse_schedule
+from life_app.apps.tasks.search import contains_text
 from life_app.core.database import utcnow
 
 
@@ -988,8 +989,8 @@ def list_tasks(
     if search:
         query = query.where(
             or_(
-                m.Task.title.icontains(search, autoescape=True),
-                m.Task.description.icontains(search, autoescape=True),
+                contains_text(m.Task.title, search),
+                contains_text(m.Task.description, search),
             )
         )
     if completed is not None:

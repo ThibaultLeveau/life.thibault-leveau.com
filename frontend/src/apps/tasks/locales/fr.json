@@ -1,4 +1,5 @@
 {
+  "archive_workspace_confirmation": "Archiver l’espace « {{name}} » ? Ses tâches seront masquées des vues actives. Vous pourrez restaurer l’espace depuis les archives ; les tâches et leur historique seront conservés.",
   "tasks_lifeos": "Tâches · LifeOS",
   "task_reopened": "Tâche rouverte.",
   "last_occurrence_completed": "Dernière occurrence terminée.",

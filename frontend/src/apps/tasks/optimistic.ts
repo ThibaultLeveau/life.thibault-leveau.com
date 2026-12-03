@@ -1,3 +1,4 @@
+import { matchesTaskSearch } from "./search";
 import { plusDays } from "./scheduling";
 import type {
   AgendaSettings,
@@ -307,7 +308,6 @@ export function workspaceTasks(
   today: string,
   flashes = new Set<string>(),
 ) {
-  const search = view.search.toLocaleLowerCase();
   return activeTasks(data)
     .filter(
       (t) =>
@@ -316,10 +316,7 @@ export function workspaceTasks(
         (!view.status_id || t.status_id === view.status_id) &&
         (!view.priority || t.priority === view.priority) &&
         (!view.label_id || t.label_ids.includes(view.label_id)) &&
-        (!search ||
-          `${t.title}\n${t.description}`
-            .toLocaleLowerCase()
-            .includes(search)) &&
+        matchesTaskSearch(t, view.search) &&
         (view.due === "all" ||
           (view.due === "none"
             ? !t.due_date
@@ -364,10 +361,7 @@ export function agendaTasks(
         (!settings.workspace_id || t.workspace_id === settings.workspace_id) &&
         (!settings.priority || t.priority === settings.priority) &&
         (!settings.label_id || t.label_ids.includes(settings.label_id)) &&
-        (!settings.search ||
-          `${t.title}\n${t.description}`
-            .toLocaleLowerCase()
-            .includes(settings.search.trim().toLocaleLowerCase())) &&
+        matchesTaskSearch(t, settings.search.trim()) &&
         ((t.due_date >= start && t.due_date <= end) ||
           (settings.include_overdue && t.due_date < today && !t.completed_at)),
     )

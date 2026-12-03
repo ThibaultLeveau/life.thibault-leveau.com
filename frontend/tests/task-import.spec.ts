@@ -90,6 +90,43 @@ for (const locale of ["fr", "en"])
         }),
       ).toBeVisible();
       await expect(input).toHaveCount(0);
+      await expect(dialog.getByRole("heading", { level: 3 })).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(dialog.locator("ol")).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(
+        dialog.getByRole("button", {
+          name: locale === "fr" ? "Annuler" : "Cancel",
+          exact: true,
+        }),
+      ).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(
+        dialog.getByRole("button", {
+          name: locale === "fr" ? "Modifier le lot" : "Edit batch",
+          exact: true,
+        }),
+      ).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue(/Import task 10/);
+      await review.focus();
+      await page.keyboard.press("Enter");
+      await expect(dialog.getByRole("heading", { level: 3 })).toBeFocused();
+      // Dismissing a dirty preview keeps focus and content inside the modal.
+      page.once("dialog", (prompt) => prompt.dismiss());
+      await page.keyboard.press("Escape");
+      await expect(dialog.getByRole("heading", { level: 3 })).toBeFocused();
+      page.once("dialog", (prompt) => prompt.accept());
+      await page.keyboard.press("Escape");
+      await expect(dialog).not.toBeVisible();
+      await expect(open).toBeFocused();
+      await open.click();
+      await input.fill(
+        Array.from({ length: 10 }, (_, i) => `Import task ${i + 1}`).join("\n"),
+      );
+      await review.click();
+      await expect(dialog.getByRole("heading", { level: 3 })).toBeFocused();
       expect((await tasks()).total).toBe(0);
       const confirm = dialog.getByRole("button", {
         name: locale === "fr" ? "Créer 10 tâches" : "Create 10 tasks",
@@ -157,6 +194,7 @@ test("JSON : aperçu complet, refus atomique, brouillon et correction", async ({
   ).toBeEnabled();
   expect((await tasks()).total).toBe(0);
   await dialog.getByRole("button", { name: "Modifier le lot" }).click();
+  await expect(input).toBeFocused();
   await expect(input).toHaveValue(JSON.stringify(rows));
   rows[1].priority = 3;
   await input.fill(JSON.stringify(rows));

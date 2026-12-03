@@ -171,7 +171,7 @@ agenda = response.json()
 
 Création : `workspace_id` et `title` requis (1 à 500 caractères), `section_id` facultatif, `status_id` facultatif (premier statut ouvert par défaut), `description`, `priority` (4 par défaut), `due_date` (`YYYY-MM-DD` ou null) et `label_ids` (100 maximum, sans doublon). Les références doivent appartenir au même espace.
 
-Une réponse tâche contient également UUID, position, version, dates `created_at`, `updated_at`, `completed_at` et `archived_at`. Les dates d'instant sont en UTC. Toutes les modifications de tâche exigent **`expected_version`** égal à la dernière version lue. Une réponse 409 demande une relecture et une décision du client, jamais un écrasement automatique.
+Une réponse tâche contient également UUID, position, version, dates `created_at`, `updated_at`, `completed_at` et `archived_at`. Les dates d’instant de Tâches (espaces, sections, tâches et événements) sont sérialisées en UTC avec le suffixe `Z`, quel que soit le fuseau de session PostgreSQL. Les dates calendaires `due_date` et les fuseaux de récurrence restent inchangés. Toutes les modifications de tâche exigent **`expected_version`** égal à la dernière version lue. Une réponse 409 demande une relecture et une décision du client, jamais un écrasement automatique.
 
 PATCH accepte les champs de création sauf `workspace_id`, ainsi que `archived`. Les champs omis sont inchangés ; `section_id:null` enlève la section et `due_date:null` enlève l'échéance. Pour restaurer une tâche archivée, envoyer uniquement `expected_version` et `archived:false` après avoir restauré ses parents.
 
@@ -196,7 +196,7 @@ Terminer/rouvrir reçoit `{expected_version:...}` et utilise le premier statut c
 `GET /tasks` accepte `workspace_id`, `section_id`, `status_id`, `priority`, `label_id`, `search`, `completed`, `archived`, `due`, `today`, `sort`, `offset` et `limit`. Les filtres supplémentaires `ids` (répétable, 200 UUID maximum), `include_archived`, `due_start`, `due_end` et `include_overdue` sont disponibles pour les cartes Life AI et tous les clients API. Sans filtre d'espace, le résultat couvre les espaces du propriétaire. Un filtre pointant sur une ressource étrangère renvoie une liste vide sans révéler ses données.
 
 - `archived=false` exclut les archives individuelles et celles des parents ; `true` sélectionne ces archives effectives.
-- `search` cherche une sous-chaîne insensible à la casse dans titre/description ; `%` et `_` sont littéraux.
+- `search` cherche une sous-chaîne insensible à la casse et aux accents dans titre/description ; `%` et `_` sont littéraux. La normalisation NFD retire les diacritiques U+0300–U+036F uniquement pour la comparaison ; les textes persistés restent intacts. Pas de correction orthographique ni de translittération des ligatures. Exemple : `GET /api/v1/tasks?search=Preparer` retrouve « Préparer ». Les mêmes règles s’appliquent aux espaces, à l’agenda et à la recherche globale.
 - `overdue` exclut les tâches terminées ; today/upcoming filtrent la date sans changer le filtre de résolution.
 - `today=YYYY-MM-DD` fournit la date locale du client ; sans cette valeur, le serveur utilise sa date courante.
 - `sort=manual` utilise la position ; priority place P1 en premier ; due_date place les échéances absentes à la fin.

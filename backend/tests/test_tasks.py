@@ -1,7 +1,7 @@
 """Exercise the real PostgreSQL schema, sessions and task API over HTTP."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -9,7 +9,7 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from fastapi.testclient import TestClient
-from sqlalchemy import select, text
+from sqlalchemy import event, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
@@ -548,6 +548,97 @@ def test_two_simultaneous_completions_have_one_resolution(client, app):
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert sorted(pool.map(complete, range(2))) == [200, 409]
     assert [e["kind"] for e in history(client, item)] == ["created", "completed"]
+
+
+@pytest.mark.parametrize("field", ["title", "description"])
+def test_search_accents_case_unicode_literals_and_owner(client, app, field):
+    space, _ = create_space(client)
+    originals = ["Préparer le CV Dots", "PREPARER LE CV DOTS", "Pre\u0301parer le CV Dots"]
+    items = [create_task(client, space, **{field: value}) for value in originals]
+    for query in ["Préparer le CV Dots", "preparer le cv dots", "PRE\u0301PARER LE CV DOTS"]:
+        response = client.get("/api/v1/tasks", params={"search": query, "limit": 2})
+        assert response.status_code == 200, response.text
+        page = response.json()
+        assert page["total"] == 3
+        assert [item[field] for item in page["items"]] == originals[:2]
+        last = client.get("/api/v1/tasks", params={"search": query, "limit": 2, "offset": 2}).json()
+        assert [item["id"] for item in last["items"]] == [items[2]["id"]]
+    for title, query in [
+        ("À Noël, façade très mûre", "a noel, facade tres mure"),
+        ("Été 100%", "%"),
+        ("Été_a", "_"),
+        ("Été/a", "/"),
+    ]:
+        item = create_task(client, space, **{field: title})
+        page = client.get("/api/v1/tasks", params={"search": query}).json()
+        assert [result["id"] for result in page["items"]] == [item["id"]]
+        assert page["items"][0][field] == title
+    client.patch(f"/api/v1/workspaces/{space['id']}", json={"archived": True}).raise_for_status()
+    assert (
+        client.get("/api/v1/tasks", params={"search": "preparer le cv dots"}).json()["total"] == 0
+    )
+    assert (
+        client.get(
+            "/api/v1/tasks", params={"search": "preparer le cv dots", "archived": True}
+        ).json()["total"]
+        == 3
+    )
+    with TestClient(app) as other:
+        other.post(
+            "/api/v1/auth/session", json={"username": "bob", "password": PASSWORD}
+        ).raise_for_status()
+        for archived in [False, True]:
+            assert (
+                other.get(
+                    "/api/v1/tasks", params={"search": "preparer le cv dots", "archived": archived}
+                ).json()["total"]
+                == 0
+            )
+
+
+@pytest.mark.parametrize("timezone", ["UTC", "Europe/Paris", "America/Sao_Paulo"])
+def test_task_output_instants_are_utc_in_every_database_timezone(client, engine, timezone):
+    def set_timezone(connection, *_):
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT set_config('TimeZone', %s, false)", (timezone,))
+        connection.commit()
+
+    event.listen(engine, "checkout", set_timezone)
+    try:
+        with engine.connect() as connection:
+            assert connection.scalar(text("SHOW TimeZone")) == timezone
+        space, _ = create_space(client)
+        section = create_section(client, space)
+        task = create_task(client, space, due_date="2030-07-14", section_id=section["id"])
+        completed = mutate(client, task, "complete")
+        reloaded = client.get(f"/api/v1/tasks/{task['id']}").json()
+        assert reloaded == completed
+        for key in ["created_at", "updated_at", "completed_at"]:
+            assert reloaded[key].endswith("Z")
+            assert datetime.fromisoformat(reloaded[key]) == datetime.fromisoformat(completed[key])
+        assert reloaded["due_date"] == "2030-07-14"
+        assert reloaded["archived_at"] is None
+        archived = client.patch(
+            f"/api/v1/tasks/{task['id']}",
+            json={
+                "expected_version": completed["version"],
+                "archived": True,
+            },
+        ).json()
+        assert archived["archived_at"].endswith("Z")
+        assert client.get("/api/v1/tasks?archived=true").json()["items"][0] == archived
+        assert all(item["occurred_at"].endswith("Z") for item in history(client, task))
+        client.patch(
+            f"/api/v1/workspaces/{space['id']}/sections/{section['id']}", json={"archived": True}
+        ).raise_for_status()
+        section = client.get(f"/api/v1/workspaces/{space['id']}/sections?archived=true").json()[0]
+        assert section["archived_at"].endswith("Z")
+        space = client.patch(f"/api/v1/workspaces/{space['id']}", json={"archived": True}).json()
+        assert space["created_at"].endswith("Z") and space["archived_at"].endswith("Z")
+        assert client.get(f"/api/v1/workspaces/{space['id']}").json() == space
+    finally:
+        event.remove(engine, "checkout", set_timezone)
+        engine.dispose()
 
 
 def test_filters_pagination_and_persisted_view(client):

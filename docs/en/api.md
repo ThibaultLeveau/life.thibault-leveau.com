@@ -173,7 +173,7 @@ agenda = response.json()
 
 Creation requires `workspace_id` and `title` (1–500 characters), with optional `section_id`, `status_id` (first open status by default), `description`, priority (default 4), due date (`YYYY-MM-DD`/null), and up to 100 distinct label IDs. References must share the workspace.
 
-Responses add UUID, position, version and UTC `created_at,updated_at,completed_at,archived_at`. Every task mutation requires the last-read **`expected_version`**. A 409 requires rereading and a client decision, never automatic overwrite.
+Responses add UUID, position, version and UTC `created_at,updated_at,completed_at,archived_at`. Task-domain instants (workspaces, sections, tasks and events) serialize in UTC with a `Z` suffix regardless of the PostgreSQL session timezone. Calendar `due_date` values and recurrence timezones remain unchanged. Every task mutation requires the last-read **`expected_version`**. A 409 requires rereading and a client decision, never automatic overwrite.
 
 PATCH accepts creation fields except workspace ID, plus `archived`. Omitted fields stay unchanged; null section/date clears them. Restore an archived task using only expected version and `archived:false`, after restoring its parents.
 
@@ -198,7 +198,7 @@ Complete/reopen accepts `{expected_version:...}` and chooses the first compatibl
 `GET /tasks` accepts `workspace_id,section_id,status_id,priority,label_id,search,completed,archived,due,today,sort,offset,limit`. Omitting workspace spans the owner’s workspaces. Foreign-resource filters return an empty list without disclosing data.
 
 - `archived=false` excludes individual/parent archives; true selects effective archives.
-- Search is a case-insensitive title/description substring; `%` and `_` are literal.
+- Search is a case- and accent-insensitive title/description substring; `%` and `_` are literal. NFD normalization removes U+0300–U+036F combining marks only for comparison; stored text remains intact. No spelling correction or ligature transliteration. For example, `GET /api/v1/tasks?search=Preparer` finds “Préparer”. Workspace, agenda and global search share these rules.
 - Overdue excludes completed tasks; today/upcoming filter dates independently of completion.
 - `today` supplies the client’s calendar date; omission uses the server date.
 - Manual order uses position; priority puts P1 first; due-date sorting puts undated last.
