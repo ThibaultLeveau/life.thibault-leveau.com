@@ -3,7 +3,7 @@ from datetime import UTC, date, datetime
 import pytest
 from pydantic import ValidationError
 
-from life_app.apps.tasks.recurrence import Recurrence, dates, next_due
+from life_app.apps.tasks.recurrence import Recurrence, dates, next_due, next_reschedule
 from life_app.apps.tasks.scheduling import parse_schedule
 
 
@@ -194,3 +194,33 @@ def test_fast_forward_preserves_calendar_phase(rule):
             for value in islice(reference.xafter(datetime.combine(after, time.min), inc=True), 6)
         ]
         assert dates(rule_data, after, inclusive=True) == expected
+
+
+@pytest.mark.parametrize(
+    ("rule", "due", "expected"),
+    [
+        ({"rrule": "FREQ=WEEKLY;BYDAY=MO"}, "2026-11-30", "2026-12-07"),
+        ({"rrule": "FREQ=WEEKLY;BYDAY=MO"}, "2026-12-14", "2026-12-21"),
+        ({"rrule": "FREQ=DAILY", "excluded_dates": ["2026-12-05"]}, "2026-12-04", "2026-12-06"),
+        ({"rrule": "FREQ=MONTHLY;BYMONTHDAY=31"}, "2027-01-31", "2027-03-31"),
+        ({"rrule": "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29"}, "2028-02-29", "2032-02-29"),
+        ({"rrule": "FREQ=DAILY;INTERVAL=3", "mode": "completion"}, "2026-12-10", "2026-12-13"),
+        ({"rrule": "FREQ=DAILY;INTERVAL=3", "mode": "completion"}, "2026-12-01", "2026-12-07"),
+        ({"rrule": "FREQ=DAILY", "end_date": "2026-12-04"}, "2026-12-04", None),
+        ({"rrule": "FREQ=DAILY", "timezone": "Pacific/Kiritimati"}, "2026-12-04", "2026-12-06"),
+        ({"rrule": "FREQ=DAILY"}, "9999-12-31", None),
+    ],
+)
+def test_next_reschedule_calendar_boundaries(rule, due, expected):
+    recurrence = Recurrence(start_date=date(2026, 11, 1), **rule)
+    result = next_reschedule(
+        recurrence, date.fromisoformat(due), datetime(2026, 12, 4, 12, tzinfo=UTC), 0
+    )
+    assert (result.isoformat() if result else None) == expected
+
+
+def test_next_reschedule_does_not_consume_completion_limit():
+    rule = Recurrence(rrule="FREQ=DAILY", start_date=date(2026, 12, 1), max_occurrences=2)
+    now = datetime(2026, 12, 4, 12, tzinfo=UTC)
+    assert next_reschedule(rule, date(2026, 12, 4), now, 1) == date(2026, 12, 5)
+    assert next_reschedule(rule, date(2026, 12, 4), now, 2) is None

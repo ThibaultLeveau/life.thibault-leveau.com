@@ -9,7 +9,7 @@ from sqlalchemy import delete, func, or_, select
 from life_app.apps.tasks import models as m
 from life_app.apps.tasks import schemas as s
 from life_app.apps.tasks.messages import tr
-from life_app.apps.tasks.recurrence import Recurrence, dates, describe, next_due
+from life_app.apps.tasks.recurrence import Recurrence, dates, describe, next_due, next_reschedule
 from life_app.apps.tasks.scheduling import parse_schedule
 from life_app.apps.tasks.search import contains_text
 from life_app.core.database import utcnow
@@ -26,14 +26,20 @@ def parse_scheduling(payload):
 def preview_scheduling(payload):
     rule = payload.recurrence
     after = payload.after or rule.start_date
-    upcoming = dates(
-        rule,
-        after,
-        inclusive=True,
-        limit=payload.limit,
-        completed=payload.completed,
-        anchor=after if rule.mode == "completion" else None,
-    )
+    if payload.next_occurrence:
+        day = next_reschedule(rule, after, utcnow(), payload.completed)
+        if day is None:
+            raise HTTPException(422, tr("no_next_occurrence"))
+        upcoming = [day]
+    else:
+        upcoming = dates(
+            rule,
+            after,
+            inclusive=True,
+            limit=payload.limit,
+            completed=payload.completed,
+            anchor=after if rule.mode == "completion" else None,
+        )
     if not upcoming:
         raise HTTPException(
             422, tr("these_settings_produce_no_occurrences_check_the_days_and_end_date")
@@ -41,7 +47,13 @@ def preview_scheduling(payload):
     return s.SchedulePreviewOutput(
         label=describe(rule),
         dates=upcoming,
-        explanation=tr("preview_completion") if rule.mode == "completion" else tr("preview_fixed"),
+        explanation=(
+            tr("preview_next_occurrence")
+            if payload.next_occurrence
+            else tr("preview_completion")
+            if rule.mode == "completion"
+            else tr("preview_fixed")
+        ),
     )
 
 
@@ -863,6 +875,21 @@ def bulk_tasks(db, user, payload):
                 member(db, m.Status, choice, space_id)
             else:
                 validate_labels(db, space_id, choice)
+    next_dates = {}
+    if isinstance(payload, s.BulkReschedule) and payload.next_occurrence:
+        now = utcnow()
+        for item in items:
+            if not item.recurrence or not item.due_date or item.completed_at:
+                raise HTTPException(422, tr("next_occurrence_requires_open_recurring_task"))
+            day = next_reschedule(
+                Recurrence.model_validate(item.recurrence),
+                item.due_date,
+                now,
+                item.recurrence_completed,
+            )
+            if day is None:
+                raise HTTPException(422, tr("no_next_occurrence"))
+            next_dates[item.id] = day
     result = []
     for item in items:
         if payload.action in {"complete", "reopen"}:
@@ -908,7 +935,7 @@ def bulk_tasks(db, user, payload):
             )
         else:
             if isinstance(payload, s.BulkReschedule):
-                changes = {"due_date": payload.due_date}
+                changes = {"due_date": next_dates.get(item.id, payload.due_date)}
             elif isinstance(payload, s.BulkPriority):
                 changes = {"priority": payload.priority}
             elif isinstance(payload, s.BulkStatus):

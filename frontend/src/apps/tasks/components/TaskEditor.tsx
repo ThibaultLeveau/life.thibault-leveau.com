@@ -218,6 +218,7 @@ export function TaskEditor({
           value={displayedSchedule}
           disabled={busy || readonly}
           completed={task?.recurrence_completed ?? 0}
+          allowNextOccurrence={!task?.completed_at}
           onEditingChange={setScheduleOpen}
           onChange={(value) => {
             const literal = recognition.suggestion?.title ?? title;

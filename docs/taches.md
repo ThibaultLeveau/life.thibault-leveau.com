@@ -142,6 +142,20 @@ Cliquer sur le titre ouvre les détails. Le bouton `…` et le clic droit sur un
 
 **Archiver** demande confirmation puis retire la tâche des vues actives en l’archivant. Elle reste restaurable dans **Archives des tâches** ou **Réglages de l’espace → Archives**, avec ses dates et son historique. **Annuler l’archivage** restaure le dernier lot archivé si ses versions sont toujours valides.
 
+### Raccourcis de replanification
+
+Dans **Replanifier**, seul ou après une sélection, et dans le calendrier de l’éditeur :
+
+- **Ce week-end** choisit le samedi à venir, aujourd’hui si vous êtes samedi et le samedi suivant si vous êtes dimanche.
+- **Semaine prochaine** choisit le lundi strictement suivant, y compris si vous êtes déjà lundi.
+- **Prochaine occurrence** est proposé pour les tâches récurrentes ouvertes (toutes les tâches d’une sélection doivent l’être). Chaque tâche avance à la première date autorisée strictement après son échéance actuelle et aujourd’hui dans le fuseau de sa récurrence. En mode « après résolution », l’intervalle repart de la plus tardive de ces deux dates.
+
+Les raccourcis samedi/lundi suivent la date locale du navigateur et affichent leur date cible. Choisir un raccourci dans **Replanifier** prépare le choix ; validez avec **Replanifier**. Dans l’éditeur, enregistrez ensuite la tâche. Choisir une date au calendrier remplace le choix de prochaine occurrence.
+
+Une replanification ne termine pas la tâche : règle, ancre, compteur de résolutions et historique sont conservés, sans points de résolution. Les exclusions, la date de fin et les limites sont respectées ; une date impossible, comme le 31 février, est sautée. Sans prochaine occurrence disponible, l’API refuse le changement et l’interface affiche l’erreur. Un lot est entièrement annulé si l’une des tâches échoue. Les tâches ordinaires et les sélections mixtes conservent les raccourcis de date.
+
+![Replanifier une tâche récurrente avec les raccourcis de date.](assets/screenshots/fr/tasks-reschedule.png){ loading=lazy }
+
 ### Sélectionner plusieurs tâches
 
 - **Ordinateur :** maintenir le clic gauche et dessiner un rectangle en partant du fond de la vue, en dehors des cartes et des commandes. Un départ sur une tâche est réservé au déplacement, pas au rectangle. Dans **À venir**, le rectangle peut aussi démarrer dans les marges à gauche ou à droite des tâches, et traverser plusieurs groupes de dates. Le cadre sélectionne les tâches visibles qu’il rencontre. Approcher du bord fait défiler la vue ; Ctrl, ⌘ ou Maj pendant le départ conserve la sélection précédente.

@@ -3,18 +3,14 @@ import { tr } from "../i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { api } from "../../../platform/api";
 import { relativeDate, useLocalToday } from "../dates";
-import {
-  newRecurrence,
-  parseSchedule,
-  plusDays,
-  shortRecurrence,
-} from "../scheduling";
+import { newRecurrence, parseSchedule, shortRecurrence } from "../scheduling";
 import type { Recurrence, Schedule, SchedulePreview } from "../types";
 import { ErrorMessage } from "../../../shared/ui/Dialog";
 import { Icon } from "../../../shared/ui/Icon";
 import { Calendar } from "./ScheduleCalendar";
 import { RecurrenceFields } from "./RecurrenceFields";
 import { ScheduleHelp } from "./ScheduleHelp";
+import { DateShortcuts } from "./DateShortcuts";
 
 export function SchedulePicker({
   value,
@@ -22,12 +18,14 @@ export function SchedulePicker({
   disabled = false,
   onEditingChange,
   completed = 0,
+  allowNextOccurrence = true,
 }: {
   value: Schedule;
   onChange: (value: Schedule) => void;
   disabled?: boolean;
   onEditingChange?: (open: boolean) => void;
   completed?: number;
+  allowNextOccurrence?: boolean;
 }) {
   const today = useLocalToday();
   const id = useId();
@@ -95,6 +93,32 @@ export function SchedulePicker({
     onChange({ due_date: day, recurrence: day ? value.recurrence : null });
     setError("");
     close();
+  }
+  async function chooseNextOccurrence() {
+    if (!value.recurrence || !value.due_date) return;
+    interpretation.current?.abort();
+    const controller = new AbortController();
+    interpretation.current = controller;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api<SchedulePreview>(
+        "/scheduling/preview",
+        "POST",
+        {
+          recurrence: value.recurrence,
+          after: value.due_date,
+          completed,
+          next_occurrence: true,
+        },
+        controller.signal,
+      );
+      if (!controller.signal.aborted) choose(result.dates[0]);
+    } catch (error) {
+      if (!controller.signal.aborted) setError((error as Error).message);
+    } finally {
+      if (interpretation.current === controller) setBusy(false);
+    }
   }
   async function interpret() {
     if (!text.trim()) return;
@@ -242,28 +266,21 @@ export function SchedulePicker({
                 setError("");
               }}
             />
+            <div className="date-shortcuts">
+              <DateShortcuts today={today} onChoose={choose} disabled={busy} />
+              {allowNextOccurrence && value.recurrence && value.due_date && (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={busy}
+                  onClick={() => void chooseNextOccurrence()}
+                >
+                  {tr("next_occurrence")}
+                </button>
+              )}
+            </div>
             {tab === "date" ? (
               <>
-                <div className="date-shortcuts">
-                  <button type="button" onClick={() => choose(today)}>
-                    {tr("today")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => choose(plusDays(today, 1))}
-                  >
-                    {tr("tomorrow")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const weekday = new Date(`${today}T12:00:00`).getDay();
-                      choose(plusDays(today, (8 - weekday) % 7 || 7));
-                    }}
-                  >
-                    {tr("next_monday")}
-                  </button>
-                </div>
                 <Calendar
                   key={value.due_date}
                   value={value.due_date}

@@ -43,6 +43,8 @@ def preview_scheduling(payload: s.SchedulePreviewInput, user: CurrentUser):
 
     En mode completion, aperçu indicatif supposant chaque résolution à l’échéance.
     Les dates inexistantes sont sautées selon RFC 5545. Fin inclusive et exclusions.
+    next_occurrence=true renvoie une seule date strictement après max(after, aujourd’hui
+    dans le fuseau de la règle), sans incrémenter completed ; 422 si aucune date ne reste.
     """
     return svc.preview_scheduling(payload)
 
@@ -337,7 +339,10 @@ def bulk_tasks(payload: s.BulkInput, user: CurrentUser, db: Database):
     Chaque tâche exige sa version courante. 401 sans session, 403 sans CSRF/origine
     valide, 404 hors propriétaire ou destination inconnue, 409 si version périmée
     ou archive, 422 si lot/calendrier invalide. Toute erreur annule le lot entier.
-    reschedule conserve règles et compteurs ; move conserve ouvert/terminé et dates
+    reschedule conserve règles et compteurs : fournir due_date (null retire la date),
+    ou next_occurrence=true sans due_date pour avancer chaque tâche récurrente ouverte
+    après son échéance et aujourd’hui dans son fuseau. Aucune résolution ni gain de points.
+    move conserve ouvert/terminé et dates
     de résolution, place en fin de section et reprend les étiquettes ; archive
     et restore préservent dates et historique. complete/reopen utilisent le cycle
     de vie individuel (une occurrence récurrente) ; duplicate retourne les copies.

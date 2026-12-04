@@ -182,6 +182,7 @@ export function TaskForm({
               <SchedulePicker
                 value={recognition.suggestion ?? schedule}
                 completed={task?.recurrence_completed ?? 0}
+                allowNextOccurrence={!task?.completed_at}
                 onChange={(value) => {
                   setSchedule(value);
                   setDirty(true);

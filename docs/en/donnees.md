@@ -124,6 +124,10 @@ Batches of 1–500 use existing owner serialization/transaction. Validate all ve
 
 The UI’s Delete means existing archival, not erasure; PATCH and Archives restore it. Selection is transient browser state with no table/preference. This delivery used 0004_recurrence without extra schema/restore requirements; later 0005_applications adds the library without changing bulk behavior. Backups cover copies and bulk events.
 
+### Rescheduling without completion
+
+The next-occurrence shortcut uses existing tables and transactions. It changes the due date/version and adds a manual `updated` event with before/after values, just like date-based rescheduling. It creates no `completed` or automatic `rescheduled` event and adds no completion points or counts. The rule/anchor and history survive archiving or deactivation. No schema change or migration is required; existing PostgreSQL backups/restores include these data without a procedure change.
+
 ## Application activation {#activations-des-applications}
 
 0005_applications adds only application_preferences. Composite `(user_id,application_id)` primary key prevents duplicates; user references an existing account, ID matches `^[a-z][a-z0-9_]{0,49}$`, enabled/updated_at are non-null. Shipped manifests define the catalogue; services reject unknown IDs, and administrative SQL must respect it.

@@ -29,6 +29,15 @@ export function plusDays(date: string, days: number) {
   value.setDate(value.getDate() + days);
   return dateString(value);
 }
+export function dateShortcuts(today: string) {
+  const weekday = new Date(`${today}T12:00:00`).getDay();
+  return [
+    { label: "today", date: today },
+    { label: "tomorrow", date: plusDays(today, 1) },
+    { label: "this_weekend", date: plusDays(today, (6 - weekday + 7) % 7) },
+    { label: "next_week", date: plusDays(today, (8 - weekday) % 7 || 7) },
+  ] as const;
+}
 export function newRecurrence(start: string): Recurrence {
   return {
     rrule: "FREQ=WEEKLY",

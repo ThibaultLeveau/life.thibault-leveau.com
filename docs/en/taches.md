@@ -82,6 +82,20 @@ Marking a task complete records its completion time. Reopening preserves the ear
 
 *Board: sections form rows and statuses form columns.*
 
+### Rescheduling shortcuts
+
+In **Reschedule**, for one task or a selection, and in the editor’s calendar:
+
+- **This weekend** selects the upcoming Saturday: today on Saturday, the following Saturday on Sunday.
+- **Next week** selects the next Monday, strictly after today, including when today is Monday.
+- **Next occurrence** appears for open recurring tasks (every selected task must qualify). Each task moves to its first allowed date strictly after both its current due date and today in its recurrence’s time zone. In “after completion” mode, the interval starts from the later of those two dates.
+
+The Saturday/Monday shortcuts use the browser’s local date and show the target date. A shortcut in **Reschedule** prepares your choice; confirm with **Reschedule**. In the editor, save the task afterwards. Selecting a calendar date replaces the next-occurrence choice.
+
+Rescheduling does not complete the task: the rule, anchor, completion count and history are preserved, with no completion points. Exclusions, end date and limits apply; impossible dates such as February 31 are skipped. When no next occurrence remains, the API rejects the change and the interface shows the error. A batch is fully rolled back if any task fails. Ordinary tasks and mixed selections retain the date shortcuts.
+
+![Reschedule a recurring task with date shortcuts.](../assets/screenshots/en/tasks-reschedule.png){ loading=lazy }
+
 ## Global search and bulk controls
 
 **Search** in the sidebar or Ctrl/⌘ K outside a dialog searches titles and descriptions across all workspaces, including completed tasks by default. Filter by workspace, priority, label and state (open, completed, both, or archives). Workspace search stays local. **All tasks**, **No due date** and **Task archives** have direct links. Global filters appear in the URL; browser Back/Forward restores the view and criteria. Result paths and workspace parents are clickable.
