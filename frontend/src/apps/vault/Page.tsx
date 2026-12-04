@@ -35,6 +35,7 @@ import {
   type MenuPosition,
 } from "./components/EntryMenu";
 import { MoveDialog, type MoveItems } from "./components/MoveDialog";
+import { useExplorerSelection } from "./useExplorerSelection";
 import "./styles.css";
 type ExplorerView = View | "files";
 type ContextItem =
@@ -72,6 +73,7 @@ export function Page() {
     [offset, setOffset] = useState(0),
     [revision, setRevision] = useState(0),
     [selected, setSelected] = useState<Document[]>([]),
+    [selectedFolders, setSelectedFolders] = useState<Folder[]>([]),
     [upload, setUpload] = useState<{
       files: File[];
       document?: Document;
@@ -114,7 +116,8 @@ export function Page() {
     pageBusy = useRef(false),
     dragging = useRef<MoveItems | null>(null),
     searchRef = useRef<HTMLInputElement>(null),
-    heading = useRef<HTMLHeadingElement>(null);
+    heading = useRef<HTMLHeadingElement>(null),
+    selectionSurface = useRef<HTMLDivElement>(null);
   pageBusy.current = action.busy;
   const onDirty = useCallback((value: boolean) => {
       dirty.current = value;
@@ -134,7 +137,7 @@ export function Page() {
     const timer = setTimeout(() => {
       setQuery(search);
       setOffset(0);
-      setSelected([]);
+      clearSelection();
     }, 250);
     return () => clearTimeout(timer);
   }, [search]);
@@ -155,7 +158,7 @@ export function Page() {
         setView(next.view);
         setFolder(next.folder);
         setDocument(next.document);
-        setSelected([]);
+        clearSelection();
         setMobile(false);
         setMoving(null);
         setContext(null);
@@ -198,7 +201,7 @@ export function Page() {
   function refresh() {
     setOffset(0);
     setRevision((v) => v + 1);
-    setSelected([]);
+    clearSelection();
   }
   function route(
     nextView: ExplorerView,
@@ -222,7 +225,7 @@ export function Page() {
       setTag("");
       setKind("all");
       setOffset(0);
-      setSelected([]);
+      clearSelection();
       setMobile(false);
       setNotice("");
     }
@@ -237,11 +240,32 @@ export function Page() {
     }
   }
   function reset() {
+    clearSelection();
     setSearch("");
     setQuery("");
     setKind("all");
     setTag("");
     setOffset(0);
+  }
+  function clearSelection() {
+    setSelected([]);
+    setSelectedFolders([]);
+  }
+  function selectFolder(folder: Folder) {
+    setSelectedFolders((current) =>
+      current.some((row) => row.id === folder.id)
+        ? current.filter((row) => row.id !== folder.id)
+        : [...current, folder],
+    );
+  }
+  function selectionFor(item: ContextItem): MoveItems {
+    if (item.folder)
+      return selectedFolders.some((row) => row.id === item.folder.id)
+        ? { documents: selected, folders: selectedFolders }
+        : { folder: item.folder };
+    return selected.some((row) => row.id === item.document.id)
+      ? { documents: selected, folders: selectedFolders }
+      : { documents: [item.document] };
   }
   function select(doc: Document) {
     setSelected((current) =>
@@ -296,6 +320,29 @@ export function Page() {
     data?.folders
       .filter((row) => row.parent_id === folder)
       .sort((a, b) => a.name.localeCompare(b.name)) ?? [];
+  const visibleFolders =
+    folderMode && !query && !tag && kind === "all" ? childFolders : [];
+  const selectionCount = selected.length + selectedFolders.length;
+  const selectedIds = new Set([
+    ...selected.map((row) => `document:${row.id}`),
+    ...selectedFolders.map((row) => `folder:${row.id}`),
+  ]);
+  const selection = useExplorerSelection(
+    selectionSurface,
+    action.busy ||
+      results.loading ||
+      !!results.error ||
+      overview.loading ||
+      !!overview.error ||
+      !!(document || upload || moving || context || folderEditor || mobile),
+    selectedIds,
+    (ids) => {
+      setSelected(items.filter((row) => ids.has(`document:${row.id}`)));
+      setSelectedFolders(
+        visibleFolders.filter((row) => ids.has(`folder:${row.id}`)),
+      );
+    },
+  );
   const path = ancestors(data?.folders ?? [], folder);
   useEffect(() => {
     if (folder && data)
@@ -348,7 +395,11 @@ export function Page() {
         (value.folder
           ? value.folder.parent_id !== target &&
             canPlaceFolder(data?.folders ?? [], value.folder, target)
-          : value.documents.some((doc) => doc.folder_id !== target))
+          : (value.folders ?? []).every((row) =>
+              canPlaceFolder(data?.folders ?? [], row, target),
+            ) &&
+            ((value.folders ?? []).some((row) => row.parent_id !== target) ||
+              value.documents.some((doc) => doc.folder_id !== target)))
       );
     }
     return {
@@ -382,6 +433,20 @@ export function Page() {
             () => vaultApi.folder(value.folder!.name, target, value.folder),
             () => {
               setNotice(tr("folder_moved"));
+              refresh();
+            },
+          );
+        else if (value.folders?.length)
+          void action.run(
+            () =>
+              vaultApi.batch(
+                value.documents.filter((doc) => doc.folder_id !== target),
+                "move",
+                target,
+                value.folders,
+              ),
+            () => {
+              setNotice(tr("move_done"));
               refresh();
             },
           );
@@ -472,7 +537,7 @@ export function Page() {
         {
           label: tr("move"),
           icon: "folder",
-          run: () => setMoving({ folder: target }),
+          run: () => setMoving(selectionFor({ folder: target })),
         },
         {
           label: tr("delete_folder"),
@@ -509,12 +574,7 @@ export function Page() {
             {
               label: tr("move"),
               icon: "folder" as const,
-              run: () =>
-                setMoving({
-                  documents: selected.some((row) => row.id === doc.id)
-                    ? selected
-                    : [doc],
-                }),
+              run: () => setMoving(selectionFor({ document: doc })),
             },
             {
               label: tr(doc.favorite ? "unfavorite" : "favorite"),
@@ -755,7 +815,7 @@ export function Page() {
                 onChange={(e) => {
                   setKind(e.target.value as Kind);
                   setOffset(0);
-                  setSelected([]);
+                  clearSelection();
                 }}
               >
                 <option value="all">{tr("all_types")}</option>
@@ -771,7 +831,7 @@ export function Page() {
                 onChange={(e) => {
                   setTag(e.target.value);
                   setOffset(0);
-                  setSelected([]);
+                  clearSelection();
                 }}
               >
                 <option value="">{tr("all_tags")}</option>
@@ -787,7 +847,7 @@ export function Page() {
                 onChange={(e) => {
                   setSort(e.target.value as Sort);
                   setOffset(0);
-                  setSelected([]);
+                  clearSelection();
                 }}
               >
                 {(
@@ -856,31 +916,86 @@ export function Page() {
               </div>
             </div>
           )}
-          {data &&
-            folderMode &&
-            !query &&
-            !tag &&
-            kind === "all" &&
-            childFolders.length > 0 && (
+          <div
+            ref={selectionSurface}
+            className={`vault-selection-surface is-${layout}`}
+            onClickCapture={(event) => {
+              if (selection.suppressClick.current && event.detail > 0) {
+                event.preventDefault();
+                event.stopPropagation();
+              }
+            }}
+          >
+            {(visibleFolders.length > 0 || items.length > 0) &&
+              !results.loading && (
+                <div className="vault-results-heading" data-selection-toolbar>
+                  <label className="vault-checkbox">
+                    <input
+                      type="checkbox"
+                      aria-label={tr("select_all")}
+                      disabled={action.busy}
+                      ref={(node) => {
+                        if (node)
+                          node.indeterminate =
+                            selectionCount > 0 &&
+                            selectionCount <
+                              items.length + visibleFolders.length;
+                      }}
+                      checked={
+                        selectionCount === items.length + visibleFolders.length
+                      }
+                      onChange={(event) => {
+                        setSelected(event.target.checked ? items : []);
+                        setSelectedFolders(
+                          event.target.checked ? visibleFolders : [],
+                        );
+                      }}
+                    />
+                    <span>
+                      {tr("item_count", {
+                        count: items.length + visibleFolders.length,
+                      })}
+                    </span>
+                  </label>
+                  <span className="vault-search-hint">
+                    {tr("selection_hint")}
+                  </span>
+                </div>
+              )}
+            {data && visibleFolders.length > 0 && (
               <section aria-label={tr("folders")}>
                 <div className="vault-section-heading">
                   <h2>{tr("folders")}</h2>
                   <span>{childFolders.length}</span>
                 </div>
-                <div className="vault-folder-grid">
+                <div className={`vault-folder-grid is-${layout}`}>
                   {childFolders.map((row) => (
                     <ExplorerEntry
                       key={row.id}
                       name={row.name}
-                      className="vault-folder-card"
+                      selectionId={`folder:${row.id}`}
+                      className={`vault-folder-card ${selectedFolders.some((item) => item.id === row.id) ? "is-selected" : ""}`}
                       busy={action.busy}
                       onMenu={(position) =>
                         setContext({ item: { folder: row }, position })
                       }
-                      onDragStart={(event) => startDrag(event, { folder: row })}
+                      onDragStart={(event) =>
+                        startDrag(event, selectionFor({ folder: row }))
+                      }
                       onDragEnd={endDrag}
                       dropProps={dropProps(row.id)}
                     >
+                      <label className="vault-select">
+                        <input
+                          type="checkbox"
+                          aria-label={tr("select_folder", { name: row.name })}
+                          disabled={action.busy}
+                          checked={selectedFolders.some(
+                            (item) => item.id === row.id,
+                          )}
+                          onChange={() => selectFolder(row)}
+                        />
+                      </label>
                       <button
                         className="vault-folder-open vault-entry-open"
                         onClick={() => choose("files", row.id)}
@@ -901,286 +1016,298 @@ export function Page() {
                 </div>
               </section>
             )}
-          {selected.length > 0 && (
-            <div
-              className="vault-bulk"
-              role="region"
-              aria-label={tr("selected_count", { count: selected.length })}
-            >
-              <strong>
-                {tr("selected_count", { count: selected.length })}
-              </strong>
-              <div>
-                {view === "trash" ? (
-                  <>
-                    <button
-                      className="secondary-button"
-                      disabled={action.busy}
-                      onClick={() => runBatch(selected, "restore")}
-                    >
-                      <Icon name="restore" />
-                      {tr("restore")}
-                    </button>
-                    <button
-                      className="danger-button"
-                      disabled={action.busy}
-                      onClick={() => runBatch(selected, "delete")}
-                    >
-                      <Icon name="trash" />
-                      {tr("delete")}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      className="secondary-button"
-                      disabled={action.busy}
-                      onClick={() => {
-                        setMoving({ documents: selected });
-                      }}
-                    >
-                      <Icon name="folder" />
-                      {tr("move")}
-                    </button>
-                    <button
-                      className="icon-button"
-                      disabled={action.busy}
-                      aria-label={tr("favorite")}
-                      onClick={() => runBatch(selected, "favorite")}
-                    >
-                      <Icon name="star" />
-                    </button>
-                    <button
-                      className="icon-button"
-                      disabled={action.busy}
-                      aria-label={tr("trash_action")}
-                      onClick={() => runBatch(selected, "trash")}
-                    >
-                      <Icon name="trash" />
-                    </button>
-                  </>
-                )}
-                <button
-                  className="icon-button"
-                  aria-label={tr("clear_selection")}
-                  onClick={() => setSelected([])}
-                >
-                  <Icon name="x" />
-                </button>
-              </div>
-            </div>
-          )}
-          {(overview.loading && !data) || results.loading ? (
-            <LoadState error="" onRetry={refresh} />
-          ) : overview.error || results.error ? (
-            <LoadState
-              error={overview.error || results.error}
-              onRetry={refresh}
-            />
-          ) : items.length === 0 &&
-            folderMode &&
-            childFolders.length > 0 &&
-            !query &&
-            !tag &&
-            kind === "all" ? (
-            <p className="vault-folder-only muted">{tr("no_files_here")}</p>
-          ) : items.length === 0 ? (
-            <div className="vault-empty">
-              <ApplicationMark icon="vault" size={72} />
-              <h2>
-                {tr(
-                  query || tag || kind !== "all"
-                    ? "no_results"
-                    : view === "trash"
-                      ? "empty_trash"
-                      : !data?.documents
-                        ? "no_documents"
-                        : "empty_view",
-                )}
-              </h2>
-              <p>
-                {tr(
-                  query || tag || kind !== "all"
-                    ? "no_results_hint"
-                    : view === "trash"
-                      ? "trash_hint"
-                      : !data?.documents
-                        ? "no_documents_hint"
-                        : "empty_view_hint",
-                )}
-              </p>
-              {query || tag || kind !== "all" ? (
-                <button className="secondary-button" onClick={reset}>
-                  {tr("clear_filters")}
-                </button>
-              ) : (
-                view !== "trash" && (
-                  <button
-                    className="primary-button"
-                    onClick={() => setUpload({ files: [] })}
-                  >
-                    <Icon name="upload" />
-                    {tr("upload")}
-                  </button>
-                )
-              )}
-              <small>{tr("formats")}</small>
-            </div>
-          ) : (
-            <>
-              <div className="vault-results-heading">
-                <label className="vault-checkbox">
-                  <input
-                    type="checkbox"
-                    aria-label={tr("select_all")}
-                    checked={items.every((d) =>
-                      selected.some((s) => s.id === d.id),
-                    )}
-                    onChange={(e) => setSelected(e.target.checked ? items : [])}
-                  />
-                  <span>
-                    {tr("result_count", { count: results.data?.total })}
-                  </span>
-                </label>
-                <span className="vault-search-hint">{tr("drag_hint")}</span>
-              </div>
+            {selectionCount > 0 && (
               <div
-                className={`vault-documents is-${layout}`}
-                aria-label={tr("all")}
+                className="vault-bulk"
+                data-selection-toolbar
+                role="region"
+                aria-label={tr("selected_count", { count: selectionCount })}
               >
-                {items.map((doc) => (
-                  <ExplorerEntry
-                    key={doc.id}
-                    name={doc.title}
-                    busy={action.busy}
-                    onMenu={(position) =>
-                      setContext({ item: { document: doc }, position })
-                    }
-                    onDragStart={
-                      view !== "trash"
-                        ? (event) =>
-                            startDrag(event, {
-                              documents: selected.some(
-                                (row) => row.id === doc.id,
-                              )
-                                ? selected
-                                : [doc],
-                            })
-                        : undefined
-                    }
-                    onDragEnd={endDrag}
-                    className={`vault-document ${selected.some((s) => s.id === doc.id) ? "is-selected" : ""}`}
-                  >
-                    <label className="vault-select">
-                      <input
-                        type="checkbox"
-                        aria-label={tr("select_doc", { title: doc.title })}
-                        checked={selected.some((s) => s.id === doc.id)}
-                        onChange={() => select(doc)}
-                      />
-                    </label>
-                    <button
-                      className="vault-document-open vault-entry-open"
-                      onClick={() => openDocument(doc.id)}
-                    >
-                      <FileMark revision={doc.current} />
-                      <span className="vault-document-name">
-                        <strong>{doc.title}</strong>
-                        <span>
-                          {data && folderPath(data.folders, doc.folder_id)}
-                          <span aria-hidden="true"> · </span>
-                          {doc.current.filename
-                            .split(".")
-                            .at(-1)
-                            ?.toUpperCase()}
-                        </span>
-                      </span>
-                    </button>
-                    <div className="vault-document-tags">
-                      {doc.tags.slice(0, 2).map((t) => (
-                        <span className="vault-tag" key={t}>
-                          {t}
-                        </span>
-                      ))}
-                      {doc.tags.length > 2 && (
-                        <span className="muted">+{doc.tags.length - 2}</span>
-                      )}
-                      <Expiry document={doc} />
-                    </div>
-                    <span className="vault-document-size">
-                      {bytes(doc.current.size)}
-                    </span>
-                    <time
-                      className="vault-document-date"
-                      dateTime={doc.updated_at}
-                    >
-                      {dateLabel(doc.updated_at)}
-                    </time>
-                    <div className="vault-document-controls">
-                      {view !== "trash" && (
-                        <button
-                          className={`icon-button ${doc.favorite ? "is-favorite" : ""}`}
-                          aria-label={`${tr(doc.favorite ? "unfavorite" : "favorite")} · ${doc.title}`}
-                          aria-pressed={doc.favorite}
-                          disabled={action.busy}
-                          onClick={() =>
-                            runBatch(
-                              [doc],
-                              doc.favorite ? "unfavorite" : "favorite",
-                            )
-                          }
-                        >
-                          <Icon name="star" />
-                        </button>
-                      )}
-                      <a
-                        className="icon-button"
-                        href={contentUrl(doc.id)}
-                        download
-                        aria-label={`${tr("download")} · ${doc.title}`}
+                <strong aria-live="polite" aria-atomic="true">
+                  {tr("selected_count", { count: selectionCount })}
+                </strong>
+                <div>
+                  {view === "trash" ? (
+                    <>
+                      <button
+                        className="secondary-button"
+                        disabled={action.busy}
+                        onClick={() => runBatch(selected, "restore")}
                       >
-                        <Icon name="download" />
-                      </a>
-                    </div>
-                  </ExplorerEntry>
-                ))}
+                        <Icon name="restore" />
+                        {tr("restore")}
+                      </button>
+                      <button
+                        className="danger-button"
+                        disabled={action.busy}
+                        onClick={() => runBatch(selected, "delete")}
+                      >
+                        <Icon name="trash" />
+                        {tr("delete")}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        className="secondary-button"
+                        disabled={action.busy}
+                        onClick={() => {
+                          setMoving({
+                            documents: selected,
+                            folders: selectedFolders,
+                          });
+                        }}
+                      >
+                        <Icon name="folder" />
+                        {tr("move")}
+                      </button>
+                      {selectedFolders.length === 0 && (
+                        <>
+                          <button
+                            className="secondary-button"
+                            disabled={action.busy}
+                            aria-label={tr(
+                              selected.every((doc) => doc.favorite)
+                                ? "unfavorite"
+                                : "favorite",
+                            )}
+                            onClick={() =>
+                              runBatch(
+                                selected,
+                                selected.every((doc) => doc.favorite)
+                                  ? "unfavorite"
+                                  : "favorite",
+                              )
+                            }
+                          >
+                            <Icon name="star" />
+                            {tr(
+                              selected.every((doc) => doc.favorite)
+                                ? "unfavorite"
+                                : "favorite",
+                            )}
+                          </button>
+                          <button
+                            className="icon-button"
+                            disabled={action.busy}
+                            aria-label={tr("trash_action")}
+                            onClick={() => runBatch(selected, "trash")}
+                          >
+                            <Icon name="trash" />
+                          </button>
+                        </>
+                      )}
+                    </>
+                  )}
+                  <button
+                    className="icon-button"
+                    aria-label={tr("clear_selection")}
+                    onClick={clearSelection}
+                  >
+                    <Icon name="x" />
+                  </button>
+                </div>
               </div>
-              {(results.data?.total ?? 0) > 40 && (
-                <nav className="vault-pagination" aria-label={tr("all")}>
-                  <span>
-                    {tr("pagination", {
-                      start: offset + 1,
-                      end: offset + items.length,
-                      total: results.data?.total,
-                    })}
-                  </span>
-                  <div>
+            )}
+            {(overview.loading && !data) || results.loading ? (
+              <LoadState error="" onRetry={refresh} />
+            ) : overview.error || results.error ? (
+              <LoadState
+                error={overview.error || results.error}
+                onRetry={refresh}
+              />
+            ) : items.length === 0 &&
+              folderMode &&
+              childFolders.length > 0 &&
+              !query &&
+              !tag &&
+              kind === "all" ? (
+              <p className="vault-folder-only muted">{tr("no_files_here")}</p>
+            ) : items.length === 0 ? (
+              <div className="vault-empty">
+                <ApplicationMark icon="vault" size={72} />
+                <h2>
+                  {tr(
+                    query || tag || kind !== "all"
+                      ? "no_results"
+                      : view === "trash"
+                        ? "empty_trash"
+                        : !data?.documents
+                          ? "no_documents"
+                          : "empty_view",
+                  )}
+                </h2>
+                <p>
+                  {tr(
+                    query || tag || kind !== "all"
+                      ? "no_results_hint"
+                      : view === "trash"
+                        ? "trash_hint"
+                        : !data?.documents
+                          ? "no_documents_hint"
+                          : "empty_view_hint",
+                  )}
+                </p>
+                {query || tag || kind !== "all" ? (
+                  <button className="secondary-button" onClick={reset}>
+                    {tr("clear_filters")}
+                  </button>
+                ) : (
+                  view !== "trash" && (
                     <button
-                      className="secondary-button"
-                      disabled={offset === 0}
-                      onClick={() => {
-                        setOffset(Math.max(0, offset - 40));
-                        setSelected([]);
-                      }}
+                      className="primary-button"
+                      onClick={() => setUpload({ files: [] })}
                     >
-                      {tr("previous")}
+                      <Icon name="upload" />
+                      {tr("upload")}
                     </button>
-                    <button
-                      className="secondary-button"
-                      disabled={
-                        offset + items.length >= (results.data?.total ?? 0)
+                  )
+                )}
+                <small>{tr("formats")}</small>
+              </div>
+            ) : (
+              <>
+                <div
+                  className={`vault-documents is-${layout}`}
+                  aria-label={tr("all")}
+                >
+                  {items.map((doc) => (
+                    <ExplorerEntry
+                      key={doc.id}
+                      name={doc.title}
+                      selectionId={`document:${doc.id}`}
+                      busy={action.busy}
+                      onMenu={(position) =>
+                        setContext({ item: { document: doc }, position })
                       }
-                      onClick={() => {
-                        setOffset(offset + 40);
-                        setSelected([]);
-                      }}
+                      onDragStart={
+                        view !== "trash"
+                          ? (event) =>
+                              startDrag(event, selectionFor({ document: doc }))
+                          : undefined
+                      }
+                      onDragEnd={endDrag}
+                      className={`vault-document ${selected.some((s) => s.id === doc.id) ? "is-selected" : ""}`}
                     >
-                      {tr("next")}
-                    </button>
-                  </div>
-                </nav>
-              )}
-            </>
+                      <label className="vault-select">
+                        <input
+                          type="checkbox"
+                          aria-label={tr("select_doc", { title: doc.title })}
+                          disabled={action.busy}
+                          checked={selected.some((s) => s.id === doc.id)}
+                          onChange={() => select(doc)}
+                        />
+                      </label>
+                      <button
+                        className="vault-document-open vault-entry-open"
+                        onClick={() => openDocument(doc.id)}
+                      >
+                        <FileMark revision={doc.current} />
+                        <span className="vault-document-name">
+                          <strong>{doc.title}</strong>
+                          <span>
+                            {data && folderPath(data.folders, doc.folder_id)}
+                            <span aria-hidden="true"> · </span>
+                            {doc.current.filename
+                              .split(".")
+                              .at(-1)
+                              ?.toUpperCase()}
+                          </span>
+                        </span>
+                      </button>
+                      <div className="vault-document-tags">
+                        {doc.tags.slice(0, 2).map((t) => (
+                          <span className="vault-tag" key={t}>
+                            {t}
+                          </span>
+                        ))}
+                        {doc.tags.length > 2 && (
+                          <span className="muted">+{doc.tags.length - 2}</span>
+                        )}
+                        <Expiry document={doc} />
+                      </div>
+                      <span className="vault-document-size">
+                        {bytes(doc.current.size)}
+                      </span>
+                      <time
+                        className="vault-document-date"
+                        dateTime={doc.updated_at}
+                      >
+                        {dateLabel(doc.updated_at)}
+                      </time>
+                      <div className="vault-document-controls">
+                        {view !== "trash" && (
+                          <button
+                            className={`icon-button ${doc.favorite ? "is-favorite" : ""}`}
+                            aria-label={`${tr(doc.favorite ? "unfavorite" : "favorite")} · ${doc.title}`}
+                            aria-pressed={doc.favorite}
+                            disabled={action.busy}
+                            onClick={() =>
+                              runBatch(
+                                [doc],
+                                doc.favorite ? "unfavorite" : "favorite",
+                              )
+                            }
+                          >
+                            <Icon name="star" />
+                          </button>
+                        )}
+                        <a
+                          className="icon-button"
+                          href={contentUrl(doc.id)}
+                          download
+                          aria-label={`${tr("download")} · ${doc.title}`}
+                        >
+                          <Icon name="download" />
+                        </a>
+                      </div>
+                    </ExplorerEntry>
+                  ))}
+                </div>
+                {(results.data?.total ?? 0) > 40 && (
+                  <nav className="vault-pagination" aria-label={tr("all")}>
+                    <span>
+                      {tr("pagination", {
+                        start: offset + 1,
+                        end: offset + items.length,
+                        total: results.data?.total,
+                      })}
+                    </span>
+                    <div>
+                      <button
+                        className="secondary-button"
+                        disabled={offset === 0}
+                        onClick={() => {
+                          setOffset(Math.max(0, offset - 40));
+                          clearSelection();
+                        }}
+                      >
+                        {tr("previous")}
+                      </button>
+                      <button
+                        className="secondary-button"
+                        disabled={
+                          offset + items.length >= (results.data?.total ?? 0)
+                        }
+                        onClick={() => {
+                          setOffset(offset + 40);
+                          clearSelection();
+                        }}
+                      >
+                        {tr("next")}
+                      </button>
+                    </div>
+                  </nav>
+                )}
+              </>
+            )}
+          </div>
+          {selection.box && (
+            <div
+              className="vault-selection-box"
+              style={selection.box}
+              aria-hidden="true"
+            />
           )}
           {data && (
             <div className="vault-summary">

@@ -43,6 +43,7 @@ export const vaultApi = {
     documents: Document[],
     action: BatchAction,
     folder_id: string | null = null,
+    folders: Folder[] = [],
   ) =>
     api<{ affected: number }>(`${base}/documents/batch`, "POST", {
       documents: documents.map(({ id, version }) => ({
@@ -51,6 +52,10 @@ export const vaultApi = {
       })),
       action,
       folder_id,
+      folders: folders.map(({ id, version }) => ({
+        id,
+        expected_version: version,
+      })),
     }),
   preferences: (view: "list" | "grid") =>
     api<{ view: "list" | "grid" }>(`${base}/preferences`, "PUT", { view }),

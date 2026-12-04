@@ -191,5 +191,11 @@
   "drag_hint": "Drag onto a folder to move. All actions are also available in the ⋯ menu.",
   "search_folder": "Search this folder…",
   "search_global": "Search all files…",
-  "search_view": "Search this view…"
+  "search_view": "Search this view…",
+  "item_count_one": "{{count}} item",
+  "item_count_other": "{{count}} items",
+  "select_folder": "Select folder {{name}}",
+  "selection_hint": "Draw from blank space to select. Ctrl/Cmd/Shift adds; Esc cancels.",
+  "move_items": "Move selected items",
+  "item_count": "{{count}} items"
 }

@@ -16,7 +16,7 @@ export function FolderBrowser({
   folders: Folder[];
   value: string | null;
   onChange: (id: string | null) => void;
-  moving?: Folder;
+  moving?: Folder | Folder[];
   creating?: boolean;
   disabled?: boolean;
 }) {
@@ -30,8 +30,17 @@ export function FolderBrowser({
         ?.focus();
     previous.current = value;
   }, [value]);
+  const movingFolders = moving
+    ? Array.isArray(moving)
+      ? moving
+      : [moving]
+    : [];
   const children = folders
-    .filter((folder) => folder.parent_id === value && folder.id !== moving?.id)
+    .filter(
+      (folder) =>
+        folder.parent_id === value &&
+        !movingFolders.some((row) => row.id === folder.id),
+    )
     .sort((a, b) => a.name.localeCompare(b.name));
   function go(id: string | null) {
     onChange(id);
@@ -79,8 +88,12 @@ export function FolderBrowser({
           )
           .map((folder) => {
             const allowed =
-              !(moving || creating) ||
-              canPlaceFolder(folders, moving, folder.id);
+              !(movingFolders.length || creating) ||
+              (movingFolders.length
+                ? movingFolders.every((row) =>
+                    canPlaceFolder(folders, row, folder.id),
+                  )
+                : canPlaceFolder(folders, undefined, folder.id));
             return (
               <button
                 type="button"
@@ -126,7 +139,7 @@ export function FolderField({
   folders: Folder[];
   value: string | null;
   onChange: (id: string | null) => void;
-  moving?: Folder;
+  moving?: Folder | Folder[];
   creating?: boolean;
   disabled?: boolean;
 }) {

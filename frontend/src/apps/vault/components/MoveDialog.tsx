@@ -8,8 +8,8 @@ import { tr } from "../i18n";
 import type { Document, Folder } from "../types";
 import { FolderBrowser } from "./FolderBrowser";
 export type MoveItems =
-  | { documents: Document[]; folder?: never }
-  | { folder: Folder; documents?: never };
+  | { documents: Document[]; folders?: Folder[]; folder?: never }
+  | { folder: Folder; documents?: never; folders?: never };
 export function MoveDialog({
   items,
   folders,
@@ -27,8 +27,9 @@ export function MoveDialog({
   onDirty: (value: boolean) => void;
   onBusy: (value: boolean) => void;
 }) {
+  const movingFolders = items.folder ? [items.folder] : (items.folders ?? []);
   const [destination, setDestination] = useState<string | null>(
-    items.folder?.parent_id ?? items.documents?.[0]?.folder_id ?? null,
+    movingFolders[0]?.parent_id ?? items.documents?.[0]?.folder_id ?? null,
   );
   const [created, setCreated] = useState<Folder[]>([]);
   const [creating, setCreating] = useState(false),
@@ -38,10 +39,13 @@ export function MoveDialog({
     ...folders,
     ...created.filter((folder) => !folders.some((row) => row.id === folder.id)),
   ];
-  const valid = items.folder
-    ? destination !== items.folder.parent_id &&
-      canPlaceFolder(available, items.folder, destination)
-    : items.documents.some((doc) => doc.folder_id !== destination);
+  const allowed = movingFolders.every((folder) =>
+    canPlaceFolder(available, folder, destination),
+  );
+  const valid =
+    allowed &&
+    (movingFolders.some((folder) => folder.parent_id !== destination) ||
+      items.documents?.some((doc) => doc.folder_id !== destination));
   useEffect(() => {
     onBusy(action.busy);
     return () => onBusy(false);
@@ -56,7 +60,13 @@ export function MoveDialog({
   }
   return (
     <Dialog
-      title={tr(items.folder ? "move_folder" : "move_title")}
+      title={tr(
+        items.folder
+          ? "move_folder"
+          : items.folders?.length
+            ? "move_items"
+            : "move_title",
+      )}
       onClose={close}
       initialFocus="close"
     >
@@ -64,9 +74,11 @@ export function MoveDialog({
         <p className="vault-move-description">
           {items.folder
             ? items.folder.name
-            : items.documents.length === 1
+            : items.documents.length === 1 && !movingFolders.length
               ? items.documents[0].title
-              : tr("selected_count", { count: items.documents.length })}
+              : tr("selected_count", {
+                  count: items.documents.length + movingFolders.length,
+                })}
         </p>
         <FolderBrowser
           folders={available}
@@ -76,7 +88,7 @@ export function MoveDialog({
             setCreating(false);
             setName("");
           }}
-          moving={items.folder}
+          moving={movingFolders}
           disabled={action.busy || !!name.trim()}
         />
         {creating ? (
@@ -141,13 +153,7 @@ export function MoveDialog({
           </button>
         )}
         <ErrorMessage
-          message={
-            action.error ||
-            (items.folder &&
-            !canPlaceFolder(available, items.folder, destination)
-              ? tr("invalid_destination")
-              : "")
-          }
+          message={action.error || (!allowed ? tr("invalid_destination") : "")}
         />
         <footer className="vault-form-actions">
           <button
@@ -175,6 +181,7 @@ export function MoveDialog({
                     ),
                     "move",
                     destination,
+                    movingFolders,
                   );
               }, onSaved)
             }

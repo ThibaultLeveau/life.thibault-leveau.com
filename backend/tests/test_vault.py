@@ -448,3 +448,84 @@ def test_explorer_root_and_subtree_moves_preserve_documents(vault):
     assert batch(vault, nested, "move", folder_id=None).status_code == 200
     unfiled = vault.get("/api/v1/vault/documents", params={"view": "unfiled"}).json()
     assert {doc["id"] for doc in unfiled["items"]} == {root_doc["id"], nested["id"]}
+
+
+def test_mixed_selection_move_is_atomic_and_preserves_folder_contents(vault, app):
+    def folder(name, parent=None):
+        response = vault.post("/api/v1/vault/folders", json={"name": name, "parent_id": parent})
+        assert response.status_code == 201
+        return response.json()
+
+    def ref(row):
+        return {"id": row["id"], "expected_version": row["version"]}
+
+    source = folder("Source")
+    child = folder("Child", source["id"])
+    target = folder("Target")
+    nested = create(vault, folder_id=child["id"])
+    loose = create(vault, text=b"Loose document")
+    endpoint = "/api/v1/vault/documents/batch"
+    payload = {
+        "documents": [ref(loose)],
+        "folders": [ref(source)],
+        "action": "move",
+        "folder_id": target["id"],
+    }
+    for invalid, status in [
+        ({**payload, "folders": [{**ref(source), "expected_version": 9}]}, 409),
+        ({**payload, "folder_id": child["id"]}, 422),
+        ({**payload, "folder_id": source["id"]}, 422),
+        ({**payload, "action": "trash"}, 422),
+        ({**payload, "folders": [ref(source), ref(source)]}, 422),
+        ({"action": "move"}, 422),
+    ]:
+        assert vault.post(endpoint, json=invalid).status_code == status
+        assert vault.get(f"/api/v1/vault/documents/{loose['id']}").json()["version"] == 1
+    with TestClient(app) as bob:
+        session = bob.post(
+            "/api/v1/auth/session", json={"username": "bob", "password": PASSWORD}
+        ).json()
+        bob.headers["X-CSRF-Token"] = session["csrf_token"]
+        bob.put("/api/v1/applications/vault", json={"enabled": True})
+        assert (
+            bob.post(endpoint, json={"folders": [ref(source)], "action": "move"}).status_code == 404
+        )
+    result = vault.post(endpoint, json=payload)
+    assert result.status_code == 200
+    assert result.json() == {"affected": 2}
+    folders = {f["id"]: f for f in vault.get("/api/v1/vault/overview").json()["folders"]}
+    assert folders[source["id"]]["parent_id"] == target["id"]
+    assert folders[child["id"]]["parent_id"] == source["id"]
+    preserved = vault.get(f"/api/v1/vault/documents/{nested['id']}").json()
+    assert preserved["version"] == nested["version"]
+    assert preserved["folder_id"] == child["id"]
+    assert preserved["created_at"] == nested["created_at"]
+    assert vault.get(f"/api/v1/vault/documents/{loose['id']}").json()["folder_id"] == target["id"]
+    # A folder-only request can return to the root, without a document reference.
+    assert vault.post(
+        endpoint, json={"folders": [ref(folders[source["id"]])], "action": "move"}
+    ).json() == {"affected": 1}
+
+
+def test_bulk_folder_move_rolls_back_earlier_moves_on_name_collision(vault):
+    def folder(name, parent=None):
+        return vault.post("/api/v1/vault/folders", json={"name": name, "parent_id": parent}).json()
+
+    first, second, target = folder("First"), folder("Second"), folder("Target")
+    folder("Second", target["id"])
+    document = create(vault)
+    response = vault.post(
+        "/api/v1/vault/documents/batch",
+        json={
+            "folders": [{"id": f["id"], "expected_version": 1} for f in [first, second]],
+            "documents": [{"id": document["id"], "expected_version": 1}],
+            "action": "move",
+            "folder_id": target["id"],
+        },
+    )
+    assert response.status_code == 409
+    rows = {f["id"]: f for f in vault.get("/api/v1/vault/overview").json()["folders"]}
+    for f in [first, second]:
+        assert rows[f["id"]]["parent_id"] is None
+        assert rows[f["id"]]["version"] == 1
+    assert vault.get(f"/api/v1/vault/documents/{document['id']}").json()["folder_id"] is None

@@ -22,11 +22,21 @@ Le fil d’Ariane permet de remonter à chaque parent ou à Mes fichiers. La nav
 
 ![Un dossier avec son sous-dossier et ses documents directs.](assets/screenshots/fr/vault-folder.png)
 
+## Liste compacte et sélection multiple
+
+**Vue liste** affiche les dossiers puis les documents sous forme de lignes compactes : nom, informations utiles et menu **⋯** toujours accessible. Sur ordinateur, les documents présentent aussi favoris et téléchargement directement. **Vue grille** conserve des cartes. Le choix s’applique aux dossiers et documents et reste enregistré dans le compte après rechargement.
+
+Cochez les dossiers ou documents, ou utilisez **Sélectionner cette page** (dossiers visibles et jusqu’à 40 documents). Au clavier, placez le focus sur une case et appuyez sur Espace. À la souris, tracez un rectangle depuis un espace vide entre les lignes ou dans leur marge ; les éléments touchés sont sélectionnés. **Ctrl**, **⌘** ou **Maj** ajoute le rectangle à la sélection actuelle. Le défilement accompagne le pointeur près du bord de l’écran. **Échap** pendant le geste rétablit la sélection précédente ; ensuite, Échap ou la croix efface la sélection. Glisser une ligne déplace toujours l’élément plutôt que de tracer un rectangle.
+
+![Liste compacte et actions sur une sélection de dossiers et documents.](assets/screenshots/fr/vault-selection.png)
+
+La barre d’actions reste accessible en bas de l’écran sans décaler les lignes. Une sélection de dossiers, ou de dossiers et documents, permet **Déplacer** : tous rejoignent la même destination dans une transaction. Une sélection de documents permet aussi l’ajout/retrait des favoris et la corbeille ; depuis la corbeille, restauration ou suppression définitive. Les dossiers ne vont pas à la corbeille : leur suppression individuelle reste réservée aux dossiers vides. Les sélections sont temporaires et effacées à chaque changement de dossier, filtre ou page, ainsi qu’après une opération réussie.
+
 ## Organiser et déplacer
 
 Sur ordinateur, glissez un document ou une sélection de documents sur une carte de dossier, un dossier de la navigation latérale ou un parent dans le fil d’Ariane. **Mes fichiers** est une cible pour revenir à la racine. Vous pouvez aussi glisser une carte de dossier dans un autre dossier ; son arborescence et tous ses documents sont conservés. Une cible valide est mise en évidence. Les déplacements vers soi-même, un descendant, le parent actuel ou au-delà de huit niveaux ne sont pas acceptés. Les fichiers venant de votre appareil ouvrent toujours l’import, dans le dossier courant.
 
-Sur tous les formats, le menu **⋯** propose **Déplacer**. Parcourez la destination et confirmez avec **Déplacer ici** ; le chemin choisi reste visible. **Nouveau sous-dossier** permet de créer une destination sans quitter cette fenêtre. Un dossier ainsi créé est enregistré immédiatement, même si vous annulez ensuite le déplacement. Une sélection multiple déplace tous les documents cochés lorsque le menu est ouvert sur l’un d’eux. Les documents déjà à destination ne sont pas modifiés.
+Sur tous les formats, le menu **⋯** propose **Déplacer**. Parcourez la destination et confirmez avec **Déplacer ici** ; le chemin choisi reste visible. **Nouveau sous-dossier** permet de créer une destination sans quitter cette fenêtre. Un dossier ainsi créé est enregistré immédiatement, même si vous annulez ensuite le déplacement. Une sélection multiple déplace tous les dossiers et documents cochés lorsque le menu Déplacer est ouvert sur l’un d’eux. Les documents déjà à destination ne sont pas modifiés.
 
 ![Parcourir la destination un niveau à la fois.](assets/screenshots/fr/vault-move.png)
 

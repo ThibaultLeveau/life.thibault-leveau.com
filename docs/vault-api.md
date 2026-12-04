@@ -17,7 +17,7 @@ Préfixe `/api/v1/vault`. Toutes les routes exigent session, propriétaire et ac
 | `GET /documents/{id}/content` | Télécharger l’original courant |
 | `GET /documents/{id}/content?revision=1` | Télécharger une version conservée |
 | `GET /documents/{id}/content?preview=true` | Rendu inline uniquement pour PDF/images validés |
-| `POST /documents/batch` | Mutation atomique de 1 à 100 références versionnées |
+| `POST /documents/batch` | Mutation atomique de documents et/ou dossiers versionnés (dossiers : déplacement seulement) |
 
 ## Recherche et métadonnées
 
@@ -73,4 +73,19 @@ curl --fail-with-body --cookie cookies.txt -H "X-CSRF-Token: $CSRF" \
   -H 'Content-Type: application/json' -X PUT \
   --data '{"name":"Contrats","parent_id":null,"expected_version":2}' \
   'https://life.thibault-leveau.com/api/v1/vault/folders/ID_DOSSIER'
+```
+
+## Liste compacte et déplacements mixtes
+
+`PUT /preferences` avec `{"view":"list"}` pilote les lignes compactes de dossiers et documents ; `grid` utilise des cartes. La sélection et son rectangle restent transitoires, sans stockage navigateur ni ressource API supplémentaire.
+
+`POST /documents/batch` accepte aussi `folders: [{"id":"UUID_DOSSIER","expected_version":2}]`, facultatif et réservé à `action: "move"`. `documents` peut être omis pour un lot de dossiers ; au moins un tableau doit être non vide. Chaque tableau accepte jusqu’à 100 références uniques. `folder_id` est la destination commune (`null` pour la racine). Propriétaires, versions, destination, noms frères, cycles et profondeur de huit niveaux sont contrôlés dans la même transaction. Toute erreur annule le lot entier, y compris les déplacements de dossiers déjà validés. Un dossier déjà à destination reste inchangé. `affected` compte les dossiers modifiés et les documents soumis. Contenu, descendants et historique documentaire sont conservés. Les autres actions refusent `folders` non vide avec 422. Aucune migration ni modification de sauvegarde/restauration.
+
+```json
+{
+  "documents": [{"id":"UUID_DOCUMENT","expected_version":3}],
+  "folders": [{"id":"UUID_DOSSIER","expected_version":2}],
+  "action":"move",
+  "folder_id":"UUID_DESTINATION"
+}
 ```
