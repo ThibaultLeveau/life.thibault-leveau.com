@@ -191,5 +191,11 @@
   "drag_hint": "Glissez vers un dossier pour déplacer. Les actions sont aussi disponibles dans le menu ⋯.",
   "search_folder": "Rechercher ici…",
   "search_global": "Rechercher partout…",
-  "search_view": "Rechercher dans cette vue…"
+  "search_view": "Rechercher dans cette vue…",
+  "item_count_one": "{{count}} élément",
+  "item_count_other": "{{count}} éléments",
+  "select_folder": "Sélectionner le dossier {{name}}",
+  "selection_hint": "Tracez depuis un espace vide pour sélectionner. Ctrl/Cmd/Maj ajoute ; Échap annule.",
+  "move_items": "Déplacer la sélection",
+  "item_count": "{{count}} éléments"
 }

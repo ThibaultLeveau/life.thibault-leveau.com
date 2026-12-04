@@ -21,5 +21,8 @@
   "complex_file": "This document exceeds processing limits. Try a simplified version.",
   "active_file": "This document contains scripts, macros or active attachments that are not accepted.",
   "no_preview": "Preview is unavailable for this format. Download the original.",
-  "invalid_text": "Text contains a null character, which is not allowed."
+  "invalid_text": "Text contains a null character, which is not allowed.",
+  "duplicate_selection": "An item appears more than once in the selection.",
+  "empty_selection": "Select at least one folder or document.",
+  "folder_batch_action": "Folders only support bulk move."
 }

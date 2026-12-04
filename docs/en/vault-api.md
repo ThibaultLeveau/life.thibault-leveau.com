@@ -17,7 +17,7 @@ Prefix `/api/v1/vault`. Every route requires a session, owner access and enabled
 | `GET /documents/{id}/content` | Download the current original |
 | `GET /documents/{id}/content?revision=1` | Download a retained version |
 | `GET /documents/{id}/content?preview=true` | Inline rendering for validated PDF/images only |
-| `POST /documents/batch` | Atomic mutation of 1–100 versioned references |
+| `POST /documents/batch` | Atomic mutation of versioned documents and/or folders (folders: move only) |
 
 ## Search and metadata
 
@@ -73,4 +73,19 @@ curl --fail-with-body --cookie cookies.txt -H "X-CSRF-Token: $CSRF" \
   -H 'Content-Type: application/json' -X PUT \
   --data '{"name":"Contracts","parent_id":null,"expected_version":2}' \
   'https://life.thibault-leveau.com/api/v1/vault/folders/FOLDER_ID'
+```
+
+## Compact list and mixed moves
+
+`PUT /preferences` with `{"view":"list"}` controls the compact folder and document rows; `grid` uses cards. Selection and its rectangle are transient UI state, without browser storage or a separate API resource.
+
+`POST /documents/batch` additionally accepts optional `folders: [{"id":"FOLDER_UUID","expected_version":2}]` for `action: "move"` only. `documents` may be omitted for a folder-only move; at least one of the arrays must be nonempty. Each array allows up to 100 unique references. `folder_id` is the common destination (`null` for the root). Every owner, version, destination, duplicate sibling name, cycle and eight-level depth constraint is checked in the same transaction. Any failure rolls back the entire batch, including previously validated folder moves. A folder already at the destination is unchanged. `affected` counts changed folders plus the submitted documents. Folder contents, descendants and document history are preserved. Other actions reject nonempty `folders` with 422. No migration or backup/restore change is required.
+
+```json
+{
+  "documents": [{"id":"DOCUMENT_UUID","expected_version":3}],
+  "folders": [{"id":"FOLDER_UUID","expected_version":2}],
+  "action":"move",
+  "folder_id":"DESTINATION_UUID"
+}
 ```

@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from life_app.apps.vault.messages import tr
 
@@ -130,16 +130,25 @@ class Reference(Contract):
 
 
 class Batch(Contract):
-    documents: list[Reference] = Field(min_length=1, max_length=100)
+    documents: list[Reference] = Field(default_factory=list, max_length=100)
+    folders: list[Reference] = Field(default_factory=list, max_length=100)
     action: Literal["move", "favorite", "unfavorite", "trash", "restore", "delete"]
     folder_id: UUID | None = None
 
-    @field_validator("documents")
+    @field_validator("documents", "folders")
     @classmethod
     def unique(cls, values):
         if len({v.id for v in values}) != len(values):
-            raise ValueError("Duplicate document IDs")
+            raise ValueError(tr("duplicate_selection"))
         return values
+
+    @model_validator(mode="after")
+    def valid_selection(self):
+        if not self.documents and not self.folders:
+            raise ValueError(tr("empty_selection"))
+        if self.folders and self.action != "move":
+            raise ValueError(tr("folder_batch_action"))
+        return self
 
 
 class BatchResult(Contract):

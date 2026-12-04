@@ -12,6 +12,7 @@ function pdf(lines) {
 }
 export async function captureVault({api,page,capture,t}){
  await api('PUT','/applications/vault',{enabled:true});
+ await api('PUT','/vault/preferences',{view:'list'});
  const folders=[];
  for(const name of [t('Maison','Home'),t('Administratif','Personal records'),t('Finances','Finances'),t('Voyages','Travel')]) folders.push(await api('POST','/vault/folders',{name}));
  const samples=[
@@ -33,6 +34,12 @@ export async function captureVault({api,page,capture,t}){
  await api('POST','/vault/files?filename='+encodeURIComponent(t('À classer.txt','To file.txt')),Buffer.from('Synthetic root document for the file explorer guide.'));
  await capture('vault-overview','/vault',async()=>{await expect(page.locator('.vault-folder-card')).toHaveCount(4);await expect(page.locator('.vault-document')).toHaveCount(1)});
  await capture('vault-folder',`/vault?folder=${folders[0].id}`,async()=>{await expect(page.locator('.vault-folder-card')).toHaveCount(1);await expect(page.locator('.vault-document')).toHaveCount(2)});
+ const firstRow=await page.locator('.vault-folder-card').first().boundingBox();
+ const lastRow=await page.locator('.vault-document').last().boundingBox();
+ await page.mouse.move(firstRow.x-6,firstRow.y+2); await page.mouse.down();
+ await page.mouse.move(lastRow.x+lastRow.width-6,lastRow.y+lastRow.height-2,{steps:12}); await page.mouse.up();
+ await capture('vault-selection',null,async()=>{await expect(page.locator('.vault-bulk')).toBeVisible();await expect(page.locator('.is-selected')).toHaveCount(3)});
+ await page.keyboard.press('Escape');
  await page.locator('.vault-document').first().click({button:'right'});
  await page.getByRole('menuitem',{name:t('Déplacer','Move'),exact:true}).click();
  await capture('vault-move',null,async()=>{await expect(page.locator('.vault-folder-browser')).toBeVisible()});

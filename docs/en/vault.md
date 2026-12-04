@@ -22,11 +22,21 @@ Use the breadcrumbs to return to any parent or My files. The sidebar provides a 
 
 ![A folder with its child folder and direct documents.](../assets/screenshots/en/vault-folder.png)
 
+## Compact list and multiple selection
+
+**List view** displays folders followed by documents as compact rows, with names, useful details and an always available **⋯** menu. On desktop, documents also expose favorite and download actions directly. **Grid view** keeps cards. The choice applies to both folders and documents and is saved to your account across reloads.
+
+Check folders or documents, or use **Select this page** (visible folders and up to 40 documents). With a keyboard, focus a checkbox and press Space. With a mouse, draw a rectangle from blank space between rows or in their margins to select intersecting items. **Ctrl**, **⌘** or **Shift** adds to the current selection. The page scrolls as the pointer approaches the screen edge. **Esc** during the gesture restores the previous selection; afterwards, Esc or the close button clears it. Dragging a row still moves the item.
+
+![Compact list and actions for selected folders and documents.](../assets/screenshots/en/vault-selection.png)
+
+The action bar stays at the bottom of the screen without shifting rows. Folder selections and mixed folder/document selections support **Move**, placing every item in the same destination in one transaction. Document selections also support adding/removing favorites and moving to trash; in trash, restore or permanently delete them. Folders do not go to trash: individual deletion still requires an empty folder. Selection is temporary and clears when changing folder, filter or page, and after a successful operation.
+
 ## Organize and move
 
 On desktop, drag a document or selected documents onto a folder card, a sidebar folder, or a breadcrumb ancestor. Drop on **My files** to return to the root. Folder cards can also be dragged into other folders, preserving their entire subtree and documents. Valid targets are highlighted. Moving into the same location, into oneself or a descendant, or beyond eight levels is prevented. Files dragged from your device still open the upload queue in the current folder.
 
-On every screen size, **⋯ → Move** opens a destination browser. Browse folders and confirm **Move here**; the chosen path stays visible. **New subfolder** creates a destination inside this dialog. A created folder is saved immediately, even if the move is then cancelled. Opening Move on a selected document moves all checked documents. Documents already at the destination are unchanged.
+On every screen size, **⋯ → Move** opens a destination browser. Browse folders and confirm **Move here**; the chosen path stays visible. **New subfolder** creates a destination inside this dialog. A created folder is saved immediately, even if the move is then cancelled. Opening Move on a selected folder or document moves all checked folders and documents. Documents already at the destination are unchanged.
 
 ![Browse the destination one level at a time.](../assets/screenshots/en/vault-move.png)
 

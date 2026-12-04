@@ -292,6 +292,13 @@ def batch(db, user, payload):
     lock(db, user)
     if payload.folder_id:
         owned(db, user, m.Folder, payload.folder_id)
+    folder_rows = []
+    for ref in payload.folders:
+        row = owned(db, user, m.Folder, ref.id)
+        check_version(row, ref.expected_version)
+        # Validate against the original tree before any selected parent moves.
+        folder_chain(db, user, payload.folder_id, row.id)
+        folder_rows.append(row)
     rows = []
     for ref in payload.documents:
         row = owned(db, user, m.Document, ref.id)
@@ -299,6 +306,18 @@ def batch(db, user, payload):
         if (payload.action in {"restore", "delete"}) != (row.deleted_at is not None):
             fail("lifecycle", 409)
         rows.append(row)
+    moved_folders = 0
+    for row in folder_rows:
+        if row.parent_id != payload.folder_id:
+            save_folder(
+                db,
+                user,
+                s.FolderEdit(
+                    name=row.name, parent_id=payload.folder_id, expected_version=row.version
+                ),
+                row.id,
+            )
+            moved_folders += 1
     for row in rows:
         if payload.action == "delete":
             db.delete(row)
@@ -315,7 +334,7 @@ def batch(db, user, payload):
         row.updated_at = utcnow()
         event(db, row, {"trash": "trashed", "restore": "restored"}.get(payload.action, "updated"))
     db.flush()
-    return s.BatchResult(affected=len(rows))
+    return s.BatchResult(affected=len(rows) + moved_folders)
 
 
 def reserve(db, user, size, folder_id=None, document_id=None, expected_version=None):

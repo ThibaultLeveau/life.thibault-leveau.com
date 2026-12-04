@@ -21,5 +21,8 @@
   "complex_file": "Ce document dépasse les limites de traitement. Essayez une version simplifiée.",
   "active_file": "Ce document contient des scripts, macros ou pièces actives non acceptés.",
   "no_preview": "Aperçu indisponible pour ce format. Téléchargez l’original.",
-  "invalid_text": "Le texte contient un caractère nul non autorisé."
+  "invalid_text": "Le texte contient un caractère nul non autorisé.",
+  "duplicate_selection": "Un élément apparaît plusieurs fois dans la sélection.",
+  "empty_selection": "Sélectionnez au moins un dossier ou document.",
+  "folder_batch_action": "Les dossiers ne prennent en charge que le déplacement groupé."
 }

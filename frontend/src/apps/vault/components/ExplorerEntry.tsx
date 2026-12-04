@@ -12,6 +12,7 @@ export function ExplorerEntry({
   onDragEnd,
   dropProps,
   busy = false,
+  selectionId,
 }: {
   children: ReactNode;
   name: string;
@@ -26,12 +27,14 @@ export function ExplorerEntry({
     "data-drop-target": boolean;
   };
   busy?: boolean;
+  selectionId?: string;
 }) {
   const interactions = useEntryMenu((position) => {
     if (!busy) onMenu(position);
   });
   return (
     <article
+      data-selection-id={selectionId}
       className={className}
       {...interactions}
       draggable={!!onDragStart && !busy}
