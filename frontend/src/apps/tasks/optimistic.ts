@@ -116,7 +116,8 @@ export function optimistic(data: TaskData, command: TaskCommand): TaskData {
             fields = { archived: body.action === "archive" };
             break;
           case "reschedule":
-            fields = { due_date: body.due_date };
+            // The server calculates each recurrence; keep the known date until it replies.
+            fields = body.next_occurrence ? {} : { due_date: body.due_date };
             break;
           case "priority":
             fields = { priority: body.priority };

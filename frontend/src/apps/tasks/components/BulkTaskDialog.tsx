@@ -2,7 +2,7 @@ import { tr } from "../i18n";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../../../platform/api";
 import { relativeDate } from "../dates";
-import { plusDays } from "../scheduling";
+import { DateShortcuts } from "./DateShortcuts";
 import type { Label, Status, Section, Task, Workspace } from "../types";
 import { workspaceTree } from "../workspaceTree";
 import { Dialog, ErrorMessage } from "../../../shared/ui/Dialog";
@@ -30,6 +30,11 @@ export function BulkTaskDialog({
   const [date, setDate] = useState<string | null>(
     tasks.length === 1 ? (tasks[0].due_date ?? today) : today,
   );
+  const [nextOccurrence, setNextOccurrence] = useState(false);
+  function chooseDate(value: string | null) {
+    setNextOccurrence(false);
+    setDate(value);
+  }
   const [priority, setPriority] = useState(tasks[0].priority);
   const [statuses, setStatuses] = useState<Status[]>([]);
   const [labels, setLabels] = useState<Label[]>([]);
@@ -110,7 +115,11 @@ export function BulkTaskDialog({
           id: task.id,
           expected_version: task.version,
         })),
-        ...(action === "reschedule" ? { due_date: date } : {}),
+        ...(action === "reschedule"
+          ? nextOccurrence
+            ? { next_occurrence: true }
+            : { due_date: date }
+          : {}),
         ...(action === "priority" ? { priority } : {}),
         ...(action === "status" ? { status_ids: statusIds } : {}),
         ...(action === "labels"
@@ -258,25 +267,22 @@ export function BulkTaskDialog({
         {action === "reschedule" && (
           <>
             <div className="bulk-date-shortcuts">
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => setDate(today)}
-              >
-                {tr("today")}
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => setDate(plusDays(today, 1))}
-              >
-                {tr("tomorrow")}
-              </button>
+              <DateShortcuts today={today} onChoose={chooseDate} />
+              {tasks.every((task) => task.recurrence && !task.completed_at) && (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  aria-pressed={nextOccurrence}
+                  onClick={() => setNextOccurrence(true)}
+                >
+                  {tr("next_occurrence")}
+                </button>
+              )}
               <button
                 type="button"
                 className="secondary-button"
                 disabled={tasks.some((task) => !!task.recurrence)}
-                onClick={() => setDate(null)}
+                onClick={() => chooseDate(null)}
               >
                 {tr("no_date")}
               </button>
@@ -285,10 +291,10 @@ export function BulkTaskDialog({
               <legend className="sr-only">{tr("new_due_date")}</legend>
               <Calendar
                 key={date?.slice(0, 7) ?? today.slice(0, 7)}
-                value={date}
+                value={nextOccurrence ? null : date}
                 today={today}
                 onChange={(next) => {
-                  setDate(next);
+                  chooseDate(next);
                   requestAnimationFrame(() =>
                     calendar.current
                       ?.querySelector<HTMLButtonElement>(
@@ -300,9 +306,11 @@ export function BulkTaskDialog({
               />
             </fieldset>
             <p role="status">
-              {date
-                ? relativeDate(date, today).full
-                : tr("no_due_date_selected")}
+              {nextOccurrence
+                ? tr("next_occurrence_help")
+                : date
+                  ? relativeDate(date, today).full
+                  : tr("no_due_date_selected")}
             </p>
             {tasks.some((task) => !!task.recurrence) && (
               <p className="muted small-text">

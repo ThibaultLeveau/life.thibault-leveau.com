@@ -21,6 +21,18 @@ export async function captureTasks({ api, page, capture, t, today, data }) {
   await capture('tasks-list', `/tasks?space=${space.id}`, ready);
   await api('PUT', `/workspaces/${space.id}/view`, { layout: 'board', show_completed: true });
   await capture('tasks-board', `/tasks?space=${space.id}`, ready);
+  const recurring = await api('POST', '/tasks', { workspace_id: space.id,
+    title: t('Arroser les plantes', 'Water the plants'), due_date: today,
+    recurrence: { rrule: 'FREQ=WEEKLY', start_date: today } });
+  await capture('tasks-reschedule', `/tasks?space=${space.id}`, async () => {
+    await ready();
+    await page.locator(`[data-task-id="${recurring.id}"]`).getByRole('button', {
+      name: `${t('Actions :', 'Actions:')} ${recurring.title}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: t('Replanifier', 'Reschedule'), exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+
   await capture('tasks-agenda', '/tasks?view=agenda', ready);
   await capture('tasks-agenda-selection', '/tasks?view=agenda', async () => {
     await ready();

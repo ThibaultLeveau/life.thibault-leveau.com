@@ -394,6 +394,20 @@ response.raise_for_status()
 
 Global views use existing contracts: search without workspace spans all workspaces; completed false/true selects open/completed; due none selects undated; archived true selects archives. Workspace/priority/label refine results under the same ownership/pagination rules.
 
+### Reschedule to the next occurrence
+
+`POST /api/v1/tasks/bulk`, with `action: "reschedule"`, accepts **either** `due_date` (an ISO date, or `null` to remove an ordinary task’s date), **or** `next_occurrence: true` with no `due_date`. Use the usual session/CSRF headers:
+
+```json
+{"action":"reschedule","tasks":[{"id":"<uuid>","expected_version":3}],"next_occurrence":true}
+```
+
+Every task must be recurring, open and active. The server calculates a date strictly after `max(due date, today in the recurrence’s time zone)`; `scheduled` mode preserves the anchor, while `completion` mode applies its interval from that boundary. The rule, count and completions are preserved. One transaction covers the batch: 422 for a missing/conflicting target, ineligible task or no remaining occurrence; 409 for a stale version/archive; the usual 401/403/404 access protections apply. The response remains the ordered list of updated tasks.
+
+`POST /api/v1/scheduling/preview` with `next_occurrence: true`, `recurrence`, `after` (current due date) and `completed` returns the same calculation without writing: exactly one date (regardless of `limit`), or 422 if none remains. Without the flag, the existing inclusive preview is unchanged. The calculation uses server time and the rule’s time zone and is evaluated again when the batch is written.
+
+Saturday/Monday shortcuts use the existing contract: calculate the upcoming Saturday (including today) or strictly following Monday using the client’s local date, then send `due_date: "YYYY-MM-DD"` to `/tasks/bulk` or `PATCH /tasks/{id}`. Date-based rescheduling also preserves recurrence constraints.
+
 ## Sport {#sport}
 
 `/api/v1/sport` exposes exercises, programs, training/sets/rest, settings, body measurements/statistics. See [contracts and client example](sport-api.md). Shared activation covers the entire router; owners isolate private objects.

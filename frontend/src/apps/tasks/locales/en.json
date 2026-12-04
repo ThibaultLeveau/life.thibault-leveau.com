@@ -597,5 +597,9 @@
   "assistant_no_sections": "No sections in this result.",
   "assistant_manage_spaces": "Manage workspaces and sections",
   "assistant_updated_since_answer": "Updated since this answer",
-  "custom_period_short": "Custom"
+  "custom_period_short": "Custom",
+  "this_weekend": "This weekend",
+  "next_week": "Next week",
+  "next_occurrence": "Next occurrence",
+  "next_occurrence_help": "Each task moves to its next valid occurrence after today and its current due date, without being completed."
 }

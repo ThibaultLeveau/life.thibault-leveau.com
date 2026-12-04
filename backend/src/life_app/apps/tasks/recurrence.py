@@ -221,6 +221,19 @@ def next_due(rule: Recurrence, due: date, now: datetime, completed: int) -> date
     return result[0] if result else None
 
 
+def next_reschedule(rule: Recurrence, due: date, now: datetime, completed: int) -> date | None:
+    """Advance without completion, never before the current due date or local today."""
+    after = max(due, now.astimezone(ZoneInfo(rule.timezone)).date())
+    upcoming = dates(
+        rule,
+        after,
+        limit=1,
+        completed=completed,
+        anchor=after if rule.mode == "completion" else None,
+    )
+    return upcoming[0] if upcoming else None
+
+
 def date_label(value: date) -> str:
     return tr(
         "date_label",

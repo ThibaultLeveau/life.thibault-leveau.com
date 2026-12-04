@@ -393,6 +393,20 @@ response.raise_for_status()
 
 Les vues globales utilisent les contrats existants : `GET /tasks?search=mot` sans `workspace_id` cherche dans tous les espaces, `completed=false` limite aux ouvertes, `completed=true` aux terminées, `due=none` aux tâches sans date, `archived=true` aux archives. `workspace_id`, `priority` et `label_id` affinent ces résultats ; les contrôles de propriétaire et la pagination restent identiques.
 
+### Replanifier à la prochaine occurrence
+
+`POST /api/v1/tasks/bulk` accepte, pour `action: "reschedule"`, **soit** `due_date` (date ISO, ou `null` pour retirer la date d’une tâche ordinaire), **soit** `next_occurrence: true` sans `due_date`. Exemple avec les mêmes en-têtes de session/CSRF :
+
+```json
+{"action":"reschedule","tasks":[{"id":"<uuid>","expected_version":3}],"next_occurrence":true}
+```
+
+Chaque tâche doit être récurrente, ouverte et active. Le serveur calcule une date strictement après `max(échéance, aujourd’hui dans le fuseau de la récurrence)` ; le mode `scheduled` conserve l’ancre, le mode `completion` applique l’intervalle depuis cette borne. Règle, compteur et résolutions sont conservés. Une seule transaction couvre le lot ; 422 pour cible absente/contradictoire, tâche non éligible ou aucune occurrence restante, 409 pour version périmée/archive, 401/403/404 selon les protections habituelles. La réponse reste la liste ordonnée de tâches actualisées.
+
+`POST /api/v1/scheduling/preview` avec `next_occurrence: true`, `recurrence`, `after` (échéance actuelle) et `completed` renvoie ce même calcul sans écriture : une seule date (indépendamment de `limit`), ou 422 si aucune date ne reste. Sans ce drapeau, l’aperçu inclusif existant reste inchangé. Le calcul utilise l’heure serveur et le fuseau de la règle ; il est réévalué lors de la mutation du lot.
+
+Les raccourcis samedi/lundi utilisent le contrat existant : calculer le samedi à venir (aujourd’hui inclus) ou le lundi strictement suivant dans la date locale du client, puis envoyer `due_date: "YYYY-MM-DD"` à `/tasks/bulk` ou à `PATCH /tasks/{id}`. Une replanification par date conserve également les contraintes de récurrence.
+
 ## Sport
 
 L’application Sport expose exercices, programmes, entraînements/séries/repos, réglages, mensurations et statistiques sous `/api/v1/sport`. Voir les [routes, contrats et exemple client complet](sport-api.md). Le garde d’activation commun couvre tout le routeur, et les objets privés sont isolés par propriétaire.

@@ -213,5 +213,9 @@
   "batch_label_limit": "Une tâche ne peut pas porter plus de 100 étiquettes.",
   "label_not_found": "Étiquette introuvable.",
   "task_import_too_large": "Le lot JSON doit contenir au maximum 200 000 caractères.",
-  "task_period_invalid": "Fournissez les deux bornes de la période, dans l’ordre chronologique."
+  "task_period_invalid": "Fournissez les deux bornes de la période, dans l’ordre chronologique.",
+  "choose_reschedule_target": "Fournissez soit due_date, soit next_occurrence=true, exclusivement.",
+  "no_next_occurrence": "Aucune prochaine occurrence disponible. Vérifiez la fin de récurrence et les dates exclues.",
+  "next_occurrence_requires_open_recurring_task": "La prochaine occurrence nécessite des tâches récurrentes ouvertes.",
+  "preview_next_occurrence": "La replanification conserve la récurrence et le compteur de résolutions ; elle ne termine pas la tâche."
 }

@@ -597,5 +597,9 @@
   "assistant_no_sections": "Aucune section dans ce résultat.",
   "assistant_manage_spaces": "Gérer les espaces et sections",
   "assistant_updated_since_answer": "Actualisée depuis cette réponse",
-  "custom_period_short": "Autre"
+  "custom_period_short": "Autre",
+  "this_weekend": "Ce week-end",
+  "next_week": "Semaine prochaine",
+  "next_occurrence": "Prochaine occurrence",
+  "next_occurrence_help": "Chaque tâche passe à sa prochaine occurrence valide après aujourd’hui et son échéance actuelle, sans être terminée."
 }

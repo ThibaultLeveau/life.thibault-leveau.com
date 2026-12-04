@@ -185,8 +185,19 @@ class BulkTasks(Schema):
 class BulkReschedule(BulkTasks):
     action: Literal["reschedule"]
     due_date: date | None = Field(
-        description="Nouvelle échéance ; null la retire. Les récurrences sont conservées."
+        default=None,
+        description="Nouvelle échéance ; null la retire. Omettre avec next_occurrence=true.",
     )
+    next_occurrence: bool = Field(
+        default=False,
+        description="Prochaine date de chaque tâche récurrente ouverte, sans résolution.",
+    )
+
+    @model_validator(mode="after")
+    def one_target(self):
+        if self.next_occurrence == ("due_date" in self.model_fields_set):
+            raise ValueError(tr("choose_reschedule_target"))
+        return self
 
 
 class BulkMove(BulkTasks):
@@ -364,6 +375,10 @@ class ScheduleParseOutput(Schema):
 
 
 class SchedulePreviewInput(Schema):
+    next_occurrence: bool = Field(
+        default=False,
+        description="Une date après max(after, aujourd’hui dans le fuseau de la règle).",
+    )
     recurrence: Recurrence
     after: date | None = Field(default=None, description="Borne inclusive ; début si omise.")
     limit: int = Field(default=6, ge=1, le=12)

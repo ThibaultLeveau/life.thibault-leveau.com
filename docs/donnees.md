@@ -124,6 +124,10 @@ Les lots de 1 à 500 tâches utilisent la sérialisation par propriétaire et la
 
 Le libellé **Supprimer** de l’interface utilise l’archivage existant (`archived_at` et événement `archived`). Il n’efface aucune donnée et se restaure via PATCH et les archives. La sélection est un état transitoire du navigateur, sans table ni préférence persistante. Aucune migration, contrainte ou procédure de restauration supplémentaire n’est nécessaire ; cette livraison utilisait `0004_recurrence`. La bibliothèque ajoute ensuite `0005_applications`, sans changer ces opérations ; les sauvegardes couvrent copies et événements de lots.
 
+### Replanification sans résolution
+
+Le raccourci de prochaine occurrence utilise les tables et transactions existantes. Il ne modifie que l’échéance/version et ajoute l’événement manuel `updated` avec avant/après, comme une replanification par date. Aucun `completed` ni `rescheduled` automatique, aucun point ni compteur de résolution supplémentaire. Règle/ancre et historique sont préservés après archivage ou désactivation. Aucun schéma ni migration supplémentaire ; les sauvegardes/restaurations PostgreSQL existantes incluent ces données sans changement de procédure.
+
 ## Activations des applications
 
 La migration `0005_applications` crée uniquement `application_preferences`. Sa clé primaire `(user_id, application_id)` interdit les doublons. `user_id` référence un compte existant ; `application_id` respecte `^[a-z][a-z0-9_]{0,49}$` et 50 caractères maximum ; `enabled` et `updated_at` sont non nuls. Le catalogue est défini par les manifestes livrés : le service refuse un identifiant inconnu. Une écriture SQL administrative doit aussi respecter ce catalogue.

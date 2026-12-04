@@ -1730,3 +1730,119 @@ def test_agenda_filters_are_persistent_scoped_and_match_api(client, app):
         ).status_code
         == 422
     )
+
+
+@pytest.mark.parametrize("mode", ["scheduled", "completion"])
+def test_next_occurrence_reschedule_preview_and_bulk_preserve_history(client, monkeypatch, mode):
+    from datetime import UTC
+
+    from life_app.apps.tasks import service
+
+    monkeypatch.setattr(service, "utcnow", lambda: datetime(2026, 12, 4, 12, tzinfo=UTC))
+    space, _ = create_space(client)
+    item = create_task(
+        client,
+        space,
+        due_date="2026-12-04",
+        recurrence={
+            "rrule": "FREQ=DAILY",
+            "start_date": "2026-12-01",
+            "mode": mode,
+            "excluded_dates": ["2026-12-05"],
+            "max_occurrences": 2,
+        },
+    )
+    item = mutate(client, item, "complete")
+    assert item["recurrence_completed"] == 1
+    events = history(client, item)
+    progress = client.get("/api/v1/progression/tasks").json()
+    preview = client.post(
+        "/api/v1/scheduling/preview",
+        json={
+            "recurrence": item["recurrence"],
+            "after": item["due_date"],
+            "completed": item["recurrence_completed"],
+            "next_occurrence": True,
+        },
+    )
+    assert preview.status_code == 200, preview.text
+    response = bulk(client, [item], "reschedule", next_occurrence=True)
+    assert response.status_code == 200, response.text
+    result = response.json()[0]
+    assert result["due_date"] == preview.json()["dates"][0] == "2026-12-07"
+    for key in ["recurrence", "recurrence_completed", "completed_at", "created_at", "status_id"]:
+        assert result[key] == item[key]
+    assert result["version"] == item["version"] + 1
+    assert history(client, result)[:-1] == events
+    assert history(client, result)[-1]["kind"] == "updated"
+    assert client.get("/api/v1/progression/tasks").json() == progress
+    assert bulk(client, [item], "reschedule", next_occurrence=True).status_code == 409
+    restored = bulk(client, bulk(client, [result], "archive").json(), "restore").json()[0]
+    assert restored["due_date"] == result["due_date"]
+    assert restored["recurrence"] == result["recurrence"]
+
+
+@pytest.mark.parametrize("failure", ["plain", "completed", "ended", "excluded", "missing", "both"])
+def test_next_occurrence_invalid_batch_is_atomic(client, monkeypatch, failure):
+    from datetime import UTC
+
+    from life_app.apps.tasks import service
+
+    monkeypatch.setattr(service, "utcnow", lambda: datetime(2026, 12, 4, 12, tzinfo=UTC))
+    space, _ = create_space(client)
+    rule = {"rrule": "FREQ=DAILY", "start_date": "2026-12-01"}
+    one = create_task(client, space, due_date="2026-12-04", recurrence=rule)
+    extra = (
+        {"end_date": "2026-12-04"}
+        if failure == "ended"
+        else (
+            {"end_date": "2026-12-05", "excluded_dates": ["2026-12-05"]}
+            if failure == "excluded"
+            else {}
+        )
+    )
+    two = create_task(
+        client,
+        space,
+        due_date="2026-12-04",
+        recurrence=None
+        if failure == "plain"
+        else {
+            **rule,
+            **extra,
+            **({"max_occurrences": 1} if failure == "completed" else {}),
+        },
+    )
+    if failure == "completed":
+        two = mutate(client, two, "complete")
+    snapshots = [one, two]
+    events = [history(client, item) for item in snapshots]
+    target = {} if failure == "missing" else {"next_occurrence": True}
+    if failure == "both":
+        target["due_date"] = None
+    response = bulk(client, snapshots, "reschedule", **target)
+    assert response.status_code == 422, response.text
+    for item, previous in zip(snapshots, events, strict=True):
+        assert client.get(f"/api/v1/tasks/{item['id']}").json() == item
+        assert history(client, item) == previous
+
+
+def test_next_occurrence_owner_csrf_and_activation(client, app):
+    space, _ = create_space(client)
+    item = create_task(
+        client, space, recurrence={"rrule": "FREQ=DAILY", "start_date": "2026-12-01"}
+    )
+    with TestClient(app) as other:
+        assert bulk(other, [item], "reschedule", next_occurrence=True).status_code == 401
+        login = other.post(
+            "/api/v1/auth/session", json={"username": "bob", "password": PASSWORD}
+        ).json()
+        other.headers["X-CSRF-Token"] = login["csrf_token"]
+        assert bulk(other, [item], "reschedule", next_occurrence=True).status_code == 404
+    token = client.headers.pop("X-CSRF-Token")
+    assert bulk(client, [item], "reschedule", next_occurrence=True).status_code == 403
+    client.headers["X-CSRF-Token"] = token
+    assert client.put("/api/v1/applications/tasks", json={"enabled": False}).status_code == 200
+    assert bulk(client, [item], "reschedule", next_occurrence=True).status_code == 403
+    assert client.put("/api/v1/applications/tasks", json={"enabled": True}).status_code == 200
+    assert client.get(f"/api/v1/tasks/{item['id']}").json() == item
