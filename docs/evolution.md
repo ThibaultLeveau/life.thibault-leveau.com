@@ -103,7 +103,7 @@ Déclarer le fournisseur dans le manifeste ; le registre demeure l’unique asse
 
 ## Faire évoluer les documentations
 
-Conserver les onze guides indépendants déclarés dans `mkdocs.yml` : Technique, Général, Life AI, Tâches, Sport, Habitudes, Objectifs OKR, Cuisine, Patrimoine, Notes et Documents. Ajouter chaque page au bon guide et fournir son homologue dans `docs/en/`, au même chemin relatif. Le hook `scripts/documentation.py` conserve les URL publiques et isole navigation/recherche ; les liens explicites entre guides restent possibles. Actualiser les captures fictives FR/EN avec `make docs-screenshots`, leurs légendes, les contrats et les parcours navigateur. La compilation demeure MkDocs dans l’image existante ; aucun service ni stockage supplémentaire.
+Conserver les douze guides indépendants déclarés dans `mkdocs.yml` : Technique, Général, Life AI, Tâches, Sport, Habitudes, Objectifs OKR, Cuisine, Patrimoine, Notes, Documents et Agenda. Ajouter chaque page au bon guide et fournir son homologue dans `docs/en/`, au même chemin relatif. Le hook `scripts/documentation.py` conserve les URL publiques et isole navigation/recherche ; les liens explicites entre guides restent possibles. Actualiser les captures fictives FR/EN avec `make docs-screenshots`, leurs légendes, les contrats et les parcours navigateur. La compilation demeure MkDocs dans l’image existante ; aucun service ni stockage supplémentaire.
 
 ## Panneau de réglages
 
@@ -137,3 +137,7 @@ Patrimoine fournit désormais aussi huit métriques via l’ADR 005 et 60 quête
 ## Documents disponible
 
 **Documents** (`vault`, `/vault`) suit le contrat d’application standard et stocke ses binaires bornés dans PostgreSQL existant, comme les sources déjà approuvées. Ajouter les nouveaux formats seulement avec validation isolée, budgets, documentation et tests hostiles. Le coffre ne dépend d’aucune autre application et n’attribue pas de progression au simple stockage. [Guide](vault.md), [API](vault-api.md).
+
+## Agenda livré
+
+**Agenda** (`agenda`, `/agenda`) suit le contrat modulaire et l’[ADR 013](decisions/013-agenda-ressources-planifiables.md). Les futurs fournisseurs de ressources restent dans leur métier et respectent propriétaire, activation et transaction ; les consommateurs ne lisent pas leurs tables. Le calendrier manuel, ses récurrences et les liens Tâches sont disponibles ; synchronisation externe et planification automatique restent hors périmètre. [Guide](agenda.md), [API](agenda-api.md).

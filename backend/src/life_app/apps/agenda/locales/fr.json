@@ -1,0 +1,14 @@
+{
+  "not_found": "Entrée ou occurrence introuvable.",
+  "conflict": "Cet agenda a changé. Rechargez avant de réessayer.",
+  "time": "Choisissez une heure de fin après le début, le même jour, à la minute près.",
+  "zone": "Choisissez un fuseau horaire IANA valide.",
+  "gap": "Cette heure locale n’existe pas lors du changement d’heure. Choisissez un autre créneau.",
+  "rule": "Vérifiez les jours et la date de fin de la récurrence.",
+  "window": "Choisissez une période de 1 à 62 jours.",
+  "limit": "La limite de l’agenda est atteinte. Réduisez la période ou retirez des entrées.",
+  "work_only": "Les tâches s’assignent uniquement aux blocs de travail. Retirez les assignations avant de changer de type.",
+  "resource": "Cette tâche est introuvable ou archivée.",
+  "one_off": "Une entrée sans récurrence se modifie ou se supprime en entier.",
+  "title": "Le titre doit contenir 1 à 200 caractères imprimables."
+}

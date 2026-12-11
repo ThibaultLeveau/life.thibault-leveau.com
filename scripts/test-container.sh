@@ -95,6 +95,21 @@ agenda = request('/agenda/view', {
     'priority': 2, 'label_id': label['id'],
 }, 'PUT', headers)
 assert agenda['search'] == 'Reprise après restauration' and agenda['priority'] == 2
+# Calendar references and a moved occurrence survive with both apps disabled.
+from uuid import uuid4
+request('/applications/agenda', {'enabled': True}, 'PUT', headers)
+linked_task = request('/tasks', {'workspace_id': space['id'], 'title': 'Calendar restore task'}, headers=headers)
+block = request('/agenda/entries', {
+    'id': str(uuid4()), 'title': 'Calendar restore fixture', 'kind': 'work',
+    'date': '2026-03-23', 'start_time': '09:00', 'end_time': '11:00',
+    'timezone': 'Europe/Paris', 'recurrence': {'frequency': 'weekly', 'weekdays': [0]},
+    'task_ids': [linked_task['id']],
+}, headers=headers)
+request('/agenda/entries/' + block['id'] + '/occurrences/2026-03-23', {
+    'expected_version': block['version'], 'title': block['title'], 'kind': 'work',
+    'date': '2026-03-24', 'start_time': '14:00', 'end_time': '16:00', 'timezone': 'Europe/Paris',
+}, 'PUT', headers)
+request('/applications/agenda', {'enabled': False}, 'PUT', headers)
 result = request('/applications/tasks', {'enabled': False}, 'PUT', {'X-CSRF-Token': session['csrf_token']})
 assert result['enabled'] is False
 preferences = request('/preferences', {'locale': 'en'}, 'PUT', {'X-CSRF-Token': session['csrf_token']})
@@ -217,7 +232,7 @@ restored_parents=$(docker exec "$db" psql -U life -d life_restored -Atc 'SELECT 
 
 # Vault originals, revisions, trash and metadata are covered by the same restored dump.
 [[ $(docker exec "$db" psql -U life -d life -Atc 'SELECT count(*) FROM vault_documents') -gt 0 ]]
-for vault_table in vault_folders vault_documents vault_revisions vault_events vault_preferences; do
+for vault_table in vault_folders vault_documents vault_revisions vault_events vault_preferences agenda_entries agenda_occurrences agenda_assignments; do
   vault_query="SELECT md5(string_agg(row_to_json(t)::text, '' ORDER BY row_to_json(t)::text)) FROM $vault_table t"
   vault_source=$(docker exec "$db" psql -U life -d life -Atc "$vault_query")
   vault_restored=$(docker exec "$db" psql -U life -d life_restored -Atc "$vault_query")
@@ -383,6 +398,18 @@ with TestClient(create_app(settings), base_url=str(settings.public_base_url)) as
     assert login.status_code == 200, login.text
     assert client.get("/api/v1/notes/state").status_code == 403
     headers = {"X-CSRF-Token": login.json()["csrf_token"]}
+    assert client.get("/api/v1/agenda/occurrences?since=2026-03-23&until=2026-03-30").status_code == 403
+    assert client.put("/api/v1/applications/agenda", json={"enabled": True}, headers=headers).status_code == 200
+    restored_calendar = client.get("/api/v1/agenda/occurrences?since=2026-03-23&until=2026-03-30").json()
+    block = next(o for o in restored_calendar["items"] if o["title"] == "Calendar restore fixture" and o["key"] == "2026-03-23")
+    assert block["date"] == "2026-03-24" and block["start_time"] == "14:00:00"
+    assert block["exception"] and block["assignments"][0]["state"] == "unavailable"
+    next_block = next(o for o in restored_calendar["items"] if o["series"]["id"] == block["series"]["id"] and o["key"] == "2026-03-30")
+    assert next_block["assignments"] == []
+    assert client.put("/api/v1/applications/tasks", json={"enabled": True}, headers=headers).status_code == 200
+    live_block = client.get("/api/v1/agenda/entries/" + block["series"]["id"] + "/occurrences/2026-03-23").json()
+    assert live_block["assignments"][0]["resource"]["title"] == "Calendar restore task"
+    assert live_block["assignments"][0]["resource"]["completed"] is False
     assert client.put("/api/v1/applications/notes", json={"enabled": True}, headers=headers).status_code == 200
     notes = client.get("/api/v1/notes/state").json()
     root = next(p for p in notes["pages"] if p["title"] == "Notes restore fixture")

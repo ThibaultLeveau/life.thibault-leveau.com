@@ -331,3 +331,9 @@ Chaque tâche reçoit son identifiant, ses dates, sa version et son historique h
 ## Tâches dans Life AI
 
 Vous pouvez gérer espaces, sections et tâches par texte ou dans les cartes interactives de [Life AI](assistant.md#gerer-taches-dans-life-ai), avec résolution, récurrences, édition, archivage/restauration et sélection groupée. Les cartes restent compactes et peuvent être agrandies. Les API, dates et historiques sont communs aux deux interfaces.
+
+## Planifier dans Agenda
+
+Lorsque **Agenda** est activé, **Planifier** dans le détail ou le menu d’une tâche ouvre le calendrier. Choisir un bloc existant ou en créer un assigne la référence à ce créneau précis sans dupliquer la tâche, modifier son échéance ou recopier son historique. L’achèvement depuis Agenda suit le même cycle que dans Tâches, y compris les récurrences. Le lien inverse ouvre le détail même si la tâche est terminée ou masquée par les filtres. [Guide Agenda](agenda.md).
+
+![Agenda — Planifier / Schedule](assets/screenshots/fr/agenda-plan-task.png)

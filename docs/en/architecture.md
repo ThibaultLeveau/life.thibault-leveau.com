@@ -117,7 +117,7 @@ Shopping lists and templates also accept free items through `0017_shopping_free_
 
 ## Separate documentation guides
 
-The eleven FR/EN guides share the existing MkDocs build and static server. `mkdocs.yml` assigns pages to guides; `scripts/documentation.py` supplies navigation, previous/next links and search indexes scoped to each guide and language. The language link opens the equivalent page; an explicit link returns to the directory. Existing source paths and URLs remain stable, with technical translations under `docs/en/`. No service, storage or business boundary changes.
+The twelve FR/EN guides share the existing MkDocs build and static server. `mkdocs.yml` assigns pages to guides; `scripts/documentation.py` supplies navigation, previous/next links and search indexes scoped to each guide and language. The language link opens the equivalent page; an explicit link returns to the directory. Existing source paths and URLs remain stable, with technical translations under `docs/en/`. No service, storage or business boundary changes.
 
 ## General settings
 
@@ -153,3 +153,7 @@ Bindings belong to `apps/life_ai`: `answers.py` validates message/application re
 ## Document vault
 
 `apps/vault` follows ADR 003/004/007/008/009: private tables in existing PostgreSQL, no new service, external store or boundary. Six tables hold folders, documents, bounded binary revisions, activity, temporary reservations and display preference. Vault-local disposable processes handle files without importing Life AI. Nine assistant capabilities expose metadata only; binary upload/content remain direct-user technical routes. Storage has no progression provider. [Guide](vault.md), [API](vault-api.md).
+
+## Calendar and task references
+
+`apps/agenda`, the tenth app, owns three tables and exposes `/agenda`. The optional `ApplicationDefinition.resources` contract from [ADR 013](decisions/013-agenda-ressources-planifiables.md) connects businesses through `platform/integrations/resources.py` and `resource_service.py`. Only `apps/tasks/resources.py` reads or changes tasks; Calendar uses the injected registry and shared transaction. No cross-business imports, task copies, new storage layer or service. Upcoming and its legacy routes remain in Tasks. [Guide](agenda.md), [API](agenda-api.md).

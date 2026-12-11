@@ -521,3 +521,7 @@ Adapter la date au jour local souhaité. Les nouvelles lectures sont sans effet 
 ## Noms du store
 
 `GET /api/v1/applications` et `PUT /api/v1/applications/{id}` renvoient les noms et descriptions du manifeste dans la langue du compte : `tracking` = Habitudes / Habit Tracker, `recipes` = Cuisine / Cooking Planner. Le champ `icon`, les identifiants, les chemins et le contrat d’activation restent inchangés. La recherche et les filtres du store portent sur ce catalogue complet en mémoire ; aucune donnée métier ni préférence supplémentaire n’est enregistrée.
+
+## Calendrier autonome Agenda
+
+L’[API Agenda](agenda-api.md) fournit les rendez-vous, blocs horaires, récurrences et assignations. Les routes historiques `/agenda/view` et `/agenda/tasks` restent la vue **À venir** de Tâches ; elles ne sont pas des entrées horaires du nouveau module.

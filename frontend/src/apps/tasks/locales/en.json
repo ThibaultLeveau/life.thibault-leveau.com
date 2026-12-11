@@ -601,5 +601,8 @@
   "this_weekend": "This weekend",
   "next_week": "Next week",
   "next_occurrence": "Next occurrence",
-  "next_occurrence_help": "Each task moves to its next valid occurrence after today and its current due date, without being completed."
+  "next_occurrence_help": "Each task moves to its next valid occurrence after today and its current due date, without being completed.",
+  "plan_in_agenda": "Schedule",
+  "loading_task_details": "Loading task…",
+  "retry_task_details": "Retry"
 }

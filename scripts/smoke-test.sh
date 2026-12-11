@@ -42,6 +42,11 @@ for path in assets.paths:
 body, _ = get('/api/v1/health')
 assert json.loads(body) == {'status': 'ok'}, 'Réponse de santé inattendue'
 get('/tasks')
+get('/agenda')
+get('/api/v1/agenda/occurrences?since=2026-03-23&until=2026-03-29', 401)
+for language in ('', 'en/'):
+    get(f'/documentation/{language}agenda/')
+    get(f'/documentation/{language}agenda-api/')
 get('/sport')
 get('/tracking')
 get('/okr')
@@ -106,6 +111,8 @@ get('/api/v1/agenda/tasks', 401)
 get('/api/docs')
 body, _ = get('/api/openapi.json')
 schema_paths = json.loads(body)['paths']
+for path in ('occurrences', 'entries', 'entries/{id}', 'entries/{id}/occurrences/{key}', 'entries/{id}/occurrences/{key}/assignments', 'entries/{id}/occurrences/{key}/assignments/{task_id}/complete', 'task-options', 'task-options/{task_id}'):
+    assert f'/api/v1/agenda/{path}' in schema_paths, path
 for path in ('state', 'search', 'templates', 'pages', 'pages/{id}', 'pages/{id}/archive', 'pages/{id}/location', 'pages/{id}/duplicate', 'pages/{id}/revisions', 'pages/{id}/revisions/{revision_id}', 'pages/{id}/revisions/{revision_id}/restore', 'preferences', 'import', 'pages/{id}/export', 'images', 'images/{id}'):
     assert f'/api/v1/notes/{path}' in schema_paths, path
 for path in ('state', 'types', 'projection', 'reports', 'reports/{id}', 'items/{id}/schedule', 'revisions'):

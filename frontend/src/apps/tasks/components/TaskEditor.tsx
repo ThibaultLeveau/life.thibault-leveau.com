@@ -1,3 +1,4 @@
+import { PlanTaskButton } from "./PlanTaskButton";
 import { formatLocale } from "../../../shared/i18n";
 import { tr } from "../i18n";
 import { useDraftForm } from "../useTaskDrafts";
@@ -325,6 +326,9 @@ export function TaskEditor({
         )}
         <ErrorMessage message={error} />
         <div className="dialog-actions">
+          {existing && !readonly && (
+            <PlanTaskButton taskId={task.id} disabled={busy} />
+          )}
           {existing && (
             <button
               type="button"

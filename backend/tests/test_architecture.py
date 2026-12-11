@@ -113,7 +113,7 @@ def test_metric_providers_are_owned_by_their_application_and_frames_are_shared()
 
 def test_progression_providers_keep_catalogues_in_their_application():
     for app in APPLICATIONS:
-        if app.id in {"life_ai", "notes", "vault"}:
+        if app.id in {"life_ai", "notes", "vault", "agenda"}:
             # Conversation, writing and private document storage do not award points.
             assert app.progression is None
             continue
@@ -171,3 +171,11 @@ def test_assistant_capabilities_cover_application_routes_with_owned_handlers():
         manifest = (FRONTEND / "apps" / app.id / "manifest.ts").read_text()
         assert "AssistantSnippet" in manifest
         assert 'import("./assistant/Snippet")' in manifest
+
+
+def test_resource_providers_stay_in_the_source_application():
+    providers = [app for app in APPLICATIONS if app.resources is not None]
+    assert {app.id for app in providers} == {"tasks"}
+    for app in providers:
+        assert type(app.resources).__module__ == f"life_app.apps.{app.id}.resources"
+    assert len(APPLICATIONS) == 10

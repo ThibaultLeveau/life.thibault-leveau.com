@@ -113,6 +113,11 @@ extra:
       en: Documents
       chapters:
         - {file: vault.md, fr: Guide Documents, en: Documents guide}
+    - id: agenda
+      fr: Agenda
+      en: Calendar
+      chapters:
+        - {file: agenda.md, fr: Guide Agenda, en: Calendar guide}
     - id: technical
       fr: Documentation technique
       en: Technical documentation
@@ -141,6 +146,7 @@ extra:
             - {file: vault-api.md, fr: API Documents, en: Documents API}
             - {file: wealth-api.md, fr: API Patrimoine, en: Wealth API}
             - {file: recipes-api.md, fr: API Recettes et courses, en: Recipes and shopping API}
+            - {file: agenda-api.md, fr: API Agenda, en: Calendar API}
             - {file: integrations.md, fr: Intégrations de données, en: Data integrations}
         - fr: Exploiter
           en: Operations
@@ -168,3 +174,4 @@ extra:
             - {file: decisions/010-import-web-recettes.md, fr: ADR 010 · Import web Recettes, en: ADR 010 · Recipe web import}
             - {file: decisions/011-dashboard-life-ai.md, fr: ADR 011 · Dashboard et Life AI, en: ADR 011 · Dashboard and Life AI}
             - {file: decisions/012-editeur-notes.md, fr: ADR 012 · Éditeur Notes, en: ADR 012 · Notes editor}
+            - {file: decisions/013-agenda-ressources-planifiables.md, fr: ADR 013 · Agenda et ressources, en: ADR 013 · Calendar and resources}

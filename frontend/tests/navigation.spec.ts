@@ -1,7 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const applications = [
-  { path: "/notes", name: "Notes", document: "notes", current: "Toutes les notes" },
+  {
+    path: "/agenda",
+    name: "Agenda",
+    document: "agenda",
+    current: "Votre agenda",
+  },
+  {
+    path: "/notes",
+    name: "Notes",
+    document: "notes",
+    current: "Toutes les notes",
+  },
   {
     path: "/vault",
     name: "Documents",
@@ -61,6 +72,7 @@ test.beforeEach(async ({ page }) => {
     "wealth",
     "notes",
     "vault",
+    "agenda",
   ])
     expect(
       (
@@ -137,7 +149,11 @@ async function navigationStyles(page: Page) {
 
 async function singleLineTopbar(page: Page) {
   const topbar = page.locator(".application-topbar");
-  if (["/ai", "/notes", "/vault"].includes(new URL(page.url()).pathname)) {
+  if (
+    ["/ai", "/notes", "/vault", "/agenda"].includes(
+      new URL(page.url()).pathname,
+    )
+  ) {
     await expect(page.locator(".progression-badge")).toHaveCount(0);
     expect((await topbar.boundingBox())!.height).toBeLessThanOrEqual(66);
     return;
@@ -356,7 +372,14 @@ test("menu mobile : focus, Échap, fond et passage au bureau", async ({
     await opener.click();
     await sidebar
       .getByRole("button", {
-        name: app.path === "/ai" ? "Nouvelle conversation" : app.path === "/vault" ? /^Mes fichiers(?: \d+)?$/ : app.current,
+        name:
+          app.path === "/ai"
+            ? "Nouvelle conversation"
+            : app.path === "/vault"
+              ? /^Mes fichiers(?: \d+)?$/
+              : app.path === "/agenda"
+                ? "Jour"
+                : app.current,
         exact: true,
       })
       .click();
@@ -395,7 +418,7 @@ test("topbar compacte : niveau 100, série longue et titres FR/EN accessibles", 
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       for (const app of applications.filter(
-        (item) => !["/ai", "/notes", "/vault"].includes(item.path),
+        (item) => !["/ai", "/notes", "/vault", "/agenda"].includes(item.path),
       )) {
         await page.goto(app.path);
         await expect(page.locator(".progression-level-number")).toHaveText(

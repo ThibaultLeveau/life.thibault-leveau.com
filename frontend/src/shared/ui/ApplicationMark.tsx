@@ -12,6 +12,32 @@ export function ApplicationMark({
 }) {
   const id = useId();
   const marks: Record<string, ReactNode> = {
+    agenda: (
+      <>
+        <rect
+          x="17"
+          y="20"
+          width="38"
+          height="38"
+          rx="5"
+          stroke="white"
+          strokeWidth="4"
+        />
+        <path
+          d="M17 31h38M26 14v12M46 14v12"
+          stroke="white"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M36 38v9h9"
+          stroke="white"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    ),
     notebook: (
       <>
         <rect

@@ -119,7 +119,7 @@ Les lignes de courses et modèles acceptent aussi des articles libres depuis `00
 
 ## Documentations séparées
 
-Les onze guides FR/EN partagent la compilation MkDocs et le service statique existants. `mkdocs.yml` associe les pages à leur guide ; le hook `scripts/documentation.py` fournit un menu, des liens précédent/suivant et un index de recherche propres au guide et à sa langue. Le lien de traduction cible la même page ; l’annuaire est accessible explicitement. Les sources et URL existantes restent stables, les traductions techniques suivent `docs/en/`. Aucun changement de service, de stockage ou de frontière métier.
+Les douze guides FR/EN partagent la compilation MkDocs et le service statique existants. `mkdocs.yml` associe les pages à leur guide ; le hook `scripts/documentation.py` fournit un menu, des liens précédent/suivant et un index de recherche propres au guide et à sa langue. Le lien de traduction cible la même page ; l’annuaire est accessible explicitement. Les sources et URL existantes restent stables, les traductions techniques suivent `docs/en/`. Aucun changement de service, de stockage ou de frontière métier.
 
 ## Réglages généraux
 
@@ -155,3 +155,7 @@ L’[ADR 012](decisions/012-editeur-notes.md) approuve Tiptap open source dans l
 ## Coffre documentaire
 
 `apps/vault` suit ADR 003/004/007/008/009 : tables privées dans PostgreSQL existant, aucun nouveau service, stockage externe ni frontière. Six tables conservent dossiers, documents, versions binaires bornées, événements, réservations temporaires et préférence de vue. Les fichiers sont traités dans un processus jetable propre au métier, sans import de Life AI. Les neuf capacités assistant exposent uniquement les métadonnées ; import et contenu binaire restent des routes techniques directes. Pas de fournisseur de progression pour le simple stockage. [Guide](vault.md), [API](vault-api.md).
+
+## Agenda et références de tâches
+
+`apps/agenda`, dixième application, possède ses trois tables et expose `/agenda`. Le contrat optionnel `ApplicationDefinition.resources` de l’[ADR 013](decisions/013-agenda-ressources-planifiables.md) relie les métiers via `platform/integrations/resources.py` et `resource_service.py`. Seul `apps/tasks/resources.py` lit ou modifie les tâches ; Agenda utilise le registre injecté et la transaction commune. Pas d’import métier croisé, de copie de tâche, de nouvelle couche de stockage ou de service. La vue À venir et ses routes historiques restent dans Tâches. [Guide](agenda.md), [API](agenda-api.md).

@@ -119,3 +119,7 @@ Activez [Patrimoine](wealth.md) pour déclarer comptes et dettes, saisir leurs m
 ## Notes
 
 Activez **Notes** pour retrouver l’éditeur et les pages sur `/notes`. L’application est désactivée par défaut ; la désactivation conserve toutes les pages, images et versions. [Guide Notes](notes.md).
+
+## Agenda
+
+Dixième application, **Agenda** est désactivée par défaut. Elle réserve des rendez-vous et blocs de travail, répétés ou ponctuels, avec des tâches existantes assignées à une seule occurrence. Son activation reste indépendante de Tâches ; désactiver l’une ou l’autre conserve les données. [Guide](agenda.md).

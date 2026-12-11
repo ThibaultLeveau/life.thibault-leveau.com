@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const guides = [
+  { id: "agenda", path: "agenda", pages: ["agenda"], query: ["occurrence", "occurrence"] },
   { id: "notes", path: "notes", pages: ["notes"], query: ["rédaction", "writing"] },
   { id: "vault", path: "vault", pages: ["vault"], query: ["corbeille", "trash"] },
   { id: "wealth", path: "wealth", pages: ["wealth"], query: ["relevé", "report"] },
@@ -104,6 +105,8 @@ for (const locale of ["fr", "en"]) {
       ["assistant", "life_ai"],
       ["assistant-api", "technical"],
       ["vault-api", "technical"],
+      ["agenda-api", "technical"],
+      ["decisions/013-agenda-ressources-planifiables", "technical"],
       ["decisions/007-reglages-generaux", "technical"],
       ["decisions/008-assistant-ia", "technical"],
       ["decisions/011-dashboard-life-ai", "technical"],

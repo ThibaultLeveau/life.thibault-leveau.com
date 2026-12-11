@@ -181,3 +181,9 @@ With a keyboard, **Review import** focuses the preview heading; Tab reaches its 
 ## Tasks in Life AI
 
 Manage workspaces, sections and tasks through text or the interactive cards in [Life AI](assistant.md#manage-tasks-in-life-ai), including completion, recurrence, editing, archiving/restoration and bulk selection. Cards start compact and can be expanded. Both interfaces share the same APIs, dates and history.
+
+## Schedule in Calendar
+
+When **Calendar** is enabled, **Schedule** in a task’s details or menu opens the calendar. Selecting an existing block or creating one assigns the reference to that specific slot without duplicating the task, changing its due date or copying its history. Completion in Calendar uses Tasks’ lifecycle, including recurrence. The reverse link opens task details even if completion or filters hide it from the list. [Calendar guide](agenda.md).
+
+![Agenda — Planifier / Schedule](../assets/screenshots/en/agenda-plan-task.png)

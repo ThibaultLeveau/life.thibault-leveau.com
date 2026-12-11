@@ -1,4 +1,5 @@
 import { TaskHeading } from "./components/TaskHeading";
+import { TaskLinkDialog } from "./components/TaskLinkDialog";
 import { ProgressionBadge } from "../../platform/progression/ProgressionBadge";
 import { tr } from "./i18n";
 import { tr as common } from "../../shared/i18n";
@@ -1083,6 +1084,12 @@ function TasksPage() {
             }}
           />
         )}
+      {new URLSearchParams(navigation.route.key).get("task") && (
+        <TaskLinkDialog
+          key={new URLSearchParams(navigation.route.key).get("task")!}
+          id={new URLSearchParams(navigation.route.key).get("task")!}
+        />
+      )}
       {moving && (
         <MoveDialog
           task={moving}
