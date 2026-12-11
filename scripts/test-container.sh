@@ -398,18 +398,18 @@ with TestClient(create_app(settings), base_url=str(settings.public_base_url)) as
     assert login.status_code == 200, login.text
     assert client.get("/api/v1/notes/state").status_code == 403
     headers = {"X-CSRF-Token": login.json()["csrf_token"]}
-    assert client.get('/api/v1/agenda/occurrences?since=2026-03-23&until=2026-03-30').status_code == 403
-    assert client.put('/api/v1/applications/agenda', json={'enabled': True}, headers=headers).status_code == 200
-    restored_calendar = client.get('/api/v1/agenda/occurrences?since=2026-03-23&until=2026-03-30').json()
-    block = next(o for o in restored_calendar['items'] if o['title'] == 'Calendar restore fixture' and o['key'] == '2026-03-23')
-    assert block['date'] == '2026-03-24' and block['start_time'] == '14:00:00'
-    assert block['exception'] and block['assignments'][0]['state'] == 'unavailable'
-    next_block = next(o for o in restored_calendar['items'] if o['series']['id'] == block['series']['id'] and o['key'] == '2026-03-30')
-    assert next_block['assignments'] == []
-    assert client.put('/api/v1/applications/tasks', json={'enabled': True}, headers=headers).status_code == 200
-    live_block = client.get('/api/v1/agenda/entries/' + block['series']['id'] + '/occurrences/2026-03-23').json()
-    assert live_block['assignments'][0]['resource']['title'] == 'Calendar restore task'
-    assert live_block['assignments'][0]['resource']['completed'] is False
+    assert client.get("/api/v1/agenda/occurrences?since=2026-03-23&until=2026-03-30").status_code == 403
+    assert client.put("/api/v1/applications/agenda", json={"enabled": True}, headers=headers).status_code == 200
+    restored_calendar = client.get("/api/v1/agenda/occurrences?since=2026-03-23&until=2026-03-30").json()
+    block = next(o for o in restored_calendar["items"] if o["title"] == "Calendar restore fixture" and o["key"] == "2026-03-23")
+    assert block["date"] == "2026-03-24" and block["start_time"] == "14:00:00"
+    assert block["exception"] and block["assignments"][0]["state"] == "unavailable"
+    next_block = next(o for o in restored_calendar["items"] if o["series"]["id"] == block["series"]["id"] and o["key"] == "2026-03-30")
+    assert next_block["assignments"] == []
+    assert client.put("/api/v1/applications/tasks", json={"enabled": True}, headers=headers).status_code == 200
+    live_block = client.get("/api/v1/agenda/entries/" + block["series"]["id"] + "/occurrences/2026-03-23").json()
+    assert live_block["assignments"][0]["resource"]["title"] == "Calendar restore task"
+    assert live_block["assignments"][0]["resource"]["completed"] is False
     assert client.put("/api/v1/applications/notes", json={"enabled": True}, headers=headers).status_code == 200
     notes = client.get("/api/v1/notes/state").json()
     root = next(p for p in notes["pages"] if p["title"] == "Notes restore fixture")
