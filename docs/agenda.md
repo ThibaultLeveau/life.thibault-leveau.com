@@ -2,6 +2,8 @@
 
 Agenda réserve du temps pour vos rendez-vous et votre travail sur `/agenda`. Activez **Agenda** dans la bibliothèque des applications. Il est désactivé par défaut ; sa désactivation conserve toutes les séries, exceptions et assignations. La vue **À venir** de Tâches reste consacrée aux échéances.
 
+Le lien **Réglages** ouvre la section Agenda des réglages communs. Agenda utilise les préférences générales et n’attribue pas de progression ; le fuseau se choisit pour chaque entrée.
+
 ## Semaine ou journée
 
 La vue **Semaine** affiche sept colonnes horaires. **Jour** est sélectionné à la première ouverture sur mobile. Choisissez une date, utilisez les flèches ou **Aujourd’hui**. Cliquer sur l’en-tête d’un jour ouvre sa journée. La grille défile verticalement ; la semaine peut défiler horizontalement sur petit écran.

@@ -238,3 +238,5 @@ The Documents explorer adds root/child/breadcrumb and browser-history flows, con
 ## Calendar
 
 `test_agenda.py` checks the Monday 09:00–11:00 weekly block, two tasks on the first occurrence only, completion/history, reopening, daily/weekly/monthly rules, end dates, IANA daylight saving changes, series/occurrence moves with stable identities, stopping recurrence, atomic/idempotent creation, conflicts, ownership/CSRF, activations and nondestructive migration. Boundary/capability tests cover providers and all disabled routes. `agenda-calendar.spec.ts` exercises real bidirectional Tasks flows, creation/assignment/completion/moves/deletion, error recovery, drafts, keyboard and 320 px FR/EN mobile. `navigation.spec.ts` includes Calendar in shared parity. `LIFE_DOCS_ONLY=agenda make docs-screenshots` generates synthetic FR/EN captures. Container checks include HTTP/HTTPS routes, OpenAPI and exception/assignment restoration.
+
+`settings.spec.ts` includes all ten applications, Calendar’s Settings link, its section without progress and preserved activation, in FR/EN and at 320 px.

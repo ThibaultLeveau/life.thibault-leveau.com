@@ -14,6 +14,7 @@ const appNames = {
   wealth: "Patrimoine",
   notes: "Notes",
   vault: "Documents",
+  agenda: "Agenda",
 };
 const sectionNav = (page: Page) =>
   page.getByRole("navigation", { name: "Sections des réglages" });
@@ -49,6 +50,10 @@ test.beforeEach(async ({ page }) => {
   });
 });
 test.afterAll(async () => {
+  await auth?.request.put("/api/v1/applications/agenda", {
+    headers,
+    data: { enabled: false },
+  });
   await auth?.request.put("/api/v1/preferences", {
     headers,
     data: { locale: "fr", theme: "light" },
@@ -102,7 +107,9 @@ test("chaque application ouvre sa section et les anciennes URL restent utilisabl
     await page.goto(id === "life_ai" ? "/ai" : `/${id}`);
     const sidebar = page.locator(".application-sidebar");
     const link = sidebar.getByRole(
-      ["tasks", "recipes", "life_ai", "vault"].includes(id) ? "link" : "button",
+      ["tasks", "recipes", "life_ai", "vault", "agenda"].includes(id)
+        ? "link"
+        : "button",
       { name: "Réglages", exact: true },
     );
     await link.click();
@@ -115,48 +122,53 @@ test("chaque application ouvre sa section et les anciennes URL restent utilisabl
   }
 });
 
-test("Documents : préférences communes sans progression, activation préservée", async ({
-  page,
-}) => {
-  await page.goto("/settings?application=vault");
-  await expect(page.locator("#settings-section-title")).toHaveText("Documents");
-  await expect(
-    page.getByText("Cette application utilise les préférences communes.", {
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(page.locator(".progression-settings")).toHaveCount(0);
-  await expect(
-    page.getByRole("link", { name: "Ouvrir Documents", exact: true }),
-  ).toHaveAttribute("href", "/vault");
-  expect(
-    (
-      await auth.request.put("/api/v1/applications/vault", {
-        headers,
-        data: { enabled: false },
-      })
-    ).ok(),
-  ).toBeTruthy();
-  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-  await expect(
-    page.getByRole("heading", { name: /Documents.*désactivée/ }),
-  ).toBeVisible();
-  await expect(page.locator(".progression-settings")).toHaveCount(0);
-  expect(
-    (
-      await auth.request.put("/api/v1/applications/vault", {
-        headers,
-        data: { enabled: true },
-      })
-    ).ok(),
-  ).toBeTruthy();
-  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-  await expect(
-    page.getByText("Cette application utilise les préférences communes.", {
-      exact: true,
-    }),
-  ).toBeVisible();
-});
+for (const [id, name] of [
+  ["vault", "Documents"],
+  ["agenda", "Agenda"],
+]) {
+  test(`${name} : préférences communes sans progression, activation préservée`, async ({
+    page,
+  }) => {
+    await page.goto(`/settings?application=${id}`);
+    await expect(page.locator("#settings-section-title")).toHaveText(name);
+    await expect(
+      page.getByText("Cette application utilise les préférences communes.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.locator(".progression-settings")).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: `Ouvrir ${name}`, exact: true }),
+    ).toHaveAttribute("href", `/${id}`);
+    expect(
+      (
+        await auth.request.put(`/api/v1/applications/${id}`, {
+          headers,
+          data: { enabled: false },
+        })
+      ).ok(),
+    ).toBeTruthy();
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(
+      page.getByRole("heading", { name: new RegExp(`${name}.*désactivée`) }),
+    ).toBeVisible();
+    await expect(page.locator(".progression-settings")).toHaveCount(0);
+    expect(
+      (
+        await auth.request.put(`/api/v1/applications/${id}`, {
+          headers,
+          data: { enabled: true },
+        })
+      ).ok(),
+    ).toBeTruthy();
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(
+      page.getByText("Cette application utilise les préférences communes.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+  });
+}
 
 test("préférences métier : sauvegarde et parité API après rechargement", async ({
   page,
@@ -382,6 +394,7 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
           "wealth",
           "notes",
           "vault",
+          "agenda",
         ]) {
           await page
             .locator(
@@ -391,7 +404,7 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
           await expect(
             page.locator(`.settings-navigation a[aria-current="page"]`),
           ).toHaveAttribute("href", `/settings?application=${id}`);
-          if (id === "vault") {
+          if (["vault", "agenda"].includes(id)) {
             await expect(
               page.getByText(
                 locale === "fr"
@@ -406,10 +419,10 @@ test("FR/EN, thèmes, mobile 320 px et bureau", async ({ page }, info) => {
               id === "notes"
                 ? page.locator(".notes-settings-form")
                 : id === "wealth"
-                ? page.locator(".wealth-types")
-                : page
-                    .locator(".progression-settings input[type=checkbox]")
-                    .first(),
+                  ? page.locator(".wealth-types")
+                  : page
+                      .locator(".progression-settings input[type=checkbox]")
+                      .first(),
             ).toBeVisible();
           }
           expect(

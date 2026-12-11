@@ -2,6 +2,8 @@
 
 Calendar reserves time for appointments and focused work at `/agenda`. Enable **Calendar** in the application library. It is off by default; disabling it preserves every series, exception and assignment. Tasks’ **Upcoming** view continues to show due dates.
 
+**Settings** opens Calendar’s section of the shared settings. Calendar uses general preferences and does not award progress; the time zone is chosen for each entry.
+
 ## Week or day
 
 **Week** displays seven hourly columns. **Day** is selected on the first mobile visit. Pick a date, use the arrows or **Today**. A day heading opens that day. Scroll the grid vertically; a week can also scroll horizontally on small screens.

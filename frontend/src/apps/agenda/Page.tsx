@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApplicationFooter } from "../../platform/auth/ApplicationFooter";
 import {
+  navigateLocation,
   onHistoryNavigation,
   replaceLocation,
   useNavigationGuard,
 } from "../../platform/navigation";
 import { useApiResource } from "../../platform/useApiResource";
+import { tr as common } from "../../shared/i18n";
 import {
   ApplicationSidebar,
   ApplicationTopbar,
@@ -179,6 +181,25 @@ export function Page() {
             {tr(view)}
           </button>
         ))}
+        <a
+          className="application-nav-item"
+          href="/settings?application=agenda"
+          onClick={(event) => {
+            if (
+              event.button ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            )
+              return;
+            event.preventDefault();
+            navigateLocation("/settings?application=agenda");
+          }}
+        >
+          <Icon name="settings" />
+          {common("settings")}
+        </a>
       </ApplicationSidebar>
       <main id="agenda-main" className="agenda-main" tabIndex={-1}>
         <ApplicationTopbar
