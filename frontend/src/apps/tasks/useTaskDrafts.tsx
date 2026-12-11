@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { tr } from "./i18n";
+import { useNavigationGuard } from "../../platform/navigation";
 
 const snapshot = (form: HTMLFormElement) =>
   JSON.stringify(
@@ -46,6 +47,7 @@ export function TaskDraftProvider({ children }: { children: ReactNode }) {
     },
     [entries],
   );
+  useNavigationGuard(() => confirm());
   useEffect(() => {
     const unload = (event: BeforeUnloadEvent) => {
       if (

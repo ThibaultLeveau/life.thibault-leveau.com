@@ -24,6 +24,14 @@ Conversations, memory, sources and dictation.
 
 <div markdown>
 
+[Calendar](agenda.md)
+
+Appointments, work blocks and tasks assigned per occurrence.
+
+</div>
+
+<div markdown>
+
 [Tasks](taches.md)
 
 Workspaces, lists, boards, agenda and recurring tasks.

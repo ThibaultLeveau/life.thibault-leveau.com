@@ -140,3 +140,7 @@ recipes provides recipes (created recipes), lists (completed lists), imports (di
 No filters. Counters use the actual timestamp of the first revision for each report date, within the query timezone; an empty first revision is excluded even if later corrected. A correction cannot become a new activity. Counters return zero for an empty period. `sample_count` is the number of qualifying first reports, including for distinct days.
 
 Balances use the latest revision of each report date within the inclusive date range. These are Europe/Paris calendar dates and do not shift with the query timezone. No projections or extrapolation; an empty confirmed report means zero, an absent report means `missing`. `change` requires two dates, includes changes in account scope, and is not a return. At most 5,000 stored report revisions per owner bound evaluations. Habit Tracker retains saved snapshots until explicit refresh; disabling Wealth blocks new evaluations without deleting snapshots. No XP depends on amounts.
+
+## Schedulable resources
+
+The optional `resources` provider is separate from objective metrics. Tasks exposes search, reference resolution and completion through its existing services; Calendar consumes it with activation and owner checks. Neutral contracts live in `platform/integrations`, without dependencies between business folders. [ADR 013](decisions/013-agenda-ressources-planifiables.md), [Calendar API](agenda-api.md).

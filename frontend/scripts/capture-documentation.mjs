@@ -1,3 +1,4 @@
+import { captureAgenda } from "./capture-agenda.mjs";
 import { captureVault } from './capture-vault.mjs';
 import { captureTasks } from './capture-tasks.mjs';
 // Real screenshots of synthetic accounts. Run via scripts/capture-documentation.sh.
@@ -57,6 +58,11 @@ try {
     await api('PUT', '/preferences', { locale, theme: 'light' });
     for (const id of ['tasks', 'sport', 'tracking', 'okr', 'recipes', 'life_ai'])
       await api('PUT', `/applications/${id}`, { enabled: true });
+    if (process.env.LIFE_DOCS_ONLY === 'agenda') {
+      await captureAgenda({api, page, capture, t});
+      await context.close(); continue;
+    }
+    if (!process.env.LIFE_DOCS_ONLY) await captureAgenda({api, page, capture, t});
     if (process.env.LIFE_DOCS_ONLY === 'tracking') {
       await captureTracking({api, page, capture, t, today});
       await context.close(); continue;

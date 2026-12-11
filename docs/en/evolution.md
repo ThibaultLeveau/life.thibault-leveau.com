@@ -103,7 +103,7 @@ Declare the provider in the manifest; the registry stays the only composition po
 
 ## Evolving the documentation
 
-Keep the eleven independent guides declared in `mkdocs.yml`: Technical, General, Life AI, Tasks, Sport, Habit Tracker, OKR Goals, Cooking Planner, Wealth, Notes and Documents. Assign every page to a guide and provide the same relative path under `docs/en/`. The `scripts/documentation.py` hook preserves public URLs and isolates navigation/search; explicit links between guides remain available. Refresh synthetic FR/EN screenshots with `make docs-screenshots`, captions, contracts and browser coverage. The existing image still contains a single MkDocs build, with no additional service or storage.
+Keep the twelve independent guides declared in `mkdocs.yml`: Technical, General, Life AI, Tasks, Sport, Habit Tracker, OKR Goals, Cooking Planner, Wealth, Notes, Documents and Calendar. Assign every page to a guide and provide the same relative path under `docs/en/`. The `scripts/documentation.py` hook preserves public URLs and isolates navigation/search; explicit links between guides remain available. Refresh synthetic FR/EN screenshots with `make docs-screenshots`, captions, contracts and browser coverage. The existing image still contains a single MkDocs build, with no additional service or storage.
 
 ## Settings panel
 
@@ -137,3 +137,7 @@ Wealth also provides eight metrics under ADR 005 and 60 quests under ADR 006, wi
 ## Documents available
 
 **Documents** (`vault`, `/vault`) follows the standard app contract and stores bounded binaries in existing PostgreSQL, as already approved for sources. Add formats only with isolated validation, budgets, documentation and hostile-input tests. The vault depends on no other application and awards no progress for storage. [Guide](vault.md), [API](vault-api.md).
+
+## Delivered Calendar
+
+**Calendar** (`agenda`, `/agenda`) follows the modular contract and [ADR 013](decisions/013-agenda-ressources-planifiables.md). Future resource providers stay within their business and respect ownership, activation and transactions; consumers never read their tables. Manual scheduling, recurrence and Tasks links are available; external synchronization and automatic planning remain out of scope. [Guide](agenda.md), [API](agenda-api.md).

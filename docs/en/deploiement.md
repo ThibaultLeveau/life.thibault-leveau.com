@@ -389,3 +389,9 @@ Using a synthetic account, enable Notes, create/save/reload a rich page, check p
 ## Documents delivery
 
 After review, CI and merge, publish validated `main` with `scripts/deploy.sh`. Backup precedes `0025_vault`, an additive migration compatible with existing app writes. No new secret, service or volume. Verify all three image SHAs, revision, probes, `/vault`, OpenAPI and FR/EN guides/APIs over HTTPS. On a synthetic account, verify activation, upload, organization, search, preview, byte-for-byte download, replacement/version, trash/restore, disabling/re-enabling, 320 px mobile and keyboard. Record backup, SHA and evidence in issue #145.
+
+## Calendar delivery
+
+After review, CI and merge, deploy the latest validated `main` with `scripts/deploy.sh`. Its backup precedes `0026_agenda`, an additive migration compatible with existing apps’ writes. No extra service, secret, dependency or volume. Verify all three running image SHAs, revision, probes, HTTPS `/agenda`, OpenAPI and FR/EN Calendar guides/API pages.
+
+On an isolated synthetic account: enable Calendar, create a Monday 09:00–11:00 Europe/Paris series, assign two tasks to its first occurrence, complete one and verify Tasks state/history and an empty next occurrence. Move an occurrence, disable/re-enable and verify preservation, Schedule from Tasks and mobile/keyboard flows. Clean the acceptance account using the existing procedure. Record backup, SHA, revision and evidence in issue #164. Follow [rollback limits](sauvegardes.md#calendar).

@@ -113,3 +113,7 @@ Enable [Wealth](wealth.md) to configure accounts and debts, record balances toge
 ## Notes
 
 Enable **Notes** to open the editor and pages at `/notes`. It is disabled by default; disabling preserves all pages, images and revisions. [Notes guide](notes.md).
+
+## Calendar
+
+The tenth application, **Calendar**, is disabled by default. It reserves one-off or repeating appointments and work blocks, with existing tasks assigned to a single occurrence. Activation is independent of Tasks; disabling either app preserves data. [Guide](agenda.md).

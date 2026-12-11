@@ -601,5 +601,8 @@
   "this_weekend": "Ce week-end",
   "next_week": "Semaine prochaine",
   "next_occurrence": "Prochaine occurrence",
-  "next_occurrence_help": "Chaque tâche passe à sa prochaine occurrence valide après aujourd’hui et son échéance actuelle, sans être terminée."
+  "next_occurrence_help": "Chaque tâche passe à sa prochaine occurrence valide après aujourd’hui et son échéance actuelle, sans être terminée.",
+  "plan_in_agenda": "Planifier",
+  "loading_task_details": "Chargement de la tâche…",
+  "retry_task_details": "Réessayer"
 }

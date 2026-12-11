@@ -1,4 +1,5 @@
 const paths = {
+  agenda: "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 13v3h3",
   vault:
     "M4 3h16v18H4zM8 3v18M15 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M15 10v4M13 12h4",
   file: "M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h6",

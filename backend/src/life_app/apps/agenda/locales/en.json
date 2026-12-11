@@ -1,0 +1,14 @@
+{
+  "not_found": "Entry or occurrence not found.",
+  "conflict": "This calendar has changed. Reload before trying again.",
+  "time": "Choose an end time after the start, on the same day, to the nearest minute.",
+  "zone": "Choose a valid IANA time zone.",
+  "gap": "This local time does not exist during the clock change. Choose another time.",
+  "rule": "Check the recurrence weekdays and end date.",
+  "window": "Choose a period of 1 to 62 days.",
+  "limit": "The calendar limit has been reached. Shorten the period or remove entries.",
+  "work_only": "Tasks can only be assigned to work blocks. Remove assignments before changing the type.",
+  "resource": "This task was not found or is archived.",
+  "one_off": "Edit or delete a non-recurring entry as a whole.",
+  "title": "Use 1–200 printable characters for the title."
+}

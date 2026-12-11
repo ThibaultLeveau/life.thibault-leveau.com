@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import type { Task } from "../types";
 import { actionIcon, actionLabel, type TaskAction } from "../taskCommands";
 import { Icon } from "../../../shared/ui/Icon";
+import { PlanTaskButton } from "./PlanTaskButton";
 
 export interface MenuAnchor {
   task: Task;
@@ -142,6 +143,9 @@ export function TaskMenu({
             : actionLabel(action)}
         </button>
       ))}
+      {!archived && tasks.length === 1 && (
+        <PlanTaskButton taskId={anchor.task.id} menu />
+      )}
     </div>,
     document.body,
   );

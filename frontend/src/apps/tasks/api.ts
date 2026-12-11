@@ -92,6 +92,8 @@ function searchParams(values: Record<string, unknown>) {
 }
 
 export const taskAssistantApi = {
+  get: (id: string, signal?: AbortSignal) =>
+    api<Task>(`/tasks/${encodeURIComponent(id)}`, "GET", undefined, signal),
   list: (query: TaskQuery, offset = 0, limit = 20, signal?: AbortSignal) =>
     api<TaskResultPage>(
       `/tasks?${searchParams({ ...query, offset, limit })}`,

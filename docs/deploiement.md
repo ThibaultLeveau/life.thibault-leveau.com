@@ -393,3 +393,9 @@ Sur compte synthétique, activer Notes, créer/enregistrer/recharger une page ri
 ## Livraison Documents
 
 Après revue, CI et fusion, publier le dernier `main` validé avec `scripts/deploy.sh`. La sauvegarde précède `0025_vault`, migration additive compatible avec les écritures des applications existantes. Aucun nouveau secret, service ou volume. Vérifier le SHA des trois images, la révision, les sondes, `/vault`, OpenAPI et guides/API FR/EN en HTTPS. Sur compte synthétique : activation, import, classement, recherche, aperçu, téléchargement byte-à-byte, remplacement/version, corbeille/restauration, désactivation/réactivation, mobile 320 px et clavier. Consigner sauvegarde, SHA et preuves dans l’issue #145.
+
+## Livraison Agenda
+
+Après revue, CI et fusion, publier le dernier `main` validé avec `scripts/deploy.sh`. Sa sauvegarde précède `0026_agenda`, migration additive compatible avec les écritures des applications existantes. Aucun service, secret, dépendance ou volume supplémentaire. Vérifier les SHA des trois images exécutées, la révision, les sondes, `/agenda`, OpenAPI et les guides/API Agenda FR/EN en HTTPS.
+
+Sur compte synthétique isolé : activer Agenda, créer une série lundi 9 h–11 h Europe/Paris, assigner deux tâches à sa première occurrence, terminer une tâche et vérifier son état/historique dans Tâches et l’occurrence suivante vide. Déplacer une occurrence, désactiver/réactiver et contrôler conservation, Planifier depuis Tâches, mobile/clavier. Nettoyer le compte de recette selon la procédure existante. Consigner sauvegarde, SHA, révision et preuves dans l’issue #164. Respecter les [contraintes de retour arrière](sauvegardes.md#agenda).

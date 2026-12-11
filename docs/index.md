@@ -24,6 +24,14 @@ Conversations, mémoire, sources et dictée.
 
 <div markdown>
 
+[Agenda](agenda.md)
+
+Rendez-vous, blocs de travail et tâches planifiées par occurrence.
+
+</div>
+
+<div markdown>
+
 [Tâches](taches.md)
 
 Espaces, listes, kanban, agenda et récurrences.

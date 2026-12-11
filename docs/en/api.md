@@ -522,3 +522,7 @@ Adapt the date to the desired local day. New reads have no business side effects
 ## Store names
 
 `GET /api/v1/applications` and `PUT /api/v1/applications/{id}` return manifest names and descriptions in the account language: `tracking` = Habitudes / Habit Tracker, `recipes` = Cuisine / Cooking Planner. The `icon` field, identifiers, paths and activation contract are unchanged. Store search and filters operate on this complete in-memory catalogue, without persisting business data or new preferences.
+
+## Standalone Calendar
+
+The [Calendar API](agenda-api.md) provides appointments, work blocks, recurrence and assignments. Legacy `/agenda/view` and `/agenda/tasks` remain Tasks’ **Upcoming** view; they are not timed entries in the new module.
