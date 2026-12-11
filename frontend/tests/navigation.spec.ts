@@ -378,7 +378,7 @@ test("menu mobile : focus, Échap, fond et passage au bureau", async ({
             : app.path === "/vault"
               ? /^Mes fichiers(?: \d+)?$/
               : app.path === "/agenda"
-                ? /^(Semaine|Jour)$/
+                ? "Jour"
                 : app.current,
         exact: true,
       })
